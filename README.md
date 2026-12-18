@@ -1,16 +1,37 @@
-# Earth Twin 0.1.0
+# Earth Twin 0.2.0
 
-**[Open Earth Twin](https://uwarring82.github.io/earth-twin/)** · [Morning measurement](https://uwarring82.github.io/earth-twin/#station/16:35) · [Afternoon measurement](https://uwarring82.github.io/earth-twin/#station/21:40) · [Research package](https://uwarring82.github.io/earth-twin/Earth-Twin-0.1.0.zip)
+**[Open Earth Twin](https://uwarring82.github.io/earth-twin/)** · [Research package](https://uwarring82.github.io/earth-twin/Earth-Twin-0.2.0.zip) · [Build revision](https://uwarring82.github.io/earth-twin/revision.txt) · [File checksums](https://uwarring82.github.io/earth-twin/SHA256SUMS)
 
-**How much of the sunlight recorded by a tracking instrument reaches a horizontal surface?** Open the bundled explorer in a browser. Choose **Station data**, then jump between **16:35** and **21:40 UTC**. The Sun reaches nearly the same elevation twice. The measured total and the sum of the components agree much more closely in the afternoon.
+Rotate the globe, pick a location and inspect the evidence behind each value. The explorer distinguishes a solar calculation, direct measurements, compiled relief and a monthly satellite retrieval. Each layer retains its own clock, spatial support and vertical reference.
 
-Earth Twin starts with a global solar model and one local observation record. This is a public research prototype. It follows [Moon Twin’s roadmap](https://github.com/uwarring82/moon-twin/blob/main/docs/roadmap.md) by separating source evidence, model output and visual interpretation. It covers neither global environmental observations nor weather forecasts.
+| Open a view | What to try | What the data support |
+|---|---|---|
+| [Relief](https://uwarring82.github.io/earth-twin/#relief) | Trace the Andes or the Mid-Atlantic Ridge. Select a longitude in the profile. | [NOAA ETOPO1](docs/terrain.md) with 259,200 signed heights at 0.5° spacing. The mixed-source compilation includes satellite radar, altimetry and surveys. |
+| [Water](https://uwarring82.github.io/earth-twin/#water) | Move the clock from 19:00 to 19:59 and inspect observation age. | [Sewells Point](docs/water.md), Virginia, 1 Jan 2016 UTC. The 24 hourly NOAA heights span −0.119 to +0.470 m NAVD88. |
+| [Clouds](https://uwarring82.github.io/earth-twin/#clouds) | Compare a Sahara cell with the Southern Ocean. Export an entire latitude row. | [Terra MODIS](docs/clouds.md), March 2026 per the archived source. The monthly 1° field covers 64,079 cells. The remaining 721 are missing. |
+| [Solar](https://uwarring82.github.io/earth-twin/#solar) | Change the date, then inspect the local Sun direction at Freiburg or either pole. | [Solar geometry](docs/solar.md), 2000–2030 UTC, plus [three irradiance channels](docs/observations.md) for one day in Colorado. |
+
+These layers are not contemporaneous. Both station records cover 1 January 2016. The cloud composite comes from March 2026. Relief combines observations from several years. The explorer hides the timeline on the two fixed maps. It makes no weather, flood or tidal forecast.
+
+## How to read the maps
+
+Map colours interpolate between grid centres. The numerical readout and profile use the native grid. Open **Map layers** to disable slope shading on Relief or the zero-metre relief contour on Clouds. That contour helps with orientation. It is too coarse for local shoreline work. The relief grid’s nominal sea level and the gauge’s NAVD88 datum have different meanings. Their difference is unsuitable for calculating depth.
+
+At Alamosa the nearest relief sample is 2,298 m, while the instrument header gives 2,317 m. The 19 m difference compares different positions. It is not a calibrated error estimate. The cloud cell at this location has a March 2026 mean fraction of 42.1%. It cannot explain the earlier radiometer record.
+
+The three new data products come from pinned archive copies. The [handoff](docs/handoff.md) records the remaining primary-source checks. The [original solar milestone](https://github.com/uwarring82/earth-twin/tree/4705c98dac3ec98447a73fee99b2244004204ded) remains available in the repository history.
+
+## The first experiment
+
+How much of the sunlight recorded by a tracking instrument reaches a horizontal surface? Compare [16:35](https://uwarring82.github.io/earth-twin/#station/16:35) and [21:40 UTC](https://uwarring82.github.io/earth-twin/#station/21:40) in the **Irradiance lab**. The Sun reaches nearly the same elevation twice. The measured total and the sum of the components agree much more closely in the afternoon. [Read the exploratory analysis](docs/first-light.md).
+
+Earth Twin follows [Moon Twin’s roadmap](https://github.com/uwarring82/moon-twin/blob/main/docs/roadmap.md) by separating source evidence, model output and visual interpretation.
 
 ## Use the instrument
 
 - Drag the sphere or use the arrow keys to rotate. Select a point by tapping it or pressing Enter at the centre. Home centres the selected point. Zoom with the buttons or the plus and minus keys. The menu beside the place name accepts coordinates. Freiburg and four other city presets use approximate city positions.
 - Choose a date between 2000 and 2030, set UTC as HH:MM or HHMM, scrub the day or press play. A full loop takes 24 seconds. Now reads the device clock once. The sun symbol marks the subsolar point on the visible hemisphere.
-- Only the archived station coordinates and date show observed irradiance. Station data restores that record. Its charts allow minute selection. The daylight detail window spans 15–23 UTC. The residual summary always covers the complete quality mask. Append `#station/16:35` or `#station/21:40` to the explorer URL to open an example directly. This initial link does not track later edits.
+- Only the archived station coordinates and date show observed irradiance. Irradiance lab restores that record. Its charts allow minute selection. The daylight detail window spans 15–23 UTC. The residual summary always covers the complete quality mask. Append `#station/16:35` or `#station/21:40` to the explorer URL to open an example directly. This initial link does not track later edits.
 - Methods & sources links the selected instant to the Apollo 11 viewpoint in Moon Twin. This is the same clock label at a different observer. The external links require a connection. Calculations, maps, exports and measurements run offline.
 
 ## Evidence and findings
@@ -34,10 +55,12 @@ python3 scripts/build.py
 python3 scripts/release.py
 ```
 
-The check runs the tests, hashes the bundled raw source, repeats the station extraction, validates the maps and evidence catalogue and checks the generated script. The build writes a self-contained HTML file. The release step also produces the ZIP package. A clean checkout needs the build step before opening the explorer. The package already contains the explorer.
+The check runs the tests, hashes the bundled raw source, repeats the station extraction, validates the maps and evidence catalogue and checks the generated script. The build writes a self-contained HTML file. The release step also produces the ZIP package. Run the release step before serving a new checkout to include the download link target. The package already contains the explorer at `dist/index.html`.
 
 [Evidence catalogue](data/catalogue.json) · [Raw mirrored instrument file](data/raw/slv16001.dat) · [Machine-readable metadata](metadata.jsonld) · [Research handoff](docs/handoff.md)
 
 ## Reuse and citation
 
-For an internal reference use **Earth Twin contributors (2026), Earth Twin 0.1.0, Alamosa solar observatory, research snapshot, 18 December 2026**. Cite the source data separately. NOAA GML SURFRAD data are CC0 1.0. The [observation guide](docs/observations.md) lists both network publications and usage guidance. Solar System Scope / INOVE Earth Day and Earth Night maps are [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), NASA-based, downsampled and converted by Earth Phases, projected and relit here. See [attribution](docs/map.md) for reproduction. No endorsement is implied. No public licence for original code or notes has been assigned. No DOI has been minted.
+For an internal reference use **Earth Twin contributors (2026), Earth Twin 0.2.0, Earth observatory, research snapshot, 18 December 2026**. Cite the source data separately. NOAA GML SURFRAD data are CC0 1.0. The [observation guide](docs/observations.md) lists both network publications and usage guidance. Solar System Scope / INOVE Earth Day and Earth Night maps are [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), NASA-based, downsampled and converted by Earth Phases, projected and relit here. See [attribution](docs/map.md) for reproduction. No endorsement is implied. No public licence for original code or notes has been assigned. No DOI has been minted.
+
+Credit NOAA NCEI for ETOPO1 and NOAA CO-OPS for gauge 8638610. Credit NASA Earth Observations and the MODIS Atmosphere Science Team at NASA Goddard for the cloud retrievals. See the three layer notes for reuse terms and exact acquisitions.

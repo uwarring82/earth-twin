@@ -6,7 +6,7 @@ We used one complete, readily reproducible instrument record to test the chain f
 
 ## What changes at nearly the same elevation?
 
-Subtract diffuse irradiance and the horizontal projection of direct irradiance from the measured global horizontal irradiance. Negative values mean the global channel read lower than the reconstructed sum. The two buttons in **Station data** pick the most negative qualifying morning difference and the afternoon sample nearest its elevation.
+Subtract diffuse irradiance and the horizontal projection of direct irradiance from the measured global horizontal irradiance. Negative values mean the global channel read lower than the reconstructed sum. The two buttons in **Irradiance lab** pick the most negative qualifying morning difference and the afternoon sample nearest its elevation.
 
 | UTC end | Midpoint elevation | Azimuth | Measured | Reconstructed | Difference | With archive zenith |
 |---|---:|---:|---:|---:|---:|---:|

@@ -2,7 +2,16 @@
 
 The first milestone is a public instrument with one frozen measurement, a global geometry kernel and an illustrated surface. It leaves Moon Twin and Earth Phases unchanged. The Moon Twin link passes the displayed UTC to the Apollo 11 observer. It does not imply a common ephemeris or identical rendering.
 
-## First follow-up
+## Environmental layers · 0.2.0
+
+The first public milestone is commit [4705c98](https://github.com/uwarring82/earth-twin/commit/4705c98dac3ec98447a73fee99b2244004204ded). The next contribution adds grid and gauge inspection. The deployed revision is written to [revision.txt](https://uwarring82.github.io/earth-twin/revision.txt) at build time. Confirm the remote branch point before starting new work.
+
+- **Topography.** The offline relief layer uses a traceable half-degree ETOPO1 derivative. The next terrain increment should add a local satellite elevation tile with product version, datum, processing flags and surveyed control points, preferably at a station. Keep the low-resolution comparison available. [Source and registration](terrain.md).
+- **Water.** Repeat the official NOAA CO-OPS API query and compare levels, time, flags and sigma with the preserved hourly extract. The two matching mirrors may have a shared lineage. Preserve the archive if any value changes. [Comparison recipe](water.md).
+- **Clouds.** The Terra MODIS month is identified by the mirror documentation. The retired NASA endpoint prevented direct byte confirmation. Seek the corresponding original product or a separately archived scene with its own time and quality metadata. No same-day cloud field is available here. [Spatial diagnostic and limitations](clouds.md).
+- **Interface.** Pure sampling is separate from display. Globe colours use interpolation. Profile CSV uses unsmoothed grid values. To verify the visual rendering, test 0 m contour, slope shading, gaps at 89.5° N, the 180° seam, and hours where the gauge reading differs from the selected minute. Verify that neither static map alters the solar kernel or the original radiometric result.
+
+## First follow-up on irradiance
 
 Confirm the mobile-specific timing, orientation and calibration records at Alamosa. Check the [station guide](observations.md) and [ET-001](first-light.md) before acquiring a test day. Write and freeze the comparison plan before inspecting new residuals. Preserve this record, including failed comparisons and negative nighttime offsets. Avoid fitting any correction to the displayed day. A comparison that cannot be reproduced from the source metadata stays exploratory.
 

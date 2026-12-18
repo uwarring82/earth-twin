@@ -10,13 +10,29 @@ const flux=(x,s=false,dp=1)=>x==null?'—':(s?signed(x,dp):x.toFixed(dp).replace
 const obs=EVIDENCE.observations,station=obs.station;
 const pad=n=>String(n).padStart(2,'0');
 const hm=i=>pad(Math.floor(i/60))+':'+pad(i%60);
-const presets=[station,{name:'Freiburg',lat:48,lon:7.85},{name:'Quito',lat:-.18,lon:-78.47},
+const env=Environment.create(EVIDENCE);
+let mode='solar';
+const gauge={name:env.gauge.name,lat:env.gauge.lat,lon:env.gauge.lon};
+const presets=[station,gauge,{name:'Freiburg',lat:48,lon:7.85},{name:'Quito',lat:-.18,lon:-78.47},
   {name:'Tromsø',lat:69.65,lon:18.96},{name:'Cape Town',lat:-33.92,lon:18.42},
   {name:'Tokyo',lat:35.68,lon:139.69}];
 const day=obs.rows.map((_,i)=>Model.record(obs,i)),stats=Model.stats(day);
 let date=obs.date,minute=1140,point=station,lab=false,playing=null,full=false;
 let arcKey='',arcData=[],labKey='',g;
-const globe=globeView($('world'),p=>selectPoint({name:'Map point',lat:+p.lat.toFixed(3),lon:+p.lon.toFixed(3)},false));
+const globe=globeView($('world'),p=>selectPoint({name:'Map point',lat:+p.lat.toFixed(3),lon:+p.lon.toFixed(3)},false),env);
+const atlas=atlasPanel(env,{jump,pick:selectPoint,save,coord,hm,signed});
+const switches=document.querySelectorAll('[data-layer]');
+function chooseLayer(key,reset=false){
+  stop();mode=key;
+  if(mode==='water'){
+    if(date!==env.gauge.date || reset)minute=1140;
+    point=gauge;date=env.gauge.date;globe.focus(point,true);
+  }
+  if(mode!=='water'&&reset){point=station;date=obs.date;minute=1140;globe.focus(point,true);}
+  if(lab)explore();else update();
+}
+switches.forEach(btn=>btn.onclick=()=>chooseLayer(btn.dataset.layer));
+$('resetGauge').onclick=()=>chooseLayer('water',true);
 const arc=plot($('arc'),{},jump),irr=plot($('irrPlot'),{},jump),res=plot($('resPlot'),{},jump);
 const cool='#77ccff',warm='#ffc369';
 const jumpButtons=document.querySelectorAll('[data-jump]');
@@ -29,9 +45,13 @@ function update(){
   $('time').value=hm(minute);put('stamp',stamp.format(g.t));
   $('moonLink').href='https://uwarring82.github.io/moon-twin/surface.html?site=apollo11&mode=replay&time='+new Date(g.t).toISOString().replace('.000Z','Z')+'&target=Earth';
   if(lab){updateLab();return;}
-  globe.update(point,g.sun);
+  globe.update(point,g.sun,mode);
+  atlas(mode,point,date,minute);
+  switches.forEach(btn=>btn.setAttribute('aria-pressed',String(btn.dataset.layer===mode)));
+  $('solarInfo').hidden=mode!=='solar';
   const local=Model.matches(obs,date,point);
-  put('place',point.name);put('coords',coord(point.lat,point.lon,point.name==='Map point'?3:2)+(point===station?' · 2,317 m':''));
+  put('place',point.name);put('coords',coord(point.lat,point.lon,point.name==='Map point'||env.isGauge(point)?3:2)+(point===station&&mode==='solar'?' · 2,317 m':''));
+  if(mode!=='solar'){$('readings').hidden=$('elsewhere').hidden=true;return;}
   put('alt',g.alt.toFixed(1).replace('-','−')+'°');
   put('az',g.az===null?'—':((Math.round(g.az*10)/10)%360).toFixed(1)+'°');
   $('lightState').innerHTML=g.alt>0?icon('sun')+'Daylight':icon('moon')+'Below horizon';
@@ -74,7 +94,7 @@ function updateLab(){
   put('verdict',s.eligible?'All three quality flags pass. The Sun is at least 10° above the geometric horizon.':s.reason+'. The reconstruction is excluded. Negative readings at night are retained.');
 }
 function goLab(){
-  stop();
+  stop();mode='solar';$('scaleBar').hidden=true;$('timeline').hidden=false;
   if(!Model.matches(obs,date,point)){date=obs.date;minute=1140;globe.focus(station,true);}
   point=station;lab=true;full=minute<900||minute>1380;
   $('lab').hidden=false;$('viewer').hidden=true;$('observe').setAttribute('aria-pressed','true');$('explore').setAttribute('aria-pressed','false');
@@ -85,10 +105,10 @@ function explore(){
   $('observe').setAttribute('aria-pressed','false');$('explore').setAttribute('aria-pressed','true');
   arcKey='';update();window.scrollTo(0,0);
 }
-function replay(){date=obs.date;minute=1140;point=station;globe.focus(point,true);explore();}
+function replay(){mode='solar';date=obs.date;minute=1140;point=station;globe.focus(point,true);explore();}
 function selectPoint(p,centre=true){
   stop();
-  point=p.lat===station.lat&&p.lon===station.lon?station:p;
+  point=p.lat===station.lat&&p.lon===station.lon?station:env.isGauge(p)?gauge:p;
   if(centre)globe.focus(point);
   update();
 }
@@ -138,7 +158,7 @@ $('summary').innerHTML='<span><b>'+stats.n+'</b> minutes</span><span>Mean <b>'+s
 $('choose').onclick=()=>{stop();$('latitude').value=point.lat;$('longitude').value=point.lon;$('location').showModal();};
 for(const p of presets){
   const button=document.createElement('button');
-  button.innerHTML=p.name+'<span>'+(p===station?'NOAA · Colorado':coord(p.lat,p.lon))+'</span>';
+  button.innerHTML=p.name+'<span>'+(p===station?'NOAA · Colorado':p===gauge?'NOAA · Virginia':coord(p.lat,p.lon))+'</span>';
   button.onclick=()=>{$('location').close();selectPoint(p);};
   $('presets').append(button);
 }
@@ -158,7 +178,7 @@ function layerBox(open){$('layerBox').hidden=!open;$('layersButton').setAttribut
 $('layersButton').onclick=()=>layerBox($('layerBox').hidden);
 document.addEventListener('keydown',e=>{if(e.key==='Escape')layerBox(false);});
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('#layerBox,#layersButton'))layerBox(false);});
-$('layerBox').onchange=()=>globe.layers({grid:$('grid').checked,lights:$('lights').checked,sun:$('sunPoint').checked});
+$('layerBox').onchange=()=>globe.layers({grid:$('grid').checked,lights:$('lights').checked,sun:$('sunPoint').checked,contour:$('contour').checked,shade:$('shade').checked});
 function save(name,bytes,type='application/json'){
   const url=URL.createObjectURL(new Blob([bytes],{type})),a=document.createElement('a');
   a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),20000);
@@ -166,7 +186,9 @@ function save(name,bytes,type='application/json'){
 $('csv').onclick=()=>save('Alamosa-2016-01-01.csv',Model.csv(day),'text/csv;charset=utf-8');
 $('dataFile').onclick=()=>save('Earth-Twin-evidence.json',JSON.stringify(EVIDENCE,null,2));
 $('snapshot').onclick=()=>save('Earth-Twin-state.json',JSON.stringify({
-  version:'0.1.0',utc:new Date(g.t).toISOString(),location:point,angles:'degrees N and E positive, azimuth clockwise from true north',
+  version:'0.2.0',view:lab?'irradiance':mode,environment:env.inspect(point,date,minute),
+  clock_note:'The solar clock does not date the multi-epoch relief or the fixed March 2026 monthly cloud product.',
+  utc:new Date(g.t).toISOString(),location:point,angles:'degrees N and E positive, azimuth clockwise from true north',
   model:'solar-usno-1',geometry_at_utc:g,
   measured:Model.matches(obs,date,point)?{source:obs.id,units:'W m-2',midpoint_ms_utc:day[minute].mid,record:day[minute]}:null,
   map:'earth-phases-static-maps',limits:'Geometric angles, no refraction or terrain. See companion evidence JSON for flags and provenance.'
@@ -179,6 +201,8 @@ for(let k=0;k<640;k++){
   $('sky').append(star);
 }
 function openStationHash(){
+  const key=location.hash.slice(1);
+  if(['water','relief','clouds','solar'].includes(key)){chooseLayer(key,true);return true;}
   const requested=Model.stationMinute(location.hash);
   if(requested===null)return false;
   date=obs.date;point=station;minute=requested;globe.focus(station,true);goLab();return true;

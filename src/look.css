@@ -229,3 +229,83 @@ form .action{background:var(--amber);color:#161920}
 #mobileResidual{display:none}
 @media(max-width:940px){#mobileResidual{display:block;color:var(--amber);font-size:.92rem;margin:10px 0}}
 #extent{white-space:nowrap}
+/* Observation layers */
+.switcher{position:absolute;top:17px;left:calc(50% + var(--pad)*.32);transform:translateX(-50%);display:flex;align-items:center;gap:3px;padding:4px;background:#0e1725f5;border:1px solid #ffffff24;border-radius:14px;z-index:1;max-width:98%}
+.switcher button{color:#bac6d6;padding:10px 15px;border-radius:10px;font-size:.94rem;white-space:nowrap;gap:7px}
+.switcher button[aria-pressed=true]{color:var(--amber);background:#ffffff0e;box-shadow:inset 0 0 0 1px #ffffff18}
+.switcher button:hover{color:#fff;background:#ffffff0b}
+.switcher button svg.icon{width:18px;height:18px}
+#world{top:55px}
+#atlas{padding-top:24px;border-top:1px solid var(--line);margin-top:22px}
+.reading{font-size:clamp(2rem,3vw,2.7rem);font-weight:500;letter-spacing:-1.1px;line-height:1.15;margin-top:12px}
+#reference{margin-top:5px}
+#atlasPlot{height:clamp(140px,18vh,209px);margin-top:18px}
+#stripLabel{margin:8px 0 18px;font-size:.9rem;color:var(--gray);text-align:center}
+#limits{border-top:1px solid var(--line);padding-top:4px}
+#limits:empty{border:0}
+#scaleBar{display:flex;align-items:center;gap:clamp(22px,6vw,150px);padding:16px var(--pad);background:#0b121e;min-height:98px;border-top:1px solid var(--line)}
+.keyTitle{display:grid;gap:7px}.keyTitle strong{font-size:1.05rem;font-weight:500}
+.keyTitle small,#scaleCaveat{font-size:.875rem;color:var(--gray)}
+#ramp{flex:1}
+#swath{height:13px;border-radius:4px;box-shadow:inset 0 0 0 1px #ffffff24}
+#scaleTicks{height:18px;position:relative;margin-top:8px;font:13px var(--mono);color:#c6d3e2}
+#scaleTicks span{position:absolute;transform:translateX(-50%)}
+#scaleTicks span:first-child{transform:none}
+#scaleTicks span:last-child{transform:translateX(-100%)}
+#scaleCaveat i{display:inline-block;width:14px;height:14px;margin-right:6px;border-radius:3px;vertical-align:-2px;background:repeating-linear-gradient(-45deg,#e895bd 0 3px,#75447c 3px 6px)}
+@media(max-height:835px) and (min-width:941px){
+ .switcher{top:9px}
+ .switcher button{padding:8px 13px}#world{top:47px}
+ #scaleBar{min-height:84px}#atlas{padding-top:16px;margin-top:15px}
+ #atlasPlot{height:135px;margin-top:10px}
+ #stripLabel{margin-bottom:10px}
+}
+@media(min-width:741px) and (max-width:940px){
+ .switcher{left:50%;top:12px}
+ .switcher button{padding:10px}
+ .switcher button svg.icon{display:none}
+ .tools{top:initial;bottom:61px;left:18px}
+ #layerBox{top:initial;bottom:115px;left:18px}
+ #world{top:60px;bottom:45px}
+ #limits .row{font-size:.84rem}
+}
+@media(max-width:740px){
+ .switcher{top:10px;left:50%;padding:3px;max-width:none;gap:0}
+ .switcher button{font-size:.87rem;padding:10px 12px;gap:5px}
+ .switcher button svg.icon{width:15px;height:15px}
+ .stage{height:clamp(355px,108vw,545px)}
+ #world{top:47px;bottom:21px}
+ .tools{top:55%}
+ #scaleBar{display:grid;position:sticky;bottom:0;z-index:2;grid-template-columns:1fr auto;gap:8px;padding:10px 18px calc(7px + env(safe-area-inset-bottom))}
+ #ramp{grid-column:span 2;grid-row:2}
+ .keyTitle{gap:4px}.keyTitle strong{font-size:.94rem}
+ #scaleCaveat,.keyTitle small{font-size:.78rem}
+ #scaleCaveat{max-width:130px;text-align:right}
+ #swath{height:9px}
+ #scaleTicks{margin-top:5px;font-size:12px}
+ #atlas{padding-top:18px;margin-top:17px}
+ #atlasPlot{height:143px}
+ #limits .row{flex-wrap:wrap}
+}
+@media(max-width:410px){
+ .switcher button{padding:10px 11px}.switcher button svg.icon{display:none}
+ .switcher{width:calc(100% - 32px);max-width:344px}
+ .switcher button{flex:1}
+}
+@media(max-width:350px){
+ .switcher button{padding:10px 6px}
+ #scaleCaveat{max-width:99px}
+}
+@media(min-width:941px){
+ #atlas{padding-top:18px;margin-top:18px}
+ #atlasPlot{height:clamp(120px,16vh,180px);margin-top:11px}
+ #stripLabel{margin:8px 0 12px}
+ #viewer .panel:has(#atlas:not([hidden])){margin:17px 0}
+}
+@media(min-width:941px) and (max-height:785px){
+ #atlas{margin-top:10px;padding-top:10px}
+ #atlas .reading{font-size:1.75rem;margin-top:7px}
+ #atlasPlot{height:106px;margin-top:6px}
+ #stripLabel{margin:6px 0}
+ #limits .row:first-of-type{margin-top:4px}
+}

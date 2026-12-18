@@ -27,7 +27,7 @@ def check():
         assert item['limits'] and item['kind'] and item['units']
         for path in item['files']:
             assert (root/path).is_file(), path
-    for name in ['maps','observations','solar-benchmarks']:
+    for name in ['maps','observations','solar-benchmarks','terrain','water','clouds']:
         assert data(name)['id'] in ids
     for path in [root/'README.md', *(root/'docs').glob('*.md')]:
         for link in re.findall(r'\]\(([^)]+)\)', path.read_text(encoding='utf-8')):
@@ -36,6 +36,8 @@ def check():
     html = render()
     assert '<script src' not in html and '<link rel="stylesheet"' not in html
     assert html.count('data:image/webp;base64,') == 2 and '/*BUNDLE*/' not in html
+    assert 'Earth-Twin-'+cat['version']+'.zip' in html
+    assert 'LAYERPANEL' not in html and 'id="atlas"' in html
     script = html.split('<script>')[1].split('</script>')[0]
     run('node','--check',input=script.encode())
     names = re.findall(r'\bid="([^"]+)"',html.split('<script>')[0])

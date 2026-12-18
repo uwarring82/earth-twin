@@ -4,11 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#070c13">
-<title>Earth Twin · Solar observatory</title>
+<title>Earth Twin · Earth observatory</title>
 <style>/*STYLES*/</style>
 </head>
 <body>
 <svg style="position:absolute;width:0;height:0" aria-hidden="true"><defs>
+<symbol id="ridge" viewBox="0 0 24 24"><path d="M1 20 9 5l5 8 3-5 6 12ZM6 11l3 2 3-2"/></symbol>
+<symbol id="ocean" viewBox="0 0 24 24"><path d="M2 7q2 2 5 0t5 0 5 0 5 0M2 12q2 2 5 0t5 0 5 0 5 0M2 17q2 2 5 0t5 0 5 0 5 0"/></symbol>
+<symbol id="cloud" viewBox="0 0 24 24"><path d="M7 19a5 5 0 0 1-1-10 6.5 6.5 0 0 1 12.5 2A4 4 0 0 1 18 19Z"/></symbol>
 <symbol id="globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.3" ry="9.5"/><path d="M2.5 12h19"/></symbol>
 <symbol id="chart" viewBox="0 0 24 24"><path d="M2 13h5l3-9 4 16 3-10 2 3h3"/></symbol>
 <symbol id="book" viewBox="0 0 24 24"><path d="M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14"/></symbol>
@@ -30,12 +33,18 @@
 <div id="sky" aria-hidden="true"></div>
 <header>
 <div class="brand"><svg viewBox="0 0 40 40" class="logo" aria-hidden="true"><g transform="rotate(-27 20 20)" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="20" cy="20" r="15"/><ellipse cx="20" cy="20" rx="7.5" ry="15"/><ellipse cx="20" cy="20" rx="19" ry="5.6"/><path d="M8 11Q20 18 32 11M8 29Q20 22 32 29"/></g></svg>Earth Twin</div>
-<nav aria-label="Views"><button id="explore" aria-pressed="true">{{globe}}Explorer</button><button id="observe" aria-pressed="false">{{chart}}Station data</button></nav>
+<nav aria-label="Views"><button id="explore" aria-pressed="true">{{globe}}Explorer</button><button id="observe" aria-pressed="false">{{chart}}Irradiance lab</button></nav>
 <button id="methods" class="subtle">{{book}}<span>Methods <span class="wide">&amp; sources</span></span></button>
 </header>
 <noscript><p>Earth Twin needs JavaScript to calculate sunlight. The Alamosa record contains 1,440 one-minute averages on 1 January 2016 UTC. At 19:00 UTC, the station measured 579.1 W/m² on a horizontal surface. The projected components totalled 584.8 W/m². <a href="https://gml.noaa.gov/aftp/data/radiation/surfrad/Alamosa_CO/2016/slv16001.dat">NOAA source data</a>.</p></noscript>
 <main id="viewer">
   <section class="stage" aria-label="Interactive Earth">
+    <div class="switcher" role="group" aria-label="Earth layers">
+      <button data-layer="solar" aria-pressed="true">{{sun}}Solar</button>
+      <button data-layer="relief" aria-pressed="false">{{ridge}}Relief</button>
+      <button data-layer="water" aria-pressed="false">{{ocean}}Water</button>
+      <button data-layer="clouds" aria-pressed="false">{{cloud}}Clouds</button>
+    </div>
     <div id="world">
       <div id="halo"></div>
       <canvas tabindex="0" aria-label="Rotate with arrow keys. Enter selects the centre, Home centres the selected point. Use plus or minus to zoom."></canvas>
@@ -54,7 +63,9 @@
       <label><input id="grid" type="checkbox"> 15° grid</label>
       <label><input id="lights" type="checkbox" checked> City lights</label>
       <label><input id="sunPoint" type="checkbox" checked> Sun overhead</label>
-      <small>Static land and lights. Colours and glow are illustrative.</small>
+      <label hidden><input id="contour" type="checkbox" checked> 0 m relief contour</label>
+      <label hidden><input id="shade" type="checkbox" checked> Shade relief</label>
+      <small id="layerNote">Static land and lights. Colours and glow are illustrative.</small>
     </div>
     <div class="hint">Drag to rotate <b>·</b> Tap to select a location</div>
   </section>
@@ -62,7 +73,8 @@
     <div class="overline">{{pin}} Location</div>
     <button id="choose" aria-label="Select location"><span id="place">Alamosa</span>{{chevron}}</button>
     <div id="coords" class="mono"></div>
-    <section class="solar">
+    <!--LAYERPANEL-->
+    <section class="solar" id="solarInfo">
       <div class="split"><span class="overline">Solar position</span><span id="lightState"></span></div>
       <div class="numbers">
         <div><strong id="alt"></strong><small>Elevation</small></div>
@@ -76,7 +88,7 @@
       <div class="row"><span><i class="swatch gold"></i>Reconstructed</span><strong id="total"></strong></div>
       <div class="row"><span>Difference</span><strong id="diff"></strong></div>
       <p class="note" id="qc"></p>
-      <button id="inspect" class="action">{{chart}}View station data</button>
+      <button id="inspect" class="action">{{chart}}Open irradiance lab</button>
     </section>
     <section id="elsewhere" hidden>
       <div class="overline">Model only</div>
@@ -114,7 +126,12 @@
     </aside>
   </div>
 </main>
-<footer>
+<div id="scaleBar" hidden>
+  <div class="keyTitle"><strong id="scaleName"></strong><small id="scaleSource"></small></div>
+  <div id="ramp"><div id="swath"></div><div id="scaleTicks"></div></div>
+  <div id="scaleCaveat"></div>
+</div>
+<footer id="timeline">
   <div class="when">
     <button class="date" id="dateBtn">{{calendar}}<span id="stamp"></span>{{chevron}}</button>
     <span class="time"><input type="text" inputmode="numeric" maxlength="5" spellcheck="false" aria-label="Time UTC" title="24-hour UTC, HH:MM or HHMM" id="time" required value="19:00"> <span>UTC</span></span>
@@ -140,13 +157,13 @@
 <dialog id="dates" aria-labelledby="dateTitle">
   <button class="x" aria-label="Close">{{close}}</button>
   <h2 id="dateTitle">Observation date</h2>
-  <p>Solar geometry is available from 2000 to 2030. Changing the date leaves the station replay.</p>
+  <p>Solar geometry is available from 2000 to 2030. Radiation and water measurements cover 1 Jan 2016 UTC only.</p>
   <form id="changeDate"><label>UTC date<input type="date" required min="2000-01-01" max="2030-12-31" id="date"></label><button class="action">Set date</button></form>
   <button id="original" class="subtle">{{chart}}Replay Alamosa · 1 Jan 2016</button>
 </dialog>
 <dialog id="evidence" aria-labelledby="evTitle">
   <button class="x" aria-label="Close">{{close}}</button>
-  <div class="overline">Earth Twin · 0.1.0</div><h2 id="evTitle">Methods &amp; sources</h2>
+  <div class="overline">Earth Twin · 0.2.0</div><h2 id="evTitle">Methods &amp; sources</h2>
   <!--EVIDENCE-->
 </dialog>
 <script>/*BUNDLE*/</script>

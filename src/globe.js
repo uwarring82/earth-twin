@@ -1,7 +1,8 @@
 'use strict';
 // Canvas 2D reference renderer. A camera change resamples the maps, while a
 // clock change needs just a dot product and lookup per visible pixel.
-function globeView(el, onPick) {
+function globeView(el, onPick, env) {
+  let mode="solar",contour=true,shade=true;
   const canvas=el.querySelector('canvas'), name=document.getElementById('marker'),
     zenith=document.getElementById('zenith'),ctx=canvas.getContext('2d',{alpha:true});
   let maps=null, cache, sun, site, lat=19, lon=-66, zoom=1, grid=false, lights=true, showSun=true;
@@ -48,6 +49,14 @@ function globeView(el, onPick) {
         const idx=4*((u*day.w|0)+Math.min(day.h-1,v*day.h|0)*day.w);
         surface[p]=day.bytes[idx];surface[p+1]=day.bytes[idx+1];surface[p+2]=day.bytes[idx+2];
         surface[p+3]=night.bytes[idx];pix[p+3]=255;
+        if(env.staticMode(mode)){
+          const lat=90-180*v,longitude=360*u-180;
+          Environment.paint(mode,env,lat,longitude,surface,p,i,j,shade);
+          if(mode==='clouds'){
+            const h=env.terrain.smooth(lat,longitude);
+            surface[p+3]=h===null?0:h>=0?2:1;
+          }
+        }
       }
     }
     cache={W,H,buf,pix,surface,zs,angles,spans};
@@ -56,12 +65,22 @@ function globeView(el, onPick) {
     frame=0;if(!maps||!sun)return;
     if(!cache)sample(); if(!cache)return;
     const {W,H,buf,pix,surface,zs,angles,spans}=cache;
-    const light=camera.project(sun);
+    const light=camera.project(sun),fixed=env.staticMode(mode);
     const halfLength=Math.sqrt(2+2*light.z);
     for(let j=0;j<H;j++){
       const [a,b,y]=spans[j],yl=y*light.y;
       for(let i=a;i<b;i++){
         const k=j*W+i,p=k*4,z=zs[k],mu=angles[i]*light.x+yl+z*light.z;
+        if(fixed){
+          // One-pixel zero contour is a separate, optional map guide.
+          const c=surface[p+3],left=i>0?surface[p-1]:0,above=j>0?surface[p-4*W+3]:0;
+          const guide=mode==='clouds'&&contour&&c&&((left&&left!==c)||(above&&above!==c));
+          const gain=guide ? .60 : 1;
+          pix[p]=surface[p]*gain;
+          pix[p+1]=surface[p+1]*gain;
+          pix[p+2]=surface[p+2]*gain;
+          continue;
+        }
         const t=clamp(0.5+mu*5.5,0,1), day=t*t*(3-2*t);
         const lum=day*(.54+.62*Math.sqrt(Math.max(0,mu)));
         const glow=lights?Math.max(0,surface[p+3]-13)*(1-day):0;
@@ -86,9 +105,9 @@ function globeView(el, onPick) {
     ctx.strokeStyle='rgba(134,206,255,.62)';ctx.lineWidth=1.2;
     ctx.shadowColor='#4399ff';ctx.shadowBlur=12*scale;ctx.stroke();ctx.shadowBlur=0;
     ctx.clip();if(grid)drawGrid();ctx.restore();
-    showMarker(name,site,true); showMarker(zenith,sun,showSun);
+    showMarker(name,site,true); showMarker(zenith,sun,showSun&&!fixed);
     el.style.setProperty('--diameter',radius*2+'px');
-    el.style.setProperty('--shine',(.3+light.z*.15).toFixed(2));
+    el.style.setProperty('--shine',(fixed ? .2 : .3+light.z*.15).toFixed(2));
   }
   function showMarker(node,point,visible){
     const a=camera.project(point),x=width/2+a.x*radius,y=height/2-a.y*radius;
@@ -160,7 +179,8 @@ function globeView(el, onPick) {
     changeZoom(e.deltaY<0?1.08:1/1.08);
   },{passive:false});
   new ResizeObserver(()=>request(true)).observe(el);
-  return {focus,changeZoom,update(p,s){
+  return {focus,changeZoom,update(p,s,newMode){
+    if(newMode!==mode){mode=newMode;cache=null;}
     site=p;sun=s;name.querySelector('span').textContent=p.name;request();
-  },layers(l){grid=l.grid;lights=l.lights;showSun=l.sun;request();}};
+  },layers(l){grid=l.grid;lights=l.lights;showSun=l.sun;contour=l.contour;const refresh=shade!==l.shade;shade=l.shade;request(refresh);}};
 }

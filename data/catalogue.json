@@ -1,16 +1,21 @@
 {
-  "id": "earth-twin-0.1.0",
-  "version": "0.1.0",
+  "id": "earth-twin-0.2.0",
+  "version": "0.2.0",
   "date": "2026-12-18",
   "status": "public research prototype",
   "frame": "Earth-fixed, geodetic latitude and east longitude in degrees. Projected on a sphere for display. Header datum and positional error unknown.",
-  "clock": "UTC minute labels, no leap second labels. Ground averages end at label, model comparison at midpoint. Mobile timing follows network convention.",
+  "clock": "UTC minute labels without leap second labels. The radiometer means end on the label, solar projection uses their midpoints. The gauge uses hourly labels. Neither clock dates the global map layers.",
   "reuse": "Original software and notes have no public licence assigned. Individual sources retain their respective terms.",
   "entities": [
     {
       "id": "noaa-surfrad-slv-20160101",
       "kind": "observation",
-      "files": ["data/raw/slv16001.dat", "data/observations.json", "scripts/obs-import.cjs", "docs/observations.md"],
+      "files": [
+        "data/raw/slv16001.dat",
+        "data/observations.json",
+        "scripts/obs-import.cjs",
+        "docs/observations.md"
+      ],
       "units": "W m-2",
       "provider": "NOAA GML",
       "url": "https://gml.noaa.gov/aftp/data/radiation/surfrad/Alamosa_CO/2016/slv16001.dat",
@@ -21,7 +26,10 @@
     {
       "id": "solar-usno-1",
       "kind": "model",
-      "files": ["src/solar.js", "docs/solar.md"],
+      "files": [
+        "src/solar.js",
+        "docs/solar.md"
+      ],
       "units": "degrees",
       "url": "https://aa.usno.navy.mil/faq/sun_approx",
       "method": "USNO low-order orbital solution and mean sidereal rotation, 2000 to 2030 UTC inclusive",
@@ -31,39 +39,133 @@
     {
       "id": "solar-spa-1",
       "kind": "model comparison",
-      "files": ["data/solar-benchmarks.json", "scripts/verify-solar.py", "tests/solar.test.cjs"],
+      "files": [
+        "data/solar-benchmarks.json",
+        "scripts/verify-solar.py",
+        "tests/solar.test.cjs"
+      ],
       "units": "degrees",
       "url": "https://github.com/pvlib/pvlib-python/blob/v0.13.1/pvlib/spa.py",
       "limits": "Sampled comparison only, shared time and geometry assumptions. Pinned external code excluded.",
-      "parents": ["solar-usno-1"]
+      "parents": [
+        "solar-usno-1"
+      ]
     },
     {
       "id": "slv-closure-1",
       "kind": "diagnostic",
-      "files": ["src/closure.js", "src/model.js", "scripts/obs-benchmark.cjs", "tests/observations.test.cjs"],
+      "files": [
+        "src/closure.js",
+        "src/model.js",
+        "scripts/obs-benchmark.cjs",
+        "tests/observations.test.cjs"
+      ],
       "units": "W m-2",
       "method": "GHI - (DHI + DNI sin h), h geometric midpoint elevation. All three finite, present, flags 0 and h >= 10 degrees.",
       "limits": "Only channel consistency for one day. Rounding, averaging, exposure, timing, instrument alignment and calibration are not individually resolved.",
-      "parents": ["noaa-surfrad-slv-20160101", "solar-usno-1"]
+      "parents": [
+        "noaa-surfrad-slv-20160101",
+        "solar-usno-1"
+      ]
     },
     {
       "id": "slv-exploratory-contrast-1",
       "kind": "exploratory",
-      "files": ["scripts/contrast.cjs", "docs/first-light.md"],
+      "files": [
+        "scripts/contrast.cjs",
+        "docs/first-light.md"
+      ],
       "units": "W m-2",
       "method": "Largest morning deficit paired to closest afternoon elevation. Additional common band 15 <= h < 20 degrees.",
       "limits": "Post hoc selection. No attribution, confidence interval or inference beyond this day.",
-      "parents": ["slv-closure-1"]
+      "parents": [
+        "slv-closure-1"
+      ]
     },
     {
       "id": "earth-phases-static-maps",
       "kind": "illustration",
-      "files": ["data/map-day.webp", "data/map-night.webp", "data/maps.json", "docs/map.md", "src/projection.js", "src/globe.js"],
+      "files": [
+        "data/map-day.webp",
+        "data/map-night.webp",
+        "data/maps.json",
+        "docs/map.md",
+        "src/projection.js",
+        "src/globe.js"
+      ],
       "units": "display RGB",
       "url": "https://www.solarsystemscope.com/textures/",
       "rights": "CC-BY-4.0 for the two maps by Solar System Scope / INOVE, adapted via Earth Phases",
       "limits": "Static composites without acquisition epoch. Includes stylized night lights, water highlights and limb shading. No radiometric interpretation.",
       "parents": []
+    },
+    {
+      "id": "etopo1-oce-30m",
+      "kind": "compiled relief model",
+      "files": [
+        "data/terrain.json",
+        "src/terrain.js",
+        "docs/terrain.md",
+        "scripts/terrain-import.py",
+        "tests/terrain.test.cjs"
+      ],
+      "units": "m above nominal sea level",
+      "url": "https://doi.org/10.7289/V5C8276M",
+      "rights": "NOAA NCEI public domain numerical data",
+      "limits": "Mixed sources and epochs. Historical resampling kernel and ice variant unknown. No flood or shoreline model.",
+      "parents": []
+    },
+    {
+      "id": "noaa-coops-8638610-20160101",
+      "kind": "observation",
+      "files": [
+        "data/water.json",
+        "src/water.js",
+        "docs/water.md",
+        "scripts/water-import.cjs",
+        "tests/water.test.cjs"
+      ],
+      "units": "m NAVD88",
+      "url": "https://doi.org/10.25921/dt9g-2p60",
+      "rights": "NOAA CO-OPS public domain in US",
+      "limits": "24 local hourly observations, both archived copies agree, fresh API comparison pending. No datum conversion.",
+      "parents": []
+    },
+    {
+      "id": "neo-modis-cloud-2026-03",
+      "kind": "satellite retrieval",
+      "files": [
+        "data/clouds.json",
+        "src/clouds.js",
+        "docs/clouds.md",
+        "scripts/clouds-import.cjs",
+        "scripts/clouds-orientation.py",
+        "tests/clouds.test.cjs"
+      ],
+      "units": "cloud fraction (1)",
+      "url": "https://svs.gsfc.nasa.gov/30384/",
+      "rights": "NASA science data CC0 default",
+      "limits": "March 2026 per pinned mirror. Direct primary byte verification unavailable. Monthly 1 degree field with 721 gaps.",
+      "parents": []
+    },
+    {
+      "id": "earth-twin-atlas-1",
+      "kind": "display and inspection",
+      "files": [
+        "src/atlas.js",
+        "src/environment.js",
+        "src/layer-panel.html",
+        "tests/layers.test.cjs"
+      ],
+      "units": "see parent quantities",
+      "url": "https://github.com/uwarring82/earth-twin",
+      "rights": "Original code, no public licence assigned",
+      "limits": "Interpolated map and optional contour or slope shade for display. Profiles use exact cell centres. No spatial or temporal fusion.",
+      "parents": [
+        "etopo1-oce-30m",
+        "noaa-coops-8638610-20160101",
+        "neo-modis-cloud-2026-03"
+      ]
     }
   ]
 }
