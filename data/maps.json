@@ -1,0 +1,38 @@
+{
+  "id": "earth-phases-static-maps",
+  "evidence_class": "illustrative",
+  "creator": "Solar System Scope / INOVE",
+  "catalogue": "https://www.solarsystemscope.com/textures/",
+  "licence": "CC-BY-4.0",
+  "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+  "adaptation": "Earth Phases contributors downsampled and converted NASA-based composites to WebP. Earth Twin projects and relights them.",
+  "retrieved_utc_date": "2026-12-18",
+  "observation_time": null,
+  "limitations": "Static, colour-adjusted cartographic context only. Source periods and registration errors unknown. No calibrated radiance, albedo, weather, elevation or contemporaneous light measurements.",
+  "projection": "Equirectangular, west edge -180 degrees, top edge +90 degrees, east and north positive",
+  "size_px": [3072, 1536],
+  "repository": "https://github.com/uwarring82/earth-phases",
+  "commit": "7f38f25037d149b95012e8ecac6f89cb37383838",
+  "files": [
+    {
+      "title": "Earth Day Map",
+      "path": "data/map-day.webp",
+      "source_path": "docs/assets/live/daymap.webp",
+      "url": "https://raw.githubusercontent.com/uwarring82/earth-phases/7f38f25037d149b95012e8ecac6f89cb37383838/docs/assets/live/daymap.webp",
+      "sha256": "dfa9a3ecde9ed73a7dbc3cbba260546ace12bf677086c0378ce684e0bc18b10f",
+      "bytes": 392636,
+      "git_blob_sha1": "8a965b329af23da315007d3658a399d61ed39f7d",
+      "input_jpeg_sha256_as_reported_by_earth_phases": "88ab060b6e7d241cfc590c69f528fab2b3247b738d40124cb590999a6fe44abc"
+    },
+    {
+      "title": "Earth Night Map",
+      "path": "data/map-night.webp",
+      "source_path": "docs/assets/live/nightmap.webp",
+      "url": "https://raw.githubusercontent.com/uwarring82/earth-phases/7f38f25037d149b95012e8ecac6f89cb37383838/docs/assets/live/nightmap.webp",
+      "sha256": "f74a230cfecb83fc161af97800f510696ee10cae3e5bb276b0ce7cadef3ed299",
+      "bytes": 181320,
+      "git_blob_sha1": "e1c9ff06f042cacafce7a27dc96c41ffd2daf7fe",
+      "input_jpeg_sha256_as_reported_by_earth_phases": "9894e83a585a22c1c425e7ca4f987a9ba625bf08ecee45d3c9dcacae3c2ad5f7"
+    }
+  ]
+}

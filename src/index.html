@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#070c13">
+<title>Earth Twin · Solar observatory</title>
+<style>/*STYLES*/</style>
+</head>
+<body>
+<svg style="position:absolute;width:0;height:0" aria-hidden="true"><defs>
+<symbol id="globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.3" ry="9.5"/><path d="M2.5 12h19"/></symbol>
+<symbol id="chart" viewBox="0 0 24 24"><path d="M2 13h5l3-9 4 16 3-10 2 3h3"/></symbol>
+<symbol id="book" viewBox="0 0 24 24"><path d="M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14"/></symbol>
+<symbol id="pin" viewBox="0 0 24 24"><path d="M12 22S4 14 4 9.5a8 8 0 1 1 16 0C20 14 12 22 12 22Z"/><circle cx="12" cy="9.5" r="2.7"/></symbol>
+<symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/></symbol>
+<symbol id="moon" viewBox="0 0 24 24"><path d="M20 15a9.5 9.5 0 0 1-11-12A9.5 9.5 0 1 0 20 15Z"/></symbol>
+<symbol id="chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+<symbol id="calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18"/></symbol>
+<symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></symbol>
+<symbol id="focus" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M12 1v5m0 12v5M1 12h5m12 0h5"/><circle cx="12" cy="12" r="1.4"/></symbol>
+<symbol id="layers" viewBox="0 0 24 24"><path d="m12 2 10 5-10 5L2 7zM2 12l10 5 10-5M2 17l10 5 10-5"/></symbol>
+<symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+<symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></symbol>
+<symbol id="plus-sign" viewBox="0 0 24 24"><path d="M4 12h16M12 4v16"/></symbol>
+<symbol id="minus-sign" viewBox="0 0 24 24"><path d="M4 12h16"/></symbol>
+<symbol id="play-sign" viewBox="0 0 24 24"><path d="M7 4v16l13-8Z" fill="currentColor"/></symbol>
+<symbol id="pause-sign" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="4"/></symbol>
+</defs></svg>
+<div id="sky" aria-hidden="true"></div>
+<header>
+<div class="brand"><svg viewBox="0 0 40 40" class="logo" aria-hidden="true"><g transform="rotate(-27 20 20)" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="20" cy="20" r="15"/><ellipse cx="20" cy="20" rx="7.5" ry="15"/><ellipse cx="20" cy="20" rx="19" ry="5.6"/><path d="M8 11Q20 18 32 11M8 29Q20 22 32 29"/></g></svg>Earth Twin</div>
+<nav aria-label="Views"><button id="explore" aria-pressed="true">{{globe}}Explorer</button><button id="observe" aria-pressed="false">{{chart}}Station data</button></nav>
+<button id="methods" class="subtle">{{book}}<span>Methods <span class="wide">&amp; sources</span></span></button>
+</header>
+<noscript><p>Earth Twin needs JavaScript to calculate sunlight. The Alamosa record contains 1,440 one-minute averages on 1 January 2016 UTC. At 19:00 UTC, the station measured 579.1 W/m² on a horizontal surface. The projected components totalled 584.8 W/m². <a href="https://gml.noaa.gov/aftp/data/radiation/surfrad/Alamosa_CO/2016/slv16001.dat">NOAA source data</a>.</p></noscript>
+<main id="viewer">
+  <section class="stage" aria-label="Interactive Earth">
+    <div id="world">
+      <div id="halo"></div>
+      <canvas tabindex="0" aria-label="Rotate with arrow keys. Enter selects the centre, Home centres the selected point. Use plus or minus to zoom."></canvas>
+      <span id="loading">Preparing globe…</span>
+      <div id="marker" hidden><i></i><span>Alamosa</span></div>
+      <div id="zenith" hidden title="Sun overhead">{{sun}}</div>
+    </div>
+    <div class="tools">
+      <button id="plus" title="Zoom in" aria-label="Zoom in">{{plus-sign}}</button>
+      <button id="minus" title="Zoom out" aria-label="Zoom out">{{minus-sign}}</button>
+      <button id="centre" title="Centre selected location" aria-label="Centre selected location">{{focus}}</button>
+      <button id="layersButton" aria-label="Map layers" title="Map layers" aria-expanded="false">{{layers}}</button>
+    </div>
+    <div id="layerBox" hidden>
+      <strong>Map layers</strong>
+      <label><input id="grid" type="checkbox"> 15° grid</label>
+      <label><input id="lights" type="checkbox" checked> City lights</label>
+      <label><input id="sunPoint" type="checkbox" checked> Sun overhead</label>
+      <small>Static land and lights. Colours and glow are illustrative.</small>
+    </div>
+    <div class="hint">Drag to rotate <b>·</b> Tap to select a location</div>
+  </section>
+  <aside class="panel">
+    <div class="overline">{{pin}} Location</div>
+    <button id="choose" aria-label="Select location"><span id="place">Alamosa</span>{{chevron}}</button>
+    <div id="coords" class="mono"></div>
+    <section class="solar">
+      <div class="split"><span class="overline">Solar position</span><span id="lightState"></span></div>
+      <div class="numbers">
+        <div><strong id="alt"></strong><small>Elevation</small></div>
+        <div><strong id="az"></strong><small>Azimuth</small></div>
+      </div>
+      <div id="arc" class="plot" role="img"></div>
+    </section>
+    <section id="readings">
+      <div class="split"><span class="overline">Surface irradiance</span><span class="source">NOAA</span></div>
+      <div class="row"><span><i class="swatch blue"></i>Measured</span><strong id="ghi"></strong></div>
+      <div class="row"><span><i class="swatch gold"></i>Reconstructed</span><strong id="total"></strong></div>
+      <div class="row"><span>Difference</span><strong id="diff"></strong></div>
+      <p class="note" id="qc"></p>
+      <button id="inspect" class="action">{{chart}}View station data</button>
+    </section>
+    <section id="elsewhere" hidden>
+      <div class="overline">Model only</div>
+      <div class="row"><span>Sun overhead</span><strong id="subpoint"></strong></div>
+      <div class="row"><span>Sun above horizon</span><strong id="duration"></strong></div>
+      <p class="note">No ground record for this place and date. The archive covers Alamosa on 1 Jan 2016 UTC.</p>
+      <button id="replay" class="action">{{chart}}Replay Alamosa</button>
+    </section>
+  </aside>
+</main>
+<main id="lab" hidden>
+  <div class="recordHeader">
+    <div><div class="overline">NOAA SURFRAD · SLV &nbsp;/&nbsp; 1 Jan 2016 UTC</div><h1>Alamosa, Colorado</h1></div>
+    <button id="csv" class="action">{{download}}Download CSV</button>
+  </div>
+  <div class="labGrid">
+    <div class="charts">
+      <div class="split"><h2>Horizontal irradiance <small>W/m²</small></h2><button class="subtle" id="extent">Full day</button></div>
+      <p class="legend"><span><i class="swatch blue"></i>Measured</span><span><i class="swatch gold"></i>Reconstructed</span></p>
+      <div id="irrPlot" class="plot" role="img" aria-label="Measured horizontal irradiance and sum of projected components. Use the timeline to inspect each minute."></div>
+      <h2>Measured minus reconstructed <small>W/m²</small></h2>
+      <div id="resPlot" class="plot" role="img" aria-label="Irradiance residual over the accepted minutes. Use the timeline to inspect each minute."></div>
+      <div id="mobileResidual"></div><div id="summary"></div><div id="contrast">Compare <button data-jump="995">16:35</button> and <button data-jump="1300">21:40 UTC</button>. Both elevations are close to 19.5°. The morning example has the largest deficit. The afternoon example is its closest elevation match.</div>
+    </div>
+    <aside class="panel">
+      <div class="overline">Minute ending <span id="minute"></span></div>
+      <h2>What did the sensors see?</h2>
+      <div id="components"></div>
+      <p class="math">GHI − (DHI + DNI × sin <i>h</i>)</p>
+      <div class="row"><span>Midpoint elevation <i>h</i></span><strong id="midAlt"></strong></div>
+      <div class="row"><span>Residual</span><strong id="res"></strong></div>
+      <div class="row"><span>With NOAA angle</span><strong id="noaaRes"></strong></div>
+      <p id="verdict" class="note"></p>
+      <p class="note">The three instruments measure different parts of the same sunlight. Agreement tests their consistency with solar geometry. A discrepancy alone cannot identify its cause.</p>
+    </aside>
+  </div>
+</main>
+<footer>
+  <div class="when">
+    <button class="date" id="dateBtn">{{calendar}}<span id="stamp"></span>{{chevron}}</button>
+    <span class="time"><input type="text" inputmode="numeric" maxlength="5" spellcheck="false" aria-label="Time UTC" title="24-hour UTC, HH:MM or HHMM" id="time" required value="19:00"> <span>UTC</span></span>
+  </div>
+  <button id="play" aria-label="Play day">{{play-sign}}</button>
+  <div class="track">
+    <input id="scrub" type="range" min="0" max="1439" step="1" value="1140" aria-label="Minute of UTC day">
+    <div class="ticks mono" aria-hidden="true"><span>00</span><span>03</span><span>06</span><span>09</span><span>12</span><span>15</span><span>18</span><span>21</span><span>24</span></div>
+  </div>
+  <button id="now" class="subtle" title="Use current UTC minute">{{clock}}Now</button>
+</footer>
+<dialog id="location" aria-labelledby="locTitle">
+  <button class="x" aria-label="Close">{{close}}</button>
+  <h2 id="locTitle">Select a location</h2>
+  <div id="presets"></div>
+  <form id="manual">
+    <p>Enter coordinates in degrees. South and west are negative.</p>
+    <div class="inputs"><label>Latitude<input required type="number" step="any" min="-90" max="90" id="latitude"></label>
+    <label>Longitude<input required type="number" step="any" min="-180" max="180" id="longitude"></label></div>
+    <button class="action">Use coordinates</button>
+  </form>
+</dialog>
+<dialog id="dates" aria-labelledby="dateTitle">
+  <button class="x" aria-label="Close">{{close}}</button>
+  <h2 id="dateTitle">Observation date</h2>
+  <p>Solar geometry is available from 2000 to 2030. Changing the date leaves the station replay.</p>
+  <form id="changeDate"><label>UTC date<input type="date" required min="2000-01-01" max="2030-12-31" id="date"></label><button class="action">Set date</button></form>
+  <button id="original" class="subtle">{{chart}}Replay Alamosa · 1 Jan 2016</button>
+</dialog>
+<dialog id="evidence" aria-labelledby="evTitle">
+  <button class="x" aria-label="Close">{{close}}</button>
+  <div class="overline">Earth Twin · 0.1.0</div><h2 id="evTitle">Methods &amp; sources</h2>
+  <!--EVIDENCE-->
+</dialog>
+<script>/*BUNDLE*/</script>
+</body></html>

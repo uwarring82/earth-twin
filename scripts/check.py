@@ -1,0 +1,47 @@
+"""Offline cross-checks, in addition to the scientific unit tests."""
+from hashlib import sha256
+from pathlib import Path
+import json
+import re
+import subprocess
+import sys
+from build import data, render, root
+
+def run(*cmd, **opts):
+    return subprocess.run(cmd, check=True, cwd=root, **opts)
+
+def check():
+    run('node', '--test', *sorted(str(path) for path in (root/'tests').glob('*.test.cjs')))
+    run(sys.executable, 'scripts/check_maps.py')
+    raw = root/'data/raw/slv16001.dat'
+    assert sha256(raw.read_bytes()).hexdigest() == data('observations')['mirror_sha256']
+    extracted = run('node', 'scripts/obs-import.cjs', str(raw), capture_output=True)
+    assert extracted.stdout == (root/'data/observations.json').read_bytes()
+    cat = data('catalogue')
+    meta = json.loads((root/'metadata.jsonld').read_text(encoding='utf-8'))
+    assert meta['version'] == cat['version']
+    ids = set()
+    for item in cat['entities']:
+        assert item['id'] not in ids and set(item['parents']) <= ids
+        ids.add(item['id'])
+        assert item['limits'] and item['kind'] and item['units']
+        for path in item['files']:
+            assert (root/path).is_file(), path
+    for name in ['maps','observations','solar-benchmarks']:
+        assert data(name)['id'] in ids
+    for path in [root/'README.md', *(root/'docs').glob('*.md')]:
+        for link in re.findall(r'\]\(([^)]+)\)', path.read_text(encoding='utf-8')):
+            if not link.startswith(('https://','http://','#')) and link != 'dist/index.html':
+                assert (path.parent/link).is_file(), (path,link)
+    html = render()
+    assert '<script src' not in html and '<link rel="stylesheet"' not in html
+    assert html.count('data:image/webp;base64,') == 2 and '/*BUNDLE*/' not in html
+    script = html.split('<script>')[1].split('</script>')[0]
+    run('node','--check',input=script.encode())
+    names = re.findall(r'\bid="([^"]+)"',html.split('<script>')[0])
+    assert len(set(names)) == len(names)
+    assert not set(re.findall(r"\$\('([^']+)'\)", script)) - set(names)
+    print('Offline input, extraction, catalogue, local links and bundle checks passed.')
+
+if __name__ == '__main__':
+    check()

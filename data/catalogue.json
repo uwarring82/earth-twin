@@ -1,0 +1,69 @@
+{
+  "id": "earth-twin-0.1.0",
+  "version": "0.1.0",
+  "date": "2026-12-18",
+  "status": "public research prototype",
+  "frame": "Earth-fixed, geodetic latitude and east longitude in degrees. Projected on a sphere for display. Header datum and positional error unknown.",
+  "clock": "UTC minute labels, no leap second labels. Ground averages end at label, model comparison at midpoint. Mobile timing follows network convention.",
+  "reuse": "Original software and notes have no public licence assigned. Individual sources retain their respective terms.",
+  "entities": [
+    {
+      "id": "noaa-surfrad-slv-20160101",
+      "kind": "observation",
+      "files": ["data/raw/slv16001.dat", "data/observations.json", "scripts/obs-import.cjs", "docs/observations.md"],
+      "units": "W m-2",
+      "provider": "NOAA GML",
+      "url": "https://gml.noaa.gov/aftp/data/radiation/surfrad/Alamosa_CO/2016/slv16001.dat",
+      "rights": "CC0-1.0",
+      "limits": "Provisional. Instrument calibration uncertainty unknown. Zenith in this product is calculated. No station values outside this snapshot.",
+      "parents": []
+    },
+    {
+      "id": "solar-usno-1",
+      "kind": "model",
+      "files": ["src/solar.js", "docs/solar.md"],
+      "units": "degrees",
+      "url": "https://aa.usno.navy.mil/faq/sun_approx",
+      "method": "USNO low-order orbital solution and mean sidereal rotation, 2000 to 2030 UTC inclusive",
+      "limits": "UTC approximates UT1. Parallel rays, no refraction, occultation, parallax or terrain horizon.",
+      "parents": []
+    },
+    {
+      "id": "solar-spa-1",
+      "kind": "model comparison",
+      "files": ["data/solar-benchmarks.json", "scripts/verify-solar.py", "tests/solar.test.cjs"],
+      "units": "degrees",
+      "url": "https://github.com/pvlib/pvlib-python/blob/v0.13.1/pvlib/spa.py",
+      "limits": "Sampled comparison only, shared time and geometry assumptions. Pinned external code excluded.",
+      "parents": ["solar-usno-1"]
+    },
+    {
+      "id": "slv-closure-1",
+      "kind": "diagnostic",
+      "files": ["src/closure.js", "src/model.js", "scripts/obs-benchmark.cjs", "tests/observations.test.cjs"],
+      "units": "W m-2",
+      "method": "GHI - (DHI + DNI sin h), h geometric midpoint elevation. All three finite, present, flags 0 and h >= 10 degrees.",
+      "limits": "Only channel consistency for one day. Rounding, averaging, exposure, timing, instrument alignment and calibration are not individually resolved.",
+      "parents": ["noaa-surfrad-slv-20160101", "solar-usno-1"]
+    },
+    {
+      "id": "slv-exploratory-contrast-1",
+      "kind": "exploratory",
+      "files": ["scripts/contrast.cjs", "docs/first-light.md"],
+      "units": "W m-2",
+      "method": "Largest morning deficit paired to closest afternoon elevation. Additional common band 15 <= h < 20 degrees.",
+      "limits": "Post hoc selection. No attribution, confidence interval or inference beyond this day.",
+      "parents": ["slv-closure-1"]
+    },
+    {
+      "id": "earth-phases-static-maps",
+      "kind": "illustration",
+      "files": ["data/map-day.webp", "data/map-night.webp", "data/maps.json", "docs/map.md", "src/projection.js", "src/globe.js"],
+      "units": "display RGB",
+      "url": "https://www.solarsystemscope.com/textures/",
+      "rights": "CC-BY-4.0 for the two maps by Solar System Scope / INOVE, adapted via Earth Phases",
+      "limits": "Static composites without acquisition epoch. Includes stylized night lights, water highlights and limb shading. No radiometric interpretation.",
+      "parents": []
+    }
+  ]
+}

@@ -1,0 +1,188 @@
+'use strict';
+(()=>{
+const $=id=>document.getElementById(id);
+if(location.protocol==='file:')$('package').hidden=true;
+const icon=id=>'<svg class="icon" aria-hidden="true"><use href="#'+id+'"/></svg>';
+const put=(id,t)=>{$(id).textContent=t;};
+const signed=(n,d=1)=>(n>0?'+':'')+n.toFixed(d).replace('-','−');
+const coord=(lat,lon,d=2)=>Math.abs(lat).toFixed(d)+'°'+(lat<0?'S':'N')+' · '+Math.abs(lon).toFixed(d)+'°'+(lon<0?'W':'E');
+const flux=(x,s=false,dp=1)=>x==null?'—':(s?signed(x,dp):x.toFixed(dp).replace('-','−'))+' <small>W/m²</small>';
+const obs=EVIDENCE.observations,station=obs.station;
+const pad=n=>String(n).padStart(2,'0');
+const hm=i=>pad(Math.floor(i/60))+':'+pad(i%60);
+const presets=[station,{name:'Freiburg',lat:48,lon:7.85},{name:'Quito',lat:-.18,lon:-78.47},
+  {name:'Tromsø',lat:69.65,lon:18.96},{name:'Cape Town',lat:-33.92,lon:18.42},
+  {name:'Tokyo',lat:35.68,lon:139.69}];
+const day=obs.rows.map((_,i)=>Model.record(obs,i)),stats=Model.stats(day);
+let date=obs.date,minute=1140,point=station,lab=false,playing=null,full=false;
+let arcKey='',arcData=[],labKey='',g;
+const globe=globeView($('world'),p=>selectPoint({name:'Map point',lat:+p.lat.toFixed(3),lon:+p.lon.toFixed(3)},false));
+const arc=plot($('arc'),{},jump),irr=plot($('irrPlot'),{},jump),res=plot($('resPlot'),{},jump);
+const cool='#77ccff',warm='#ffc369';
+const jumpButtons=document.querySelectorAll('[data-jump]');
+const stamp=new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
+function update(){
+  g=Model.geometry(date,minute,point);
+  $('scrub').value=minute;
+  $('scrub').style.setProperty('--at',(minute/1439*100)+'%');
+  $('scrub').setAttribute('aria-valuetext',hm(minute)+' UTC');
+  $('time').value=hm(minute);put('stamp',stamp.format(g.t));
+  $('moonLink').href='https://uwarring82.github.io/moon-twin/surface.html?site=apollo11&mode=replay&time='+new Date(g.t).toISOString().replace('.000Z','Z')+'&target=Earth';
+  if(lab){updateLab();return;}
+  globe.update(point,g.sun);
+  const local=Model.matches(obs,date,point);
+  put('place',point.name);put('coords',coord(point.lat,point.lon,point.name==='Map point'?3:2)+(point===station?' · 2,317 m':''));
+  put('alt',g.alt.toFixed(1).replace('-','−')+'°');
+  put('az',g.az===null?'—':((Math.round(g.az*10)/10)%360).toFixed(1)+'°');
+  $('lightState').innerHTML=g.alt>0?icon('sun')+'Daylight':icon('moon')+'Below horizon';
+  $('lightState').classList.toggle('night',g.alt<=0);
+  const key=[point.lat,point.lon,date].join('/');
+  if(key!==arcKey){
+    arcKey=key;arcData=Model.series(date,point);
+    arc.refresh({series:[[arcData,warm]],min:Math.min(-8,...arcData)-2,max:Math.max(8,...arcData)+2,
+      ticks:[0],range:[0,1440],step:360,solar:true});
+    const minutes=arcData.filter(x=>x>0).length;
+    put('duration',Math.floor(minutes/60)+' h '+pad(minutes%60)+' min');
+    $('arc').setAttribute('aria-label','Solar elevation over the UTC day from '+Math.min(...arcData).toFixed(1)+' to '+Math.max(...arcData).toFixed(1)+' degrees. Use the timeline to select a minute.');
+  }
+  arc.move(minute);$('readings').hidden=!local;$('elsewhere').hidden=local;
+  if(local){
+    const s=day[minute];
+    $('ghi').innerHTML=flux(s.ghi);$('total').innerHTML=flux(s.sum);$('diff').innerHTML=flux(s.residual,true);
+    put('qc',s.eligible?'1 min average ending at '+hm(minute)+' UTC':s.reason+' · Reconstruction excluded');
+  }else put('subpoint',coord(g.sun.lat,g.sun.lon,1));
+}
+function updateLab(){
+  const s=day[minute];
+  if(minute<900 || minute>1380)full=true;
+  const key=String(full);
+  if(labKey!==key){
+    labKey=key;
+    put('extent',full?'Daylight detail':'Full day');
+    const config={range:full?[0,1440]:[900,1380],step:full?(innerWidth<600?360:180):120};
+    irr.refresh({...config,series:[[day.map(a=>a.ghi),cool],[day.map(a=>a.sum),warm,true]],min:-18,max:612,ticks:[0,200,400,600]});
+    res.refresh({...config,series:[[day.map(a=>a.residual),warm]],min:-18,max:5,ticks:[-15,-10,-5,0,5]});
+  }
+  irr.move(minute);res.move(minute);
+  put('minute',hm(minute)+' UTC');
+  put('mobileResidual',hm(minute)+' UTC · '+(s.eligible?'Residual '+signed(s.residual,2)+' W/m²':s.reason));
+  $('components').innerHTML=[['Global horizontal',s.ghi],['Direct normal',s.dni],['Diffuse horizontal',s.dhi],['Reconstructed',s.sum]]
+    .map(([n,x])=>'<div class="row"><span>'+n+'</span><strong>'+flux(x)+'</strong></div>').join('');
+  put('midAlt',s.alt.toFixed(3).replace('-','−')+'°');
+  $('res').innerHTML=flux(s.residual,true,2);
+  $('noaaRes').innerHTML=flux(s.archivedResidual,true,2);
+  put('verdict',s.eligible?'All three quality flags pass. The Sun is at least 10° above the geometric horizon.':s.reason+'. The reconstruction is excluded. Negative readings at night are retained.');
+}
+function goLab(){
+  stop();
+  if(!Model.matches(obs,date,point)){date=obs.date;minute=1140;globe.focus(station,true);}
+  point=station;lab=true;full=minute<900||minute>1380;
+  $('lab').hidden=false;$('viewer').hidden=true;$('observe').setAttribute('aria-pressed','true');$('explore').setAttribute('aria-pressed','false');
+  labKey='';update();window.scrollTo(0,0);
+}
+function explore(){
+  stop();lab=false;$('lab').hidden=true;$('viewer').hidden=false;
+  $('observe').setAttribute('aria-pressed','false');$('explore').setAttribute('aria-pressed','true');
+  arcKey='';update();window.scrollTo(0,0);
+}
+function replay(){date=obs.date;minute=1140;point=station;globe.focus(point,true);explore();}
+function selectPoint(p,centre=true){
+  stop();
+  point=p.lat===station.lat&&p.lon===station.lon?station:p;
+  if(centre)globe.focus(point);
+  update();
+}
+function jump(i){stop();minute=Math.max(0,Math.min(1439,i));update();}
+function stop(){
+  if(playing!==null){cancelAnimationFrame(playing);playing=null;}
+  $('play').innerHTML=icon('play-sign');$('play').setAttribute('aria-label','Play day');
+}
+$('play').onclick=()=>{
+  if(playing!==null){stop();return;}
+  $('play').innerHTML=icon('pause-sign');$('play').setAttribute('aria-label','Pause');
+  const start=performance.now(),at=minute;
+  let last=0;
+  const frame=now=>{
+    if(now-last>48){
+      minute=(at+Math.floor((now-start)*.06))%1440;last=now;update();
+    }
+    playing=requestAnimationFrame(frame);
+  };
+  playing=requestAnimationFrame(frame);
+};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();});
+$('scrub').oninput=e=>jump(+e.target.value);
+$('time').onfocus=e=>{stop();e.target.select();};
+$('time').onkeydown=e=>{if(e.key==='Enter')e.target.blur();};
+$('time').onchange=e=>{
+  const v=e.target.value.replace(/^(\d{2})(\d{2})$/,'$1:$2');
+  if(/^([01]\d|2[0-3]):[0-5]\d$/.test(v))jump(+v.slice(0,2)*60+ +v.slice(3));else e.target.value=hm(minute);
+};
+$('explore').onclick=explore;
+$('observe').onclick=$('inspect').onclick=goLab;
+$('replay').onclick=replay;
+$('original').onclick=()=>{$('dates').close();replay();};
+$('now').onclick=()=>{
+  const now=new Date(),dateNow=now.toISOString().slice(0,10);
+  if(!Model.dateOK(dateNow)){$('dateBtn').click();return;}
+  date=dateNow;minute=now.getUTCHours()*60+now.getUTCMinutes();explore();
+};
+$('dateBtn').onclick=()=>{stop();$('date').value=date;$('dates').showModal();};
+$('changeDate').onsubmit=e=>{
+  e.preventDefault();const d=$('date').value;
+  if(Model.dateOK(d)){date=d;$('dates').close();explore();}
+};
+$('extent').onclick=()=>{stop();full=!full;if(!full&&(minute<900||minute>1380))minute=1140;update();};
+jumpButtons.forEach(b=>b.onclick=()=>jump(+b.dataset.jump));
+$('summary').innerHTML='<span><b>'+stats.n+'</b> minutes</span><span>Mean <b>'+signed(stats.mean,2)+'</b> W/m²</span><span>RMS <b>'+stats.rms.toFixed(2)+'</b> W/m²</span>';
+$('choose').onclick=()=>{stop();$('latitude').value=point.lat;$('longitude').value=point.lon;$('location').showModal();};
+for(const p of presets){
+  const button=document.createElement('button');
+  button.innerHTML=p.name+'<span>'+(p===station?'NOAA · Colorado':coord(p.lat,p.lon))+'</span>';
+  button.onclick=()=>{$('location').close();selectPoint(p);};
+  $('presets').append(button);
+}
+$('manual').onsubmit=e=>{
+  e.preventDefault();$('location').close();
+  selectPoint({name:'Coordinates',lat:+$('latitude').value,lon:+$('longitude').value});
+};
+$('methods').onclick=()=>{stop();$('evidence').showModal();};
+document.querySelectorAll('dialog .x').forEach(b=>b.onclick=()=>b.closest('dialog').close());
+document.querySelectorAll('dialog').forEach(d=>d.addEventListener('click',e=>{
+  if(e.target===d&&e.target.getBoundingClientRect){const r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close();}
+}));
+$('plus').onclick=()=>globe.changeZoom(1.25);
+$('minus').onclick=()=>globe.changeZoom(.8);
+$('centre').onclick=()=>globe.focus(point);
+function layerBox(open){$('layerBox').hidden=!open;$('layersButton').setAttribute('aria-expanded',String(open));}
+$('layersButton').onclick=()=>layerBox($('layerBox').hidden);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')layerBox(false);});
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('#layerBox,#layersButton'))layerBox(false);});
+$('layerBox').onchange=()=>globe.layers({grid:$('grid').checked,lights:$('lights').checked,sun:$('sunPoint').checked});
+function save(name,bytes,type='application/json'){
+  const url=URL.createObjectURL(new Blob([bytes],{type})),a=document.createElement('a');
+  a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),20000);
+}
+$('csv').onclick=()=>save('Alamosa-2016-01-01.csv',Model.csv(day),'text/csv;charset=utf-8');
+$('dataFile').onclick=()=>save('Earth-Twin-evidence.json',JSON.stringify(EVIDENCE,null,2));
+$('snapshot').onclick=()=>save('Earth-Twin-state.json',JSON.stringify({
+  version:'0.1.0',utc:new Date(g.t).toISOString(),location:point,angles:'degrees N and E positive, azimuth clockwise from true north',
+  model:'solar-usno-1',geometry_at_utc:g,
+  measured:Model.matches(obs,date,point)?{source:obs.id,units:'W m-2',midpoint_ms_utc:day[minute].mid,record:day[minute]}:null,
+  map:'earth-phases-static-maps',limits:'Geometric angles, no refraction or terrain. See companion evidence JSON for flags and provenance.'
+},null,2));
+let seed=71499;
+function random(){seed=(seed*16807)%2147483647;return seed/2147483647;}
+for(let k=0;k<640;k++){
+  const star=document.createElement('i');
+  star.style.cssText='left:'+random()*100+'%;top:'+random()*100+'%;opacity:'+(.09+random()*.5)+';transform:scale('+(random()**5*1.6+.7)+')';
+  $('sky').append(star);
+}
+function openStationHash(){
+  const requested=Model.stationMinute(location.hash);
+  if(requested===null)return false;
+  date=obs.date;point=station;minute=requested;globe.focus(station,true);goLab();return true;
+}
+window.addEventListener('hashchange',()=>{if(!openStationHash())replay();});
+if(!openStationHash())update();
+})();

@@ -1,0 +1,18 @@
+# Earth Twin handoff · 18 December 2026
+
+The first milestone is a public instrument with one frozen measurement, a global geometry kernel and an illustrated surface. It leaves Moon Twin and Earth Phases unchanged. The Moon Twin link passes the displayed UTC to the Apollo 11 observer. It does not imply a common ephemeris or identical rendering.
+
+## First follow-up
+
+Confirm the mobile-specific timing, orientation and calibration records at Alamosa. Check the [station guide](observations.md) and [ET-001](first-light.md) before acquiring a test day. Write and freeze the comparison plan before inspecting new residuals. Preserve this record, including failed comparisons and negative nighttime offsets. Avoid fitting any correction to the displayed day. A comparison that cannot be reproduced from the source metadata stays exploratory.
+
+## Longer direction
+
+1. Transfer to a second network or hemisphere. Give each station its own identifier, coordinate reference, horizon survey, elevation datum, sensor heights, calibration history, sampling interval and quality dictionary. Use explicit missing values and distinguish archive revision time from measurement time.
+2. Add a terrain tile and register local horizon measurements to the same point. Use a quantified angular uncertainty and compare predicted and observed obstruction events. Keep land texture separate from elevation and reflectance.
+3. Ingest a dated weather or radiation feed as a replayable snapshot with source age, units, gaps, rights and fallback state. Only after prospective issue times, untouched observations and a persistence baseline are frozen should a forecast be scored.
+4. Exchange a versioned UTC and observer description with [Moon Twin](https://github.com/uwarring82/moon-twin) and [Earth Phases](https://github.com/uwarring82/earth-phases). Distinguish Earth observation time, lunar reception time and light travel. Add a knowledge query that resolves a displayed number to its source row, transform and stated limits. Preserve a readable fallback for each observation.
+
+## Contribution checks
+
+Run the offline checks in the README from a clean copy. Keep catalogue IDs stable and add a new evidence entry for any new physical claim. Document source rights before adding files. Recompute the output inventory during packaging. A new measurement needs an acquisition record and a reproducible extraction. For visual work verify the mobile and desktop cases and check that shading cannot change the measured values. GitHub Actions runs the checks and deploys a passing main branch to GitHub Pages. Release licensing and archival deposit remain open decisions.
