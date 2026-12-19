@@ -1,12 +1,15 @@
 <main id="entrance" hidden aria-label="Earth Twin at the current UTC">
-  <canvas id="earthNow" tabindex="0" aria-label="Live Earth. Drag or use arrow keys to rotate. Pinch, double tap or use plus and minus to zoom. Home resets the view."></canvas>
+  <canvas id="earthNow" tabindex="0" aria-label="Live Earth. Tap or press Enter for controls. Drag or use arrow keys to rotate. Pinch, double tap or use plus and minus to zoom. Home resets the view."></canvas>
+  <div id="reliefNames" aria-hidden="true"></div>
   <div id="liveMessage" role="status" hidden></div>
   <div class="liveTop">
-    <h1>Earth <em>Twin</em></h1>
     <div class="liveClock"><time id="liveTime" aria-live="off"></time> UTC</div>
-    <button id="liveInfo" aria-label="Globe details and gestures" title="Globe details and gestures" aria-haspopup="dialog">
-      <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.4"/></svg>
-    </button>
+    <div class="liveIdentity">
+      <h1>Earth <em>Twin</em></h1>
+      <button id="liveInfo" aria-label="Globe details and gestures" title="Globe details and gestures" aria-haspopup="dialog">
+        <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.4"/></svg>
+      </button>
+    </div>
   </div>
   <div class="liveBottom">
     <button id="liveCloud" aria-label="Satellite clouds" aria-pressed="true" aria-describedby="cloudNote">
@@ -18,20 +21,19 @@
       <button id="liveReset" title="Reset globe" aria-label="Reset globe">{{globe}}</button>
       <button id="liveIn" title="Zoom in" aria-label="Zoom in">{{plus-sign}}</button>
     </div>
-    <a href="#solar" aria-label="Open research explorer">Explorer
-      <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
-    </a>
+    <a href="#solar" aria-label="Open research explorer">Explorer</a>
   </div>
   <dialog id="liveDetails" aria-labelledby="liveTitle">
     <button class="x" aria-label="Close globe details">{{close}}</button>
     <h2 id="liveTitle">Earth now</h2>
-    <p>Drag to rotate. Pinch or double tap to zoom in through the clouds. Tap the globe icon to return to orbit.</p>
+    <p>Drag to rotate. Pinch or double tap to zoom through the clouds. Tap once to show the controls for four seconds. The globe icon resets the view.</p>
     <dl>
       <dt>Device UTC</dt><dd id="liveDate"></dd>
       <dt>Sun overhead</dt><dd id="liveSun"></dd>
       <dt>View centre</dt><dd id="liveCentre"></dd>
       <dt>ETOPO1 sample</dt><dd id="liveHeight"></dd>
     </dl>
+    <p>Faint names mark geological features at close range. Each name indicates a broad region. Its position is illustrative.</p>
     <h3>Satellite clouds</h3>
     <p id="cloudNote"></p>
     <p id="cloudCredit" hidden></p>

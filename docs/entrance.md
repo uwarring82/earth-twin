@@ -3,8 +3,17 @@
 This branch starts at Earth Twin 0.6.0 (`a555d3f`). Run `python3 scripts/build.py`
 and open the generated HTML at its root or `#live`. Existing research fragments
 open the corresponding study directly. Access the studies via **Explorer**
-and return via the **Earth Twin** wordmark. No release or deployment is part
-of this design review.
+and return via the **Earth Twin** wordmark. The design review runs on a
+private ChatGPT site. GitHub Pages retains the released version.
+
+## What visitors see
+
+The whole Earth and a UTC clock occupy the opening view. A single tap
+anywhere on the canvas reveals the controls after the 320 ms double-tap
+window. A second single tap dismisses them. They also fade four seconds
+after the last control interaction. A drag or pinch clears them immediately.
+Tab or Enter on the globe reveals the same controls. They stay available
+while a keyboard user has focus on a button or link. Escape dismisses them.
 
 ## What moves
 
@@ -29,7 +38,33 @@ of this design review.
   changes. Near a pole or outside the disc the north-up constraint may have
   no continuous inverse. Relative displacement takes over there. Double tap
   and wheel zoom about the pointed location. The controls and keyboard
-  offer centre zoom, arrows and Home. The zoom limit is 12×.
+  offer centre zoom, arrows and Home. The zoom limit is 6×, reduced from
+  12× to limit visible magnification of the fixed-resolution surface.
+
+### Geological names
+
+The [labels](../src/live-labels.js) use the same spherical projection as
+the texture. Their opacity rises between 2.1× and 3.15× and falls near
+the screen edge and the limb. At most two names appear at a time. Ocean
+and night labels use pale ink. No cities, countries or borders are labelled.
+
+The coordinates below set the typography for a few broad features.
+The links provide geological context. The anchors and text angles are
+design choices. They carry no claim about boundaries, centroids or strike.
+
+| Feature and reference | Latitude | Longitude |
+|---|---:|---:|
+| [Zagros Mountains](https://science.nasa.gov/earth/earth-observatory/ridges-and-valleys-of-the-zagros-mountains-150811/) | 30° N | 52° E |
+| [Himalaya](https://science.nasa.gov/earth/earth-observatory/dhaulagiri-himalaya-1376/) | 28.5° N | 84° E |
+| [Afar Depression](https://science.nasa.gov/earth/earth-observatory/curiosities-of-the-danakil-depression-84239/) | 13° N | 41° E |
+| [East African Rift](https://www.usgs.gov/publications/seismicity-earth-1900-2013-east-african-rift) | 0° | 36° E |
+| [Alps](https://science.nasa.gov/earth/earth-observatory/a-clear-view-of-the-alps-48845/) | 46.5° N | 10° E |
+| [Andes](https://science.nasa.gov/earth/earth-observatory/altiplano-south-america-1152/) | 20° S | 68° W |
+| [Basin and Range](https://www.usgs.gov/publications/basin-and-range-province-utah-nevada-and-california) | 39° N | 116° W |
+| [Mid-Atlantic Ridge](https://repository.library.noaa.gov/view/noaa/61174/noaa_61174_DS1.pdf) | 36.23° N | 33.90° W |
+| [Mariana Trench](https://www.pmel.noaa.gov/pubs/PDF/dzia4367/dzia4367.pdf) | 11.35° N | 142.25° E |
+| [Great Dividing Range](https://science.nasa.gov/earth/earth-observatory/australia-shaded-relief-and-colored-height-5100/) | 30° S | 151.5° E |
+| [Transantarctic Mountains](https://science.nasa.gov/earth/earth-observatory/byrd-glacier-antarctica-6212/) | 80° S | 157° E |
 
 ## Colour and surface
 
@@ -64,9 +99,12 @@ For display, combine elevation-dependent contrast with an exaggerated
 northwest gradient calculated from four neighbours in grid units. Apply
 longitude wrap and clamp the outer latitude rows. Lanczos downsampling to
 3,072 × 1,536 aligns this gain with the colour maps. A lossy grayscale WebP
-keeps the added download to about 1.15 MB. The source stride can alias
-terrain. Detail is limited by sampling, rescaling and compression. The
-information panel reports the **separate [ETOPO1 grid](terrain.md)** at its
+keeps the added download to about 1.15 MB. Both WebGL and the software
+renderer use bilinear filtering on the surface, wrapping at the date line
+and clamping at the poles. This smooths block edges without adding detail.
+The source stride can alias terrain. Sampling, rescaling and compression
+limit the resolution. The information panel reports the **separate
+[ETOPO1 grid](terrain.md)** at its
 native 0.5° spacing. No measurement is read back from a colour.
 
 To reproduce the texture in a temporary directory, install Sharp 0.35.6
@@ -89,8 +127,9 @@ Run `python3 scripts/check.py` and `python3 scripts/build.py`. With Playwright
 and Chromium available, run `node scripts/check-entrance.cjs` and repeat with
 `SOFTWARE=1`. Set `CHROMIUM_PATH` to an installed executable if needed. The
 offline browser check uses a synthetic infrared fixture. It covers UTC year
-rollover, cloud expiry after suspension, two contacts followed by one, the
-return pinch, double tap, keyboard access, tablet sizing and research links.
+rollover, cloud expiry after suspension, the four-second timeout, two contacts
+followed by one, the return pinch, double tap, the zoom cap, label visibility,
+keyboard access, tablet sizing and research links.
 
 During design review we also opened the actual 09:00 UTC EUMETSAT image
 in Chromium and Firefox. The 390 × 844 phone and 1024 × 768 tablet checks

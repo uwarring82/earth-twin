@@ -2,7 +2,8 @@
 (function(){
   'use strict';
   const rad=Math.PI/180, clamp=(n,lo,hi)=>Math.max(lo,Math.min(hi,n));
-  const magnify=n=>clamp(n,1,12);
+  const maxZoom=6;
+  const magnify=n=>clamp(n,1,maxZoom);
   const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 
   function move(view,from,to,zoom,radius){
@@ -32,9 +33,13 @@
     return {lat:clamp(view.lat+north/rad,-90,90),lon:Projection.wrap(view.lon+east/rad),zoom};
   }
 
-  function attach(canvas,{getView,setView,radius,reset}){
+  function attach(canvas,{getView,setView,radius,reset,onTap}){
     const points=new Map();
-    let last, scale, tap, previousTap, timer, moving=false;
+    let last, scale, tap, previousTap, tapTimer, timer, moving=false;
+    function forgetTap(){
+      clearTimeout(tapTimer);
+      tap=previousTap=null;
+    }
     function position(e){
       const box=canvas.getBoundingClientRect();
       return {x:e.clientX-box.left-box.width/2,y:box.top+box.height/2-e.clientY};
@@ -56,7 +61,8 @@
         if(canvas.hasPointerCapture(id))canvas.releasePointerCapture(id);
       }
       points.clear();
-      tap=previousTap=last=null;
+      forgetTap();
+      last=null;
       finish();
     }
     function adjust(from,to,zoom){
@@ -77,15 +83,18 @@
       canvas.setPointerCapture(e.pointerId);
       const p=position(e);
       points.set(e.pointerId,p);
+      // A second contact can be a pinch or a double tap. Never flash
+      // controls while zooming, including when a second finger lands late.
+      clearTimeout(tapTimer);
       if(points.size===1)tap={...p,time:e.timeStamp};
-      else tap=previousTap=null;
+      else forgetTap();
       rebase();
     });
     canvas.addEventListener('pointermove',e=>{
       if(!points.has(e.pointerId))return;
       const p=position(e);
       if(tap && distance(tap,p)<4)return;
-      tap=previousTap=null;
+      forgetTap();
       points.set(e.pointerId,p);
       const next=midpoint();
       adjust(last,next,scale ? magnify(scale*next.span) : getView().zoom);
@@ -103,7 +112,10 @@
           adjust(p,p,magnify(getView().zoom*2));
           finish();
           previousTap=null;
-        }else previousTap={...p,time:e.timeStamp};
+        }else{
+          previousTap={...p,time:e.timeStamp};
+          if(onTap)tapTimer=setTimeout(()=>{previousTap=null;onTap();},320);
+        }
       }else previousTap=null;
       tap=null;
     }
@@ -111,6 +123,7 @@
     canvas.addEventListener('wheel',e=>{
       e.preventDefault();
       if(points.size)return;
+      forgetTap();
       const dy=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?300:1);
       const factor=Math.exp(clamp(-dy*(e.ctrlKey ? .01 : .002),-.7,.7));
       const p=position(e);
@@ -131,6 +144,6 @@
     });
     return {zoom,cancel};
   }
-  globalThis.LiveGestures={attach};
+  globalThis.LiveGestures={attach,maxZoom};
   if(typeof module!=='undefined')module.exports=globalThis.LiveGestures;
 })();

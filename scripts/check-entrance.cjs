@@ -51,6 +51,37 @@ async function check(browser){
   assert.deepEqual(maps,[Date.parse(scan)]);
   await page.clock.setFixedTime(new Date(midnight));
   await waitUTC(midnight);
+  // Track actual transitions so a fleeting control reveal during a pinch
+  // cannot pass merely because the controls have disappeared by gesture end.
+  const toolbar=page.locator('.liveBottom');
+  const controls=async shown=>{
+    await toolbar.waitFor({state:shown?'visible':'hidden'});
+    assert.equal(await page.locator('#liveInfo').isVisible(),shown);
+    assert.ok(await clock.isVisible());
+  };
+  const reveal=async(x=195,y=422)=>{
+    await page.touchscreen.tap(x,y);
+    await controls(true);
+  };
+  await controls(false);
+  await page.evaluate(()=>{
+    const door=document.querySelector('#entrance');
+    window.controlChanges=[];
+    let active=false;
+    new MutationObserver(()=>{
+      const now=door.classList.contains('controls-visible');
+      if(now!==active)window.controlChanges.push(performance.now());
+      active=now;
+    }).observe(door,{attributes:true,attributeFilter:['class']});
+  });
+  const changes=()=>page.evaluate(()=>window.controlChanges);
+  const firstTap=await page.evaluate(()=>performance.now());
+  await reveal();
+  await controls(false);
+  const [shown,hidden]=await changes();
+  assert.ok(shown-firstTap>=300,'Opening controls must wait for a potential double tap');
+  assert.ok(hidden-shown>=3950 && hidden-shown<5500,'Idle controls should last four seconds');
+  await reveal();
   const centre=()=>page.screenshot({clip:{x:155,y:382,width:80,height:80}});
   const cloudy=await centre();
   await page.locator('#liveCloud').tap();
@@ -59,10 +90,17 @@ async function check(browser){
   await page.locator('#liveCloud').tap();
   await zoom(1);
 
-  // Two real touch contacts. Let one finger go and pan with the other one.
   const cdp=await page.context().newCDPSession(page);
   const touch=(type,...points)=>cdp.send('Input.dispatchTouchEvent',{
     type,touchPoints:points.map(([id,x])=>({id,x,y:440}))});
+  // Drag dismisses controls. The following pinch, drag and double tap must
+  // leave no delayed reveal behind.
+  await touch('touchStart',[0,195]);
+  await touch('touchMove',[0,215]);
+  await touch('touchEnd');
+  await controls(false);
+  const before=await changes();
+  // Two real touch contacts. Let one finger go and pan with the other one.
   const startPinch=async half=>{
     await touch('touchStart',[0,210-half]);
     await touch('touchStart',[0,210-half],[1,210+half]);
@@ -90,6 +128,35 @@ async function check(browser){
   await zoom(2);
   await globe.press('+');
   await zoom(3);
+  assert.deepEqual(await changes(),before);
+  await globe.press('Home');
+  await zoom(1);
+  // From the fixed midnight view a close-up spans the Mariana Trench.
+  for(let i=0;i<6;i++)await globe.press('+');
+  await zoom(6);
+  assert.ok(await page.locator('#liveIn').isDisabled());
+  await page.waitForFunction(()=>[...document.querySelectorAll('#reliefNames span')]
+    .some(el=>el.textContent==='Mariana Trench' && Number(getComputedStyle(el).opacity)>.1));
+  assert.deepEqual(await changes(),before);
+  await globe.press('Enter');
+  await controls(true);
+  await page.locator('#liveCloud').tap();
+  await zoom(1);
+  await page.waitForFunction(()=>[...document.querySelectorAll('#reliefNames span')]
+    .every(el=>Number(getComputedStyle(el).opacity)===0));
+  await page.keyboard.press('Escape');
+  await controls(false);
+  await globe.press('Tab');
+  await controls(true);
+  assert.ok(await page.locator('#liveInfo').evaluate(el=>el===document.activeElement));
+  // An idle timeout must not strand keyboard focus on an invisible button.
+  await page.evaluate(()=>new Promise(resolve=>setTimeout(resolve,4100)));
+  assert.equal(await page.locator('#entrance.controls-visible #liveInfo:focus-visible').count(),1);
+  await page.keyboard.press('Escape');
+  await controls(false);
+  assert.ok(await globe.evaluate(el=>el===document.activeElement));
+  await globe.press('Space');
+  await controls(true);
   await globe.press('Home');
   await zoom(1);
 
@@ -107,6 +174,8 @@ async function check(browser){
   assert.equal(await globe.getAttribute('data-cloud-weight'),'0');
   assert.deepEqual(maps,[Date.parse(scan)]);
 
+  await controls(false);
+  await reveal();
   await page.locator('.liveBottom a').tap();
   await page.locator('[data-layer="solar"][aria-pressed="true"]').waitFor();
   assert.ok(page.url().endsWith('#solar'));
@@ -122,13 +191,15 @@ async function check(browser){
   await globe.waitFor();
   await waitUTC(expired);
   await page.setViewportSize({width:1024,height:768});
+  await controls(false);
+  await reveal(512,384);
   await page.locator('#liveInfo').tap();
   await page.waitForFunction(()=>document.querySelector('#liveDate').textContent.includes('2027-01-01'));
   assert.match(await page.locator('#liveHeight').textContent(),/ m$/);
   await page.locator('#liveDetails .x').tap();
   await page.locator('#liveDetails').waitFor({state:'hidden'});
   assert.deepEqual(errors,[]);
-  console.log('Live entrance, UTC rollover, cloud age, touch, keyboard and archive routes passed.');
+  console.log('Live entrance, controls, UTC rollover, clouds, touch, keyboard, labels and archive routes passed.');
 }
 
 (async()=>{

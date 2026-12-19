@@ -2,9 +2,9 @@
 const test=require('node:test');
 const assert=require('node:assert/strict');
 const Projection=require('../src/projection.js');
-const {attach}=require('../src/live-gestures.js');
+const {attach,maxZoom}=require('../src/live-gestures.js');
 
-function camera(start={lat:22,lon:178,zoom:1}){
+function camera(start={lat:22,lon:178,zoom:1},onTap){
   let view=start, moving=false, time=0;
   const handlers={}, captured=new Set();
   const canvas={
@@ -15,7 +15,7 @@ function camera(start={lat:22,lon:178,zoom:1}){
     releasePointerCapture:id=>captured.delete(id)
   };
   const controls=attach(canvas,{
-    getView:()=>view,
+    onTap,getView:()=>view,
     setView:(v,active)=>{view=v;moving=active;},
     radius:()=>200,
     reset:()=>{view=start;}
@@ -68,10 +68,10 @@ test('pinch limits, extra contacts, pointer cancellation and external reset are 
   send('pointerdown',6,10);
   send('pointermove',5,-150);
   send('pointermove',6,150);
-  assert.equal(c.view.zoom,12);
+  assert.equal(c.view.zoom,maxZoom);
   send('pointerdown',7,120);
   send('pointermove',7,70);
-  assert.equal(c.view.zoom,12);
+  assert.equal(c.view.zoom,maxZoom);
   send('pointercancel',7);
   send('pointermove',6,-150);
   assert.equal(c.view.zoom,1);
@@ -131,15 +131,60 @@ test('keyboard and button zoom share bounds, preserve browser shortcuts and rese
   assert.equal(key('Enter'),false);
   assert.deepEqual(c.view,initial);
   c.zoom(15);
-  assert.equal(c.view.zoom,12);
+  assert.equal(c.view.zoom,maxZoom);
   assert.equal(key('-'),true);
-  assert.equal(c.view.zoom,8);
+  assert.equal(c.view.zoom,4);
   key('ArrowRight');
   key('ArrowDown');
-  assert.equal(c.view.lon,179.25);
-  assert.equal(c.view.lat,20.75);
+  assert.equal(c.view.lon,-179.5);
+  assert.equal(c.view.lat,19.5);
   key('Home');
   assert.deepEqual(c.view,initial);
   c.zoom(.5);
   assert.equal(c.view.zoom,1);
+});
+
+test('one tap waits for the double-tap window, then reveals controls exactly once',t=>{
+  t.mock.timers.enable({apis:['setTimeout']});
+  let taps=0;
+  const c=camera(undefined,()=>taps++);
+  c.send('pointerdown',1);
+  c.send('pointermove',1,2,1);
+  c.send('pointerup',1,2,1);
+  c.send('lostpointercapture',1);
+  t.mock.timers.tick(319);
+  assert.equal(taps,0);
+  t.mock.timers.tick(1);
+  assert.equal(taps,1);
+  t.mock.timers.tick(4000);
+  assert.equal(taps,1);
+  assert.equal(c.view.zoom,1);
+});
+
+test('double tap, drag, pinch, cancellation and wheel leave no pending reveal',t=>{
+  t.mock.timers.enable({apis:['setTimeout']});
+  for(const action of ['double','drag','pinch','wheel','cancel','lost','key']){
+    let taps=0;
+    const c=camera(undefined,()=>taps++), {send}=c;
+    send('pointerdown',1);
+    send('pointerup',1);
+    t.mock.timers.tick(120);
+    if(action==='wheel')send('wheel',0,0,0,{deltaY:-40,deltaMode:0});
+    else if(action==='cancel')c.cancel();
+    else if(action==='key')send('keydown',0,0,0,{key:'Home'});
+    else{
+      send('pointerdown',2);
+      if(action==='drag')send('pointermove',2,45);
+      if(action==='pinch'){
+        send('pointerdown',3,20);
+        send('pointermove',3,170);
+        send('pointerup',3,170);
+        assert.equal(c.view.zoom,6);
+      }
+      send(action==='lost'?'lostpointercapture':'pointerup',2);
+    }
+    t.mock.timers.tick(1000);
+    assert.equal(taps,0,action);
+    if(action==='double')assert.equal(c.view.zoom,2);
+  }
 });

@@ -117,9 +117,24 @@
     };
   }
 
+  // Match the GPU's linear filtering between texel centres. Longitude
+  // repeats at the date line and latitude stops at the last polar row.
+  function sample(bytes,w,h,u,v,out){
+    const x=u*w-.5, y=Math.max(0,Math.min(h-1,v*h-.5));
+    const i=Math.floor(x), j=Math.floor(y), fx=x-i, fy=y-j;
+    const left=i<0?w-1:i, right=i+1===w?0:i+1;
+    const a=4*(j*w+left), b=4*(j*w+right), stride=j===h-1?0:4*w;
+    for(let k=0;k<out.length;k++){
+      const top=bytes[a+k]*(1-fx)+bytes[b+k]*fx;
+      const bottom=bytes[a+stride+k]*(1-fx)+bytes[b+stride+k]*fx;
+      out[k]=top*(1-fy)+bottom*fy;
+    }
+  }
+
   // CPU reference and fallback. Use a smaller backing store while moving.
   function software(ctx,map){
     const {w:W,h:H,bytes}=map;
+    const texel=new Float64Array(4);
     return (w,h,R,view,light,weather,weight)=>{
       const image=ctx.createImageData(w,h), out=image.data;
       for(let j=0;j<h;j++){
@@ -128,15 +143,16 @@
           const x=(i+.5-w/2)/R, z=Math.sqrt(Math.max(0,1-x*x-y*y));
           const u=(1.5+view.lon/360+Math.atan2(x,view.c*z-view.s*y)/(Math.PI*2))%1;
           const v=.5-Math.asin(Math.max(-1,Math.min(1,view.c*y+view.s*z)))/Math.PI;
-          const k=4*((u*W|0)+W*Math.min(H-1,v*H|0)), p=(j*w+i)*4;
-          const cloud=weather ? weight*weather.data[(u*weather.width|0)+weather.width*Math.min(weather.height-1,v*weather.height|0)]/255 : 0;
+          sample(bytes,W,H,u,v,texel);
+          const p=(j*w+i)*4;
+          const cloud=weather && weight ? weight*weather.data[(u*weather.width|0)+weather.width*Math.min(weather.height-1,v*weather.height|0)]/255 : 0;
           const mu=light.x*x+light.y*y+light.z*z;
           const day=unit(.5+mu*24), lit=day*(.25+.75*Math.cbrt(Math.max(0,mu)));
-          const foil=unit(.51+.84*x-.30*y), rim=(1-z)**5, gain=bytes[k+3]/128;
-          const ocean=bytes[k+1]/255, ink=(.44+.62*bytes[k+2]/255)*(1-.77*ocean)*gain;
+          const foil=unit(.51+.84*x-.30*y), rim=(1-z)**5, gain=texel[3]/128;
+          const ocean=texel[1]/255, ink=(.44+.62*texel[2]/255)*(1-.77*ocean)*gain;
           const tone=lit*((1-cloud)*ink+1.14*cloud+.24*rim), sea=(1-cloud)*ocean*lit*gain;
           const night=(1-day)*(1+.8*rim)*(.68+.32*gain), mist=(1-day)*cloud;
-          const city=unit((bytes[k]-12)/185)**.76*(1-day)*(1-.75*cloud);
+          const city=unit((texel[0]-12)/185)**.76*(1-day)*(1-.75*cloud);
           out[p]=tone*(221+40*foil)+sea*2+night*3+mist*24+city*340;
           out[p+1]=tone*(231-38*foil)+sea*28+night*17+mist*37+city*246;
           out[p+2]=tone*(249-153*foil)+sea*70+night*34+mist*51+city*122;

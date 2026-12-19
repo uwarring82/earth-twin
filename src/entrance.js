@@ -5,6 +5,44 @@
   const door=$('entrance'), details=$('liveDetails');
   let canvas=$('earthNow');
   const weather=LiveWeather.create(request);
+  const names=LiveLabels.create($('reliefNames'));
+  let hideTimer;
+  function hideControls(){
+    clearTimeout(hideTimer);
+    door.classList.remove('controls-visible');
+  }
+  function showControls(){
+    clearTimeout(hideTimer);
+    if(!visible()||details.open)return;
+    door.classList.add('controls-visible');
+    hideTimer=setTimeout(()=>{
+      // Never take a focused control away from a keyboard user.
+      if(!details.open && !door.querySelector('button:focus-visible,a:focus-visible'))hideControls();
+    },4000);
+  }
+  function tap(){
+    if(door.classList.contains('controls-visible'))hideControls();
+    else showControls();
+  }
+  door.addEventListener('click',event=>{
+    if(event.target.closest('.liveBottom,.liveIdentity'))showControls();
+  });
+  document.addEventListener('keydown',event=>{
+    if(!visible()||details.open)return;
+    if(event.key==='Tab')showControls();
+    if(event.target===canvas && ['Enter',' '].includes(event.key)){
+      event.preventDefault();
+      tap();
+    }
+    if(event.key==='Escape'){
+      if(door.contains(document.activeElement))canvas.focus({preventScroll:true});
+      hideControls();
+    }
+  });
+  door.addEventListener('focusout',()=>{
+    if(door.classList.contains('controls-visible'))showControls();
+  });
+  details.addEventListener('close',showControls);
   const stamp=ms=>new Date(ms).toISOString();
   const format=iso=>iso.slice(0,10)+' · '+iso.slice(11,19);
   const coords=p=>Math.abs(p.lat).toFixed(2)+'°'+(p.lat<0?'S':'N')+' · '+
@@ -25,6 +63,7 @@
     canvas.style.visibility=text?'hidden':'visible';
   }
   function setView(next,inMotion){
+    if(inMotion)hideControls();
     view=next;
     moving=inMotion;
     request();
@@ -35,7 +74,7 @@
   const resize=new ResizeObserver(request);
   function bindCanvas(){
     resize.observe(canvas);
-    return LiveGestures.attach(canvas,{getView:()=>view,setView,radius,reset});
+    return LiveGestures.attach(canvas,{getView:()=>view,setView,radius,reset,onTap:tap});
   }
   let gestures=bindCanvas();
   $('liveIn').onclick=()=>gestures.zoom(1.6);
@@ -89,6 +128,8 @@
     if(!visible())return;
     $('liveCloud').disabled=!sun;
     if(!sun){
+      names(view,radius(),null);
+      showControls();
       updateCloud(null,1);
       $('liveDate').textContent=format($('liveTime').dateTime);
       for(const id of ['liveSun','liveCentre','liveHeight'])$(id).textContent='—';
@@ -97,7 +138,7 @@
     }
     const field=clouds ? weather.get() : null, weight=LiveEarth.cloudWeight(view.zoom);
     door.classList.toggle('zoomed',view.zoom>1.08);
-    $('liveIn').disabled=view.zoom>=12;
+    $('liveIn').disabled=view.zoom>=LiveGestures.maxZoom;
     $('liveOut').disabled=view.zoom<=1;
     updateCloud(field,weight);
     if(details.open){
@@ -110,6 +151,7 @@
     if(!draw)return;
     if(!$('liveMessage').hidden)message('');
     draw(view,radius(),sun,field,moving);
+    names(view,radius(),sun);
     Object.assign(canvas.dataset,{lat:view.lat,lon:view.lon,zoom:view.zoom,cloudWeight:field?weight:0});
   }
 
@@ -130,6 +172,7 @@
   }
   function sync(){
     if(!visible()){
+      hideControls();
       clearTimeout(timer);
       gestures.cancel();
       cancelAnimationFrame(frame);
@@ -157,6 +200,7 @@
         }
         request();
       }).catch(error=>{
+        showControls();
         message('The globe could not load. The research explorer is still available.');
         console.error(error);
       });

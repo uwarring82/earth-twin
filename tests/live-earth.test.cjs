@@ -52,7 +52,23 @@ test('reference renderer reproduces the scheme III pigments, geometric terminato
   paint(11,11,5,camera,{x:1,y:0,z:0},null,0);
   assert.deepEqual(pixel(4,5),[3,17,34,255]);
   assert.ok(pixel(5,5)[0]>3 && pixel(5,5)[0]<pixel(6,5)[0]);
-  const pattern=map([0,0,128,80,0,0,128,170]);
-  software(ctx,pattern)(11,11,5,camera,{x:0,y:0,z:1},null,0);
-  assert.ok(pixel(6,5)[1]>1.8*pixel(4,5)[1]);
+});
+
+test('software terrain blends adjacent heights, wraps longitude and clamps polar rows',()=>{
+  let green;
+  const ctx={createImageData:()=>({data:new Uint8ClampedArray(4)}),putImageData:im=>{green=im.data[1];}};
+  const pattern={w:2,h:2,bytes:Uint8Array.from([80,160,40,120].flatMap(gain=>[0,0,128,gain]))};
+  const draw=software(ctx,pattern);
+  function centre(lat,lon){
+    draw(1,1,100,Projection.basis(lat,lon),{x:0,y:0,z:1},null,0);
+    return green;
+  }
+  const west=centre(45,-90),east=centre(45,90);
+  assert.ok(east>1.8*west);
+  assert.ok(Math.abs(centre(45,0)-(west+east)/2)<=1);
+  assert.equal(centre(45,-180),centre(45,0));
+  assert.equal(centre(45,180),centre(45,-180));
+  assert.equal(centre(90,-90),west);
+  assert.equal(centre(-90,-90),centre(-45,-90));
+  assert.ok(Math.abs(centre(0,0)-centre(45,-45))<=1);
 });
