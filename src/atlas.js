@@ -99,6 +99,7 @@ function atlasPanel(env,{jump,pick,save,coord,hm,signed}){
   return (selected,p,d,i)=>{
     mode=selected;site=p;date=d;minute=i;
     const fixed=env.staticMode(mode);
+    put('localStudy',mode==='relief'?'Compare local SRTM terrain →':mode==='water'?'Compare four gauges in 2024 →':'Replay seven GOES-16 scans →');
     $('atlas').hidden=mode==='solar';
     $('scaleBar').hidden=!fixed;$('timeline').hidden=fixed;
     for(const id of ['lights','sunPoint'])$(id).parentNode.hidden=fixed;

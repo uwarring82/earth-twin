@@ -21,6 +21,24 @@ let date=obs.date,minute=1140,point=station,lab=false,playing=null,full=false;
 let arcKey='',arcData=[],labKey='',g;
 const globe=globeView($('world'),p=>selectPoint({name:'Map point',lat:+p.lat.toFixed(3),lon:+p.lon.toFixed(3)},false),env);
 const atlas=atlasPanel(env,{jump,pick:selectPoint,save,coord,hm,signed});
+const fields=fieldView(EVIDENCE,{save,icon,signed,coord});
+let fieldKey=null,previousStudy='chesapeake';
+function linkView(key){
+  // A fragment identifies the study. Its changing time and map selection are exported separately.
+  if(location.protocol!=='file:'&&location.hash!=='#'+key)history.replaceState(null,'','#'+key);
+}
+function setField(key){
+  fieldKey=key;
+  $('study').setAttribute('aria-pressed',String(!!key));
+  fields.show(key);
+  if(!key)return;
+  linkView(key);stop();previousStudy=key;lab=false;
+  $('lab').hidden=$('viewer').hidden=$('timeline').hidden=$('scaleBar').hidden=true;
+  $('observe').setAttribute('aria-pressed','false');$('explore').setAttribute('aria-pressed','false');
+  window.scrollTo(0,0);
+}
+$('study').onclick=()=>setField(previousStudy);
+document.querySelectorAll('[data-field]').forEach(btn=>btn.onclick=()=>setField(btn.dataset.field));
 const switches=document.querySelectorAll('[data-layer]');
 function chooseLayer(key,reset=false){
   stop();mode=key;
@@ -29,9 +47,10 @@ function chooseLayer(key,reset=false){
     point=gauge;date=env.gauge.date;globe.focus(point,true);
   }
   if(mode!=='water'&&reset){point=station;date=obs.date;minute=1140;globe.focus(point,true);}
-  if(lab)explore();else update();
+  if(lab||fieldKey)explore();else update();
 }
-switches.forEach(btn=>btn.onclick=()=>chooseLayer(btn.dataset.layer));
+switches.forEach(btn=>btn.onclick=()=>{linkView(btn.dataset.layer);chooseLayer(btn.dataset.layer);});
+$('localStudy').onclick=()=>setField(mode==='relief'?'valley':'chesapeake');
 $('resetGauge').onclick=()=>chooseLayer('water',true);
 const arc=plot($('arc'),{},jump),irr=plot($('irrPlot'),{},jump),res=plot($('resPlot'),{},jump);
 const cool='#77ccff',warm='#ffc369';
@@ -94,6 +113,7 @@ function updateLab(){
   put('verdict',s.eligible?'All three quality flags pass. The Sun is at least 10° above the geometric horizon.':s.reason+'. The reconstruction is excluded. Negative readings at night are retained.');
 }
 function goLab(){
+  setField(null);
   stop();mode='solar';$('scaleBar').hidden=true;$('timeline').hidden=false;
   if(!Model.matches(obs,date,point)){date=obs.date;minute=1140;globe.focus(station,true);}
   point=station;lab=true;full=minute<900||minute>1380;
@@ -101,6 +121,7 @@ function goLab(){
   labKey='';update();window.scrollTo(0,0);
 }
 function explore(){
+  setField(null);
   stop();lab=false;$('lab').hidden=true;$('viewer').hidden=false;
   $('observe').setAttribute('aria-pressed','false');$('explore').setAttribute('aria-pressed','true');
   arcKey='';update();window.scrollTo(0,0);
@@ -138,8 +159,8 @@ $('time').onchange=e=>{
   const v=e.target.value.replace(/^(\d{2})(\d{2})$/,'$1:$2');
   if(/^([01]\d|2[0-3]):[0-5]\d$/.test(v))jump(+v.slice(0,2)*60+ +v.slice(3));else e.target.value=hm(minute);
 };
-$('explore').onclick=explore;
-$('observe').onclick=$('inspect').onclick=goLab;
+$('explore').onclick=()=>{linkView(mode);explore();};
+$('observe').onclick=$('inspect').onclick=()=>{goLab();linkView('station/'+hm(minute));};
 $('replay').onclick=replay;
 $('original').onclick=()=>{$('dates').close();replay();};
 $('now').onclick=()=>{
@@ -166,7 +187,7 @@ $('manual').onsubmit=e=>{
   e.preventDefault();$('location').close();
   selectPoint({name:'Coordinates',lat:+$('latitude').value,lon:+$('longitude').value});
 };
-$('methods').onclick=()=>{stop();$('evidence').showModal();};
+$('methods').onclick=()=>{stop();fields.stop();$('moonLink').parentElement.hidden=!!fieldKey;$('moonHeading').hidden=!!fieldKey;$('evidence').showModal();};
 document.querySelectorAll('dialog .x').forEach(b=>b.onclick=()=>b.closest('dialog').close());
 document.querySelectorAll('dialog').forEach(d=>d.addEventListener('click',e=>{
   if(e.target===d&&e.target.getBoundingClientRect){const r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close();}
@@ -185,8 +206,8 @@ function save(name,bytes,type='application/json'){
 }
 $('csv').onclick=()=>save('Alamosa-2016-01-01.csv',Model.csv(day),'text/csv;charset=utf-8');
 $('dataFile').onclick=()=>save('Earth-Twin-evidence.json',JSON.stringify(EVIDENCE,null,2));
-$('snapshot').onclick=()=>save('Earth-Twin-state.json',JSON.stringify({
-  version:'0.2.0',view:lab?'irradiance':mode,environment:env.inspect(point,date,minute),
+$('snapshot').onclick=()=>save('Earth-Twin-state.json',JSON.stringify(fieldKey?{version:EVIDENCE.catalogue.version,...fields.snapshot()}:{
+  version:EVIDENCE.catalogue.version,view:lab?'irradiance':mode,environment:env.inspect(point,date,minute),
   clock_note:'The solar clock does not date the multi-epoch relief or the fixed March 2026 monthly cloud product.',
   utc:new Date(g.t).toISOString(),location:point,angles:'degrees N and E positive, azimuth clockwise from true north',
   model:'solar-usno-1',geometry_at_utc:g,
@@ -202,6 +223,7 @@ for(let k=0;k<640;k++){
 }
 function openStationHash(){
   const key=location.hash.slice(1);
+  if(['chesapeake','valley','forecast'].includes(key)){setField(key);return true;}
   if(['water','relief','clouds','solar'].includes(key)){chooseLayer(key,true);return true;}
   const requested=Model.stationMinute(location.hash);
   if(requested===null)return false;

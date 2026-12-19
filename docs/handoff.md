@@ -1,8 +1,10 @@
-# Earth Twin handoff · 18 December 2026
+# Earth Twin handoff · 19 December 2026
+
+**Start with the [0.3.0 field handoff](field-handoff.md).** The local terrain crop, four-gauge day, direct 2016 verification and initial GOES sequence are complete. [ET-TIDE-1](verify-tides.md) is waiting for verified observations. The notes below preserve the earlier research plan.
 
 The first milestone is a public instrument with one frozen measurement, a global geometry kernel and an illustrated surface. It leaves Moon Twin and Earth Phases unchanged. The Moon Twin link passes the displayed UTC to the Apollo 11 observer. It does not imply a common ephemeris or identical rendering.
 
-## Environmental layers · 0.2.0
+## Historical plan · 0.2.0
 
 The first public milestone is commit [4705c98](https://github.com/uwarring82/earth-twin/commit/4705c98dac3ec98447a73fee99b2244004204ded). The next contribution adds grid and gauge inspection. The deployed revision is written to [revision.txt](https://uwarring82.github.io/earth-twin/revision.txt) at build time. Confirm the remote branch point before starting new work.
 

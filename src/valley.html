@@ -1,0 +1,48 @@
+<section id="field-valley" hidden aria-labelledby="valleyTitle">
+  <div class="fieldGrid">
+    <div>
+      <div class="split">
+        <div>
+          <div class="overline">Colorado · NASA SRTM</div>
+          <h1 id="valleyTitle">San Luis Valley</h1>
+        </div>
+        <label class="vShade"><input id="vShade" type="checkbox" checked>Shading</label>
+      </div>
+      <div class="vMap">
+        <canvas id="vMap" width="397" height="265" tabindex="0" role="application" aria-label="San Luis Valley elevation map" aria-describedby="vHint vRead"></canvas>
+        <div class="vCompass" aria-hidden="true">↑ N</div>
+        <div class="vScale" aria-hidden="true">10 km</div>
+        <i id="vLine"></i><i id="vPoint"></i>
+        <span class="vReference" id="vStation">Alamosa</span>
+      </div>
+      <div id="vRamp" aria-hidden="true"></div>
+      <div class="vTicks mono"><span>2,200</span><span>2,750</span><span>3,300</span><span>3,850</span><span>4,400 m</span></div>
+      <p class="note" id="vHint">Tap the map or use the arrow keys to select a sample. The line follows its latitude. Disable shading to compare colours.</p>
+    </div>
+    <aside class="panel">
+      <div class="split"><span class="overline">Surface height</span><span class="source">6″ · EGM96</span></div>
+      <div id="vRead" aria-live="polite" aria-atomic="true">
+        <div id="vHeight" class="reading"></div>
+        <div class="mono" id="vCoords"></div>
+      </div>
+      <h2>West to east <small>metres</small></h2>
+      <div class="plot" id="vPlot" role="slider" aria-label="Longitude along the selected profile" aria-valuemin="0" aria-valuemax="396" tabindex="0"></div>
+      <p class="note">Select a longitude on the profile or jump to a reference point.</p>
+      <div id="vJumps">
+        <button id="vHome">Alamosa</button>
+        <button id="vShared">Shared point</button>
+        <button id="vHighest">Grid high</button>
+      </div>
+      <button class="action" id="vCSV">{{download}}Export elevation profile</button>
+      <div class="vCompare">
+        <h2>Where do the heights differ?</h2>
+        <div class="row"><span>ETOPO1 · shared point</span><strong>2,298 m</strong></div>
+        <div class="row"><span>SRTM · shared point</span><strong>2,303 m</strong></div>
+        <div class="row"><span>SRTM · Alamosa</span><strong>2,308 m</strong></div>
+        <div class="row"><span>NOAA · station header</span><strong>2,317 m</strong></div>
+        <p class="note">Both grids sample 37.75° N, 105.75° W. The station lies farther southwest. The height references differ, so the 19 m gap cannot establish accuracy.</p>
+        <p class="note">SRTM radar · February 2000, with possible infill. Every sixth sample is retained, about 147 × 185 m apart.</p>
+      </div>
+    </aside>
+  </div>
+</section>

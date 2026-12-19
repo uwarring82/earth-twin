@@ -1,8 +1,5 @@
 name: Reproduce regional observations
 on:
-  push:
-    branches: [research/chesapeake-and-srtm]
-    paths: ['scripts/acquire_*.py', '.github/workflows/acquire.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -18,6 +15,8 @@ jobs:
         with:
           python-version: '3.12'
       - run: python3 -m pip install numpy==2.2.6 netCDF4==1.7.2 pyproj==3.7.1
+      - name: Isolate new records from frozen inputs
+        run: mkdir incoming && mv data/{dem,sky,coast,gauges}.json incoming/
       - name: Fetch and register GOES-16 scans
         run: python3 scripts/acquire_clouds.py
       - name: Query NOAA gauges and check January 2016
@@ -29,8 +28,12 @@ jobs:
       - name: Extract Natural Earth coastline for orientation
         if: always()
         run: python3 scripts/acquire_coast.py
+      - name: Compare terrain, cloud and coastline bytes and check NOAA content
+        run: |
+          for f in dem sky coast; do cmp incoming/$f.json data/$f.json; done
+          python3 scripts/compare_gauges.py incoming/gauges.json data/gauges.json
       - uses: actions/upload-artifact@v4
-        if: always()
+        if: success()
         with:
           name: regional-observations
           path: |

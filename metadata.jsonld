@@ -2,9 +2,9 @@
   "@context": "https://schema.org",
   "@type": "SoftwareSourceCode",
   "name": "Earth Twin",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "dateCreated": "2026-12-18",
-  "description": "Solar geometry, station irradiance, land and seafloor relief, local water levels and monthly satellite cloud fraction with separate observation times and reference frames.",
+  "description": "Solar geometry, station irradiance, land and seafloor relief, local water levels and monthly satellite cloud fraction with separate observation times and reference frames. Regional studies add SRTM terrain, GOES-16 cloud masks, a tide gauge network and a prospective NOAA baseline comparison.",
   "programmingLanguage": [
     "JavaScript",
     "Python"
@@ -64,8 +64,37 @@
       "name": "NASA NEO Terra MODIS monthly cloud fraction, scene 2046969",
       "url": "https://svs.gsfc.nasa.gov/30384/",
       "temporalCoverage": "2026-03"
+    },
+    {
+      "@type": "Dataset",
+      "name": "NASA SRTMGL1 via ESA STEP, N37W106",
+      "url": "https://doi.org/10.5067/MEaSUREs/SRTM/SRTMGL1.003"
+    },
+    {
+      "@type": "Dataset",
+      "name": "NOAA GOES-16 ABI clear sky mask over Chesapeake Bay",
+      "url": "https://doi.org/10.7289/V5SF2TGP",
+      "temporalCoverage": "2024-01-01T15:01:17.3Z/2024-01-01T21:03:54.6Z"
+    },
+    {
+      "@type": "Dataset",
+      "name": "NOAA CO-OPS Chesapeake Bay, four gauges",
+      "url": "https://doi.org/10.25921/dt9g-2p60",
+      "temporalCoverage": "2024-01-01"
+    },
+    {
+      "@type": "Dataset",
+      "name": "Natural Earth coastlines at 1:10 million",
+      "url": "https://www.naturalearthdata.com/downloads/10m-physical-vectors/10m-coastline/"
+    },
+    {
+      "@type": "Dataset",
+      "name": "NOAA tide predictions and persistence for Sewells Point",
+      "url": "https://tidesandcurrents.noaa.gov/noaatidepredictions.html?id=8638610",
+      "temporalCoverage": "2026-12-20"
     }
   ],
   "codeRepository": "https://github.com/uwarring82/earth-twin",
-  "url": "https://uwarring82.github.io/earth-twin/"
+  "url": "https://uwarring82.github.io/earth-twin/",
+  "dateModified": "2026-12-19"
 }

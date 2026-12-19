@@ -1,7 +1,7 @@
 name: Verify and publish Earth Twin
 on:
   push:
-    branches: [main]
+    branches: [main, 'research/**']
   pull_request:
   workflow_dispatch:
 permissions:
@@ -19,6 +19,17 @@ jobs:
           python-version: '3.12'
       - run: python3 scripts/check.py
       - run: python3 scripts/release.py
+      - name: Retain the previous public research package
+        uses: actions/checkout@v6
+        with:
+          ref: 9055bc9cfd76e90121520a9d50f2f25449a95cb5
+          path: previous
+          persist-credentials: false
+      - name: Check legacy archive against its original digest
+        run: |
+          python3 previous/scripts/release.py
+          echo "3e9fd2b3b637e62b6998d8d3e7eb14c58f6fb486e3daba21dcdc3930e3b300e4  previous/dist/Earth-Twin-0.2.0.zip" | sha256sum -c -
+          cp previous/dist/Earth-Twin-0.2.0.zip dist/
       - name: Record build revision and file hashes
         run: |
           echo "$GITHUB_SHA" > dist/revision.txt

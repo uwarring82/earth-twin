@@ -1,0 +1,41 @@
+#field-valley .fieldGrid>*{min-width:0}
+#field-valley .panel{margin:0;max-width:none;align-self:start}
+#field-valley .vShade{display:flex;align-items:center;gap:8px;min-height:44px;font-size:.9rem;cursor:pointer;color:#c5d0dc}
+#field-valley .vMap{position:relative;margin:18px 0 15px;aspect-ratio:1.19;isolation:isolate;overflow:hidden;border-radius:15px;box-shadow:0 12px 32px #0002}
+#field-valley .vMap>*:not(canvas){position:absolute;pointer-events:none}
+#vMap{display:block;width:100%;height:100%;cursor:crosshair;outline-offset:-4px;touch-action:pan-y}
+#field-valley .vCompass,#field-valley .vScale,#field-valley .vReference{font-weight:550;font-size:.83rem;color:white;text-shadow:0 1px 3px #000,0 0 4px #000}
+#field-valley .vCompass{top:12px;right:13px;border-radius:6px;background:#0a1324ce;padding:5px 8px}
+#field-valley .vScale{bottom:15px;left:15px;width:17.2%;font:12px var(--mono);text-align:center;white-space:nowrap;padding-bottom:4px;border-bottom:2px solid #fff;filter:drop-shadow(0 1px 1px #0007)}
+#vStation{left:9.19%;top:45.47%;transform:translate(-5px,-30px);background:#091523df;padding:4px 8px;border-radius:5px}
+#vStation:after{content:'';position:absolute;top:25px;left:1px;width:6px;height:6px;background:white;border-radius:50%;border:1px solid #092235}
+#vLine{left:0;right:0;height:1px;background:#ffffffec;box-shadow:0 1px 2px #172937a6;transform:translateY(-50%)}
+#vPoint{width:15px;height:15px;background:var(--amber);border:2px solid white;box-shadow:0 0 0 2px #232b3888,0 0 0 7px #ffbd6130;transform:translate(-50%,-50%);border-radius:50%;z-index:1}
+#vRamp{height:10px;border-radius:4px;box-shadow:inset 0 0 0 1px #ffffff24}
+#field-valley .vTicks{display:grid;grid-template-columns:1fr 2fr 2fr 2fr 1fr;font-size:.8rem;margin-top:8px;color:#c6d3e2;text-align:center;white-space:nowrap;position:relative}
+#field-valley .vTicks span:first-child,#field-valley .vTicks span:last-child{position:absolute;top:0}
+#field-valley .vTicks span:first-child{left:0}
+#field-valley .vTicks span:last-child{right:0}
+#field-valley .vTicks span:nth-child(2){grid-column:2}
+#vCoords{margin-top:7px;line-height:1.5;color:#c0ccdb;font-size:.89rem}
+#field-valley h2{margin-top:22px}
+#vPlot{height:clamp(150px,19vh,208px);margin-top:11px}
+#vPlot:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+#vJumps{display:flex;gap:4px;margin-top:10px;border:1px solid #ffffff20;background:#06111f88;border-radius:10px;padding:3px}
+#vJumps button{flex:auto;font-size:.87rem;font-weight:500;min-height:39px;border-radius:7px;padding:4px}
+#vJumps button:hover{background:#ffffff09}
+#vJumps button[aria-pressed=true]{color:var(--amber);background:#ffffff10}
+#field-valley .vCompare{border-top:1px solid var(--line);margin-top:22px}
+#field-valley .vCompare .row{margin-top:0;font-size:.9rem;min-height:27px}
+#field-valley .vCompare h2{margin-bottom:11px;font-size:1.06rem}
+#field-valley .vCompare strong{white-space:nowrap}
+@media(max-width:920px){
+  #field-valley .fieldGrid{gap:16px}
+  #field-valley .vMap{margin:13px 0}
+  #field-valley .vTicks{font-size:clamp(.65rem,3vw,.73rem)}
+  #field-valley .vShade{font-size:.81rem}
+  #field-valley h1{font-size:clamp(1.38rem,6vw,1.8rem)}
+  #field-valley .overline{font-size:.7rem;letter-spacing:1.2px}
+  #field-valley .panel{padding:18px 16px}
+  #vCoords,#vJumps button{font-size:.8rem}
+}

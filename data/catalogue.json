@@ -1,10 +1,10 @@
 {
-  "id": "earth-twin-0.2.0",
-  "version": "0.2.0",
-  "date": "2026-12-18",
+  "id": "earth-twin-0.3.0",
+  "version": "0.3.0",
+  "date": "2026-12-19",
   "status": "public research prototype",
   "frame": "Earth-fixed, geodetic latitude and east longitude in degrees. Projected on a sphere for display. Header datum and positional error unknown.",
-  "clock": "UTC minute labels without leap second labels. The radiometer means end on the label, solar projection uses their midpoints. The gauge uses hourly labels. Neither clock dates the global map layers.",
+  "clock": "UTC minute labels without leap second labels. The radiometer means end on the label, solar projection uses their midpoints. The gauge uses hourly labels. Neither clock dates the global map layers. The regional studies preserve the UTC gauge label and actual scan window separately. The prospective predictions have their own issue and target dates.",
   "reuse": "Original software and notes have no public licence assigned. Individual sources retain their respective terms.",
   "entities": [
     {
@@ -128,7 +128,7 @@
       "units": "m NAVD88",
       "url": "https://doi.org/10.25921/dt9g-2p60",
       "rights": "NOAA CO-OPS public domain in US",
-      "limits": "24 local hourly observations, both archived copies agree, fresh API comparison pending. No datum conversion.",
+      "limits": "All 24 hourly levels, sigma values and flags matched NOAA directly on 19 December 2026. Station only, no datum conversion.",
       "parents": []
     },
     {
@@ -165,6 +165,109 @@
         "etopo1-oce-30m",
         "noaa-coops-8638610-20160101",
         "neo-modis-cloud-2026-03"
+      ]
+    },
+    {
+      "id": "srtmgl1-n37w106-6s",
+      "kind": "radar-derived elevation",
+      "files": [
+        "data/dem.json",
+        "scripts/acquire_dem.py",
+        "docs/dem.md",
+        "tests/dem.test.cjs"
+      ],
+      "units": "m EGM96",
+      "url": "https://doi.org/10.5067/MEaSUREs/SRTM/SRTMGL1.003",
+      "rights": "NASA JPL, Earthdata open access",
+      "limits": "Six arcsecond subsample. Possible infill. No per-post source mask.",
+      "parents": []
+    },
+    {
+      "id": "goes16-chesapeake-20240101",
+      "kind": "binary satellite retrieval",
+      "files": [
+        "data/sky.json",
+        "scripts/acquire_clouds.py",
+        "docs/sky.md",
+        "tests/sky.test.cjs"
+      ],
+      "units": "class",
+      "url": "https://doi.org/10.7289/V5SF2TGP",
+      "rights": "NOAA federal data, public domain in the United States",
+      "limits": "Seven selected scans. Probable classifications included. Nearest pixel, no parallax correction.",
+      "parents": []
+    },
+    {
+      "id": "noaa-chesapeake-20240101",
+      "kind": "observation and source verification",
+      "files": [
+        "data/gauges.json",
+        "scripts/acquire_gauges.py",
+        "scripts/compare_gauges.py",
+        "docs/gauges.md",
+        "tests/gauges.test.cjs"
+      ],
+      "units": "m NAVD88",
+      "url": "https://doi.org/10.25921/dt9g-2p60",
+      "rights": "NOAA federal data, public domain in the United States",
+      "limits": "Observed hourly heights. No interpolation. Includes separate comparison with 2016.",
+      "parents": [
+        "noaa-coops-8638610-20160101"
+      ]
+    },
+    {
+      "id": "natural-earth-chesapeake",
+      "kind": "reference cartography",
+      "files": [
+        "data/coast.json",
+        "scripts/acquire_coast.py"
+      ],
+      "units": "degrees",
+      "url": "https://www.naturalearthdata.com/downloads/10m-physical-vectors/10m-coastline/",
+      "rights": "Natural Earth, public domain",
+      "limits": "Orientation only. No local shoreline or flood extent.",
+      "parents": []
+    },
+    {
+      "id": "et-tide-20261220",
+      "kind": "prospective comparison",
+      "files": [
+        "data/forecast.json",
+        "scripts/freeze_tides.py",
+        "scripts/score_tides.py",
+        "docs/forecast.md",
+        "docs/verify-tides.md",
+        "tests/forecast.test.cjs"
+      ],
+      "units": "m NAVD88",
+      "url": "https://tidesandcurrents.noaa.gov/noaatidepredictions.html?id=8638610",
+      "rights": "NOAA federal data, public domain in the United States",
+      "limits": "Both baselines frozen before target. No verifying observations or skill estimates.",
+      "parents": []
+    },
+    {
+      "id": "earth-twin-fields-1",
+      "kind": "regional comparison",
+      "limits": "Different observation supports. Co-location cannot establish causality.",
+      "units": "see parent datasets",
+      "parents": [
+        "srtmgl1-n37w106-6s",
+        "goes16-chesapeake-20240101",
+        "noaa-chesapeake-20240101",
+        "natural-earth-chesapeake",
+        "et-tide-20261220",
+        "etopo1-oce-30m"
+      ],
+      "files": [
+        "src/fields.html",
+        "src/fields.js",
+        "src/fields.css",
+        "src/valley.html",
+        "src/valley.js",
+        "src/valley.css",
+        "src/bay.js",
+        "tests/bay.test.cjs",
+        "tests/valley.test.cjs"
       ]
     }
   ]

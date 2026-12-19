@@ -1,0 +1,76 @@
+<main id="fields" hidden>
+  <div class="fieldTabs" role="group" aria-label="Field studies">
+    <button data-field="chesapeake">{{cloud}}Chesapeake<span> Bay</span></button>
+    <button data-field="valley">{{ridge}}San Luis<span> Valley</span></button>
+    <button data-field="forecast">{{ocean}}Tide test</button>
+  </div>
+  <section id="field-chesapeake" aria-labelledby="bayName" hidden>
+    <div class="fieldGrid">
+      <div>
+        <div class="split">
+          <div><div class="overline">1 Jan 2024 · GOES-16</div><h1 id="bayName">Chesapeake Bay</h1></div>
+          <button class="action" id="bayPlay">{{play-sign}}Play scans</button>
+        </div>
+        <div class="bayMap">
+          <canvas id="bayPixels" width="176" height="128" tabindex="0" role="application" aria-label="GOES cloud mask. Tap or use arrow keys to inspect a cell" aria-describedby="cellResult"></canvas>
+          <svg id="coastMap" viewBox="0 0 550 400" preserveAspectRatio="none" aria-hidden="true"></svg>
+          <span class="mapBadge" id="bayStamp"></span>
+          <span class="bayNorth">↑ N</span>
+          <span class="bayGeo">35–39°N &nbsp;·&nbsp; 79–73.5°W</span>
+          <span id="bayShare"></span>
+          <i id="probe"></i>
+          <div id="bayPins"></div>
+        </div>
+        <div class="bayKey">
+          <span><i></i>Clear</span><span><i></i>Cloudy</span>
+          <span id="gapKey"><i></i>Unavailable</span>
+          <label><input id="showCoast" type="checkbox" checked>Coast</label>
+        </div>
+        <div id="film" role="group" aria-label="Satellite scans by UTC hour"></div>
+        <div class="bayInspect">
+          <div><strong id="cellResult"></strong><p id="cellLocation" class="mono"></p></div>
+          <button id="bayOffshore" class="action">Try offshore</button>
+        </div>
+        <p class="note">Select a cell or gauge. Each class includes probable detections. The percentage counts cloudy samples on this grid. The coastline is a geographic guide.</p>
+      </div>
+      <aside class="panel">
+        <div class="split"><span class="overline">NOAA gauges · NAVD88</span><b class="bayClock mono" id="bayHour"></b></div>
+        <div id="gaugeRows" role="group" aria-label="Select a water gauge"></div>
+        <div id="bayTitle"></div>
+        <p id="gaugeLoc" class="mono"></p>
+        <div id="bayChart" class="fieldChart"></div>
+        <input id="bayRange" type="range" min="0" max="23" value="17" step="1" aria-label="Gauge hour UTC">
+        <div class="split"><span id="gaugeSpread"></span><span id="bayHigh"></span></div>
+        <p class="note" id="bayOffsets"></p>
+        <button id="bayCSV" class="action">{{download}}Export four gauges</button>
+      </aside>
+    </div>
+  </section>
+  <!--VALLEY-->
+  <section id="field-forecast" hidden aria-labelledby="testTitle">
+    <div class="fieldGrid">
+      <div>
+        <div class="overline">Sewells Point · 20 Dec 2026 UTC</div>
+        <h1 id="testTitle">Can the tide beat persistence?</h1>
+        <p class="fieldIntro">Compare two predictions for each hour. NOAA models the astronomical tide. Persistence holds the last observed height fixed for the entire day.</p>
+        <div class="fieldLegend"><span>NOAA tide</span><span>Persistence</span><span>m NAVD88</span></div>
+        <div id="tideChart" class="fieldChart"></div>
+        <input id="tideRange" type="range" min="0" max="23" step="1" value="0" aria-label="Prediction hour UTC">
+        <div class="split"><span id="tideTime" class="mono"></span><strong id="tideRead"></strong></div>
+        <p class="note">Points show hourly predictions. Select an hour to inspect both values. These research records are unsuitable for navigation.</p>
+      </div>
+      <aside class="panel">
+        <div class="overline">Prospective test · ET-TIDE-1</div>
+        <h2>Predictions frozen</h2>
+        <div class="row"><span>Issued 19 Dec 2026</span><strong id="issuedUTC"></strong></div>
+        <div class="row"><span>Last reading</span><strong id="persistTime"></strong></div>
+        <div class="row"><span>Sample age at issue</span><strong id="persistAge"></strong></div>
+        <p class="note">The baseline uses a preliminary six-minute measurement from NOAA station 8638610. Storms and other influences can change the observed water level.</p>
+        <h2>Score pending</h2>
+        <p class="note">The test compares mean absolute errors over 24 verified hours. All hours must pass quality checks. Verification opens on 1 February 2027 UTC. A single day cannot establish general forecast skill.</p>
+        <a href="https://github.com/uwarring82/earth-twin/blob/603e5e9c08b07cc3e7534bb305f8ce48eab61739/docs/forecast.md" class="methodLink">Read the original protocol ↗</a>
+        <button class="action" id="tideExport">{{download}}Export frozen predictions</button>
+      </aside>
+    </div>
+  </section>
+</main>

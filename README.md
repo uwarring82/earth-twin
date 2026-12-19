@@ -1,8 +1,24 @@
-# Earth Twin 0.2.0
+# Earth Twin 0.3.0
 
-**[Open Earth Twin](https://uwarring82.github.io/earth-twin/)** · [Research package](https://uwarring82.github.io/earth-twin/Earth-Twin-0.2.0.zip) · [Build revision](https://uwarring82.github.io/earth-twin/revision.txt) · [File checksums](https://uwarring82.github.io/earth-twin/SHA256SUMS)
+**[Open Earth Twin](https://uwarring82.github.io/earth-twin/)** · [Research package](https://uwarring82.github.io/earth-twin/Earth-Twin-0.3.0.zip) · [Build revision](https://uwarring82.github.io/earth-twin/revision.txt) · [File checksums](https://uwarring82.github.io/earth-twin/SHA256SUMS)
 
 Rotate the globe, pick a location and inspect the evidence behind each value. The explorer distinguishes a solar calculation, direct measurements, compiled relief and a monthly satellite retrieval. Each layer retains its own clock, spatial support and vertical reference.
+
+## Field sites
+
+| Open a study | Try this | Evidence |
+|---|---|---|
+| [Chesapeake Bay](https://uwarring82.github.io/earth-twin/#chesapeake) | Select **Try offshore** at 17 UTC, then 19 UTC. Compare the hourly highs at Kiptopeke and Windmill Point. | [Seven GOES-16 scans](docs/sky.md) and [96 verified hourly water levels](docs/gauges.md) on 1 January 2024. |
+| [San Luis Valley](https://uwarring82.github.io/earth-twin/#valley) | Move the profile east from the radiometer. Switch between the station and the shared ETOPO1 point. | [105,205 SRTM elevations](docs/dem.md) at six arcsecond spacing, roughly 147 × 185 m locally. |
+| [Tide test](https://uwarring82.github.io/earth-twin/#forecast) | Compare NOAA's hourly predictions for 20 December 2026 with persistence at +0.444 m NAVD88. | [Protocol](docs/forecast.md) and [issue record](docs/verify-tides.md) frozen before the target day. Verification opens on 1 February 2027 UTC. |
+
+At Chesapeake Bay, a clear patch offshore appears in three sampled scans. The four gauge cells are classified as cloudy or probably cloudy in all seven. The gauge heights have different sampled peak times. Neither observation establishes a causal link. The map shows a binary cloud mask with a Natural Earth coastline for orientation. The gauges are observations at stations, with no interpolation across the bay. The CSV records each gauge's own satellite cell and scan interval, even when a separate offshore location is selected on screen.
+
+At Alamosa the 19 m difference between the global elevation sample and the station header can be traced through two SRTM points. Height references, resolution and coordinate precision all matter. The local terrain view makes no correction to the solar model.
+
+The prospective comparison uses [two preissued baselines](data/forecast.json) for one day at Sewells Point. No verifying observations have been collected. The [manual verification handoff](docs/verify-tides.md) describes the quality criteria, primary score and earliest eligible date. These records are for research. Do not use them for navigation or flood decisions.
+
+## Global explorer and historical records
 
 | Open a view | What to try | What the data support |
 |---|---|---|
@@ -11,7 +27,7 @@ Rotate the globe, pick a location and inspect the evidence behind each value. Th
 | [Clouds](https://uwarring82.github.io/earth-twin/#clouds) | Compare a Sahara cell with the Southern Ocean. Export an entire latitude row. | [Terra MODIS](docs/clouds.md), March 2026 per the archived source. The monthly 1° field covers 64,079 cells. The remaining 721 are missing. |
 | [Solar](https://uwarring82.github.io/earth-twin/#solar) | Change the date, then inspect the local Sun direction at Freiburg or either pole. | [Solar geometry](docs/solar.md), 2000–2030 UTC, plus [three irradiance channels](docs/observations.md) for one day in Colorado. |
 
-These layers are not contemporaneous. Both station records cover 1 January 2016. The cloud composite comes from March 2026. Relief combines observations from several years. The explorer hides the timeline on the two fixed maps. It makes no weather, flood or tidal forecast.
+These layers are not contemporaneous. Both station records in the global explorer cover 1 January 2016. The cloud composite comes from March 2026. Relief combines observations from several years. The explorer hides the timeline on the two fixed maps. The separate Tide test compares two frozen baselines. There is no live feed.
 
 ## How to read the maps
 
@@ -19,7 +35,7 @@ Map colours interpolate between grid centres. The numerical readout and profile 
 
 At Alamosa the nearest relief sample is 2,298 m, while the instrument header gives 2,317 m. The 19 m difference compares different positions. It is not a calibrated error estimate. The cloud cell at this location has a March 2026 mean fraction of 42.1%. It cannot explain the earlier radiometer record.
 
-The three new data products come from pinned archive copies. The [handoff](docs/handoff.md) records the remaining primary-source checks. The [original solar milestone](https://github.com/uwarring82/earth-twin/tree/4705c98dac3ec98447a73fee99b2244004204ded) remains available in the repository history.
+The original three map and gauge products came from pinned archive copies. A direct NOAA API comparison now reproduces all 24 archived water levels, flags, sigma values and time labels. The global monthly cloud file still relies on its mirror. The [previous package](https://uwarring82.github.io/earth-twin/Earth-Twin-0.2.0.zip) remains available. The [original solar milestone](https://github.com/uwarring82/earth-twin/tree/4705c98dac3ec98447a73fee99b2244004204ded) remains available in the repository history.
 
 ## The first experiment
 
@@ -55,12 +71,14 @@ python3 scripts/build.py
 python3 scripts/release.py
 ```
 
-The check runs the tests, hashes the bundled raw source, repeats the station extraction, validates the maps and evidence catalogue and checks the generated script. The build writes a self-contained HTML file. The release step also produces the ZIP package. Run the release step before serving a new checkout to include the download link target. The package already contains the explorer at `dist/index.html`.
+The check reproduces the prospective issue record offline, runs the tests, hashes the bundled raw source, repeats the station extraction, validates the maps and evidence catalogue and checks the generated script. The build writes a self-contained HTML file. The release step also produces the ZIP package. Run the release step before serving a new checkout to include the download link target. The package already contains the explorer at `dist/index.html`.
 
 [Evidence catalogue](data/catalogue.json) · [Raw mirrored instrument file](data/raw/slv16001.dat) · [Machine-readable metadata](metadata.jsonld) · [Research handoff](docs/handoff.md)
 
+The [regional handoff](docs/field-handoff.md) links the acquisition runs, remaining source checks and replay commands. The [manual acquisition workflow](.github/workflows/acquire.yml) downloads fresh copies of the 2024 records, static terrain and reference coast. It checks them against the frozen data before offering an artifact. It never issues a new prediction or requests target measurements. The published application and routine tests require no network data access.
+
 ## Reuse and citation
 
-For an internal reference use **Earth Twin contributors (2026), Earth Twin 0.2.0, Earth observatory, research snapshot, 18 December 2026**. Cite the source data separately. NOAA GML SURFRAD data are CC0 1.0. The [observation guide](docs/observations.md) lists both network publications and usage guidance. Solar System Scope / INOVE Earth Day and Earth Night maps are [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), NASA-based, downsampled and converted by Earth Phases, projected and relit here. See [attribution](docs/map.md) for reproduction. No endorsement is implied. No public licence for original code or notes has been assigned. No DOI has been minted.
+For an internal reference use **Earth Twin contributors (2026), Earth Twin 0.3.0, Earth observatory, research snapshot, 19 December 2026**. Cite the source data separately. NOAA GML SURFRAD data are CC0 1.0. The [observation guide](docs/observations.md) lists both network publications and usage guidance. Solar System Scope / INOVE Earth Day and Earth Night maps are [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), NASA-based, downsampled and converted by Earth Phases, projected and relit here. See [attribution](docs/map.md) for reproduction. No endorsement is implied. No public licence for original code or notes has been assigned. No DOI has been minted.
 
-Credit NOAA NCEI for ETOPO1 and NOAA CO-OPS for gauge 8638610. Credit NASA Earth Observations and the MODIS Atmosphere Science Team at NASA Goddard for the cloud retrievals. See the three layer notes for reuse terms and exact acquisitions.
+Credit NOAA NCEI for ETOPO1 and NOAA CO-OPS for gauge 8638610. Credit NASA Earth Observations and the MODIS Atmosphere Science Team at NASA Goddard for the cloud retrievals. For the regional studies also credit NOAA GOES-R Series, NASA JPL SRTMGL1 via ESA STEP and Natural Earth. See the layer notes for reuse terms and exact acquisitions.

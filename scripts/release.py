@@ -9,7 +9,7 @@ def release():
     (out/'index.html').write_bytes(render().encode())
     version = data('catalogue')['version']
     name = f'Earth-Twin-{version}'
-    files = ['.gitattributes','README.md','metadata.jsonld','.gitignore','.github/workflows/check.yml','dist/index.html']
+    files = ['.gitattributes','README.md','metadata.jsonld','.gitignore','.github/workflows/check.yml','.github/workflows/acquire.yml','dist/index.html']
     for folder in ['src','docs','scripts','tests','data']:
         for path in (root/folder).rglob('*'):
             if path.is_file() and path.suffix in {'.js','.cjs','.css','.html','.py','.md','.dat','.json','.webp'}:
@@ -19,7 +19,7 @@ def release():
     package = out/(name+'.zip')
     with ZipFile(package,'w') as archive:
         for path,b in content.items():
-            info = ZipInfo(f'{name}/{path}',(2026,12,18,0,0,0))
+            info = ZipInfo(f'{name}/{path}',(2026,12,19,0,0,0))
             info.external_attr = 0o100644 << 16
             archive.writestr(info,b,compress_type=ZIP_DEFLATED,compresslevel=9)
     with ZipFile(package) as archive:
