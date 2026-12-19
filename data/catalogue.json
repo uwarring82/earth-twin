@@ -1,10 +1,10 @@
 {
-  "id": "earth-twin-0.4.0",
-  "version": "0.4.0",
+  "id": "earth-twin-0.5.0",
+  "version": "0.5.0",
   "date": "2026-12-19",
   "status": "public research prototype",
   "frame": "Earth-fixed, geodetic latitude and east longitude in degrees. Projected on a sphere for display. Header datum and positional error unknown.",
-  "clock": "UTC minute labels without leap second labels. The radiometer means end on the label, solar projection uses their midpoints. The gauge uses hourly labels. Neither clock dates the global map layers. The regional studies preserve the UTC gauge label and actual scan window separately. The prospective predictions have their own issue and target dates. ET-CM-2 uses two separate scan windows for inputs, then two nominal lead times with exact start differences.",
+  "clock": "UTC minute labels without leap second labels. The radiometer means end on the label, solar projection uses their midpoints. The gauge uses hourly labels. Neither clock dates the global map layers. The regional studies preserve the UTC gauge label and actual scan window separately. The prospective predictions have their own issue and target dates. ET-CM-2 uses two separate scan windows for inputs, then two nominal lead times with exact start differences. ET-CM-3 has its own 2023 calendar, scan times and lead intervals.",
   "reuse": "Original software and notes have no public licence assigned. Individual sources retain their respective terms.",
   "entities": [
     {
@@ -372,6 +372,111 @@
         "et-cm2-predictions",
         "et-cm2-targets",
         "et-cm2-scores",
+        "natural-earth-chesapeake"
+      ]
+    },
+    {
+      "id": "et-cm3-design",
+      "kind": "registration",
+      "files": [
+        "docs/spatial-protocol.md",
+        "scripts/spatial.cjs",
+        "tests/spatial-design.test.cjs",
+        "tests/spatial_slots.py",
+        "tests/spatial_reference.py"
+      ],
+      "units": "binary masks and percentage points",
+      "url": "https://github.com/uwarring82/earth-twin",
+      "rights": "Original software and notes, no public licence assigned",
+      "limits": "Primary endpoint is spatial minus rigid at 60 minutes. Historical sample at fixed UTC.",
+      "parents": [
+        "et-cm2-design"
+      ]
+    },
+    {
+      "id": "et-cm3-inputs",
+      "kind": "satellite retrieval",
+      "files": [
+        "data/spatial-inputs.json",
+        "scripts/spatial_acquire.py",
+        "scripts/motion_acquire.py",
+        "scripts/acquire_clouds.py"
+      ],
+      "units": "class",
+      "url": "https://doi.org/10.7289/V5SF2TGP",
+      "rights": "NOAA federal data, public domain in the United States",
+      "limits": "Only complete pairs. No matching scan for the first input on 20 March 2023.",
+      "parents": [
+        "et-cm3-design",
+        "goes16-chesapeake-20240101"
+      ]
+    },
+    {
+      "id": "et-cm3-predictions",
+      "kind": "sealed forecasts",
+      "files": [
+        "data/spatial-predictions.json"
+      ],
+      "units": "class and grid cells per nominal 30 min",
+      "url": "https://github.com/uwarring82/earth-twin",
+      "rights": "Original software and notes, no public licence assigned",
+      "limits": "Local and rigid translations are bounded. The apparent pattern cannot identify physical wind.",
+      "parents": [
+        "et-cm3-design",
+        "et-cm3-inputs"
+      ]
+    },
+    {
+      "id": "et-cm3-targets",
+      "kind": "held-out satellite retrieval",
+      "files": [
+        "data/spatial-targets.json"
+      ],
+      "units": "class",
+      "url": "https://doi.org/10.7289/V5SF2TGP",
+      "rights": "NOAA federal data, public domain in the United States",
+      "limits": "Both targets acquired after public prediction commitment. Cloud height and retrieval errors remain.",
+      "parents": [
+        "et-cm3-design",
+        "goes16-chesapeake-20240101"
+      ]
+    },
+    {
+      "id": "et-cm3-scores",
+      "kind": "registered historical comparison",
+      "files": [
+        "data/spatial-scores.json",
+        "docs/spatial-results.md",
+        "docs/spatial-handoff.md"
+      ],
+      "units": "fractions and percentage points",
+      "url": "https://github.com/uwarring82/earth-twin",
+      "rights": "Original software and notes, no public licence assigned",
+      "limits": "Mean of dates on four-way common masks. One region, two leads. No independent pixel inference.",
+      "parents": [
+        "et-cm3-predictions",
+        "et-cm3-targets"
+      ]
+    },
+    {
+      "id": "et-cm3-panel",
+      "kind": "display and inspection",
+      "files": [
+        "src/spatial-view.html",
+        "src/spatial-view.js",
+        "src/spatial-view.css",
+        "tests/spatial-panel.test.cjs",
+        "tests/spatial-archive.test.cjs"
+      ],
+      "units": "class, percent and percentage points",
+      "url": "https://github.com/uwarring82/earth-twin",
+      "rights": "Original software and notes, no public licence assigned",
+      "limits": "Arrows represent a nominal 30-minute displacement. Coastline for orientation.",
+      "parents": [
+        "et-cm3-inputs",
+        "et-cm3-predictions",
+        "et-cm3-targets",
+        "et-cm3-scores",
         "natural-earth-chesapeake"
       ]
     }

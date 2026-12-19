@@ -1,0 +1,68 @@
+<section id="field-spatial" hidden aria-labelledby="spTitle">
+  <div class="spBanner">
+    <div>
+      <div class="overline">Chesapeake Bay · GOES-16 · 2023 archive</div>
+      <h1 id="spTitle">Do local shifts improve the forecast?</h1>
+    </div>
+    <div id="spLeads" role="group" aria-label="Nominal lead time">
+      <button id="sp60" aria-pressed="true" aria-label="60 minutes, primary lead">60 min</button>
+      <button id="sp30" aria-pressed="false" aria-label="30 minutes, secondary lead">30 min</button>
+    </div>
+  </div>
+  <div class="spSummary" aria-live="polite" aria-atomic="true">
+    <div class="spMean">
+      <div class="overline" id="spMeanScope"></div>
+      <div id="spRates"></div>
+    </div>
+    <div class="spCompare"><span>Spatial − rigid</span><strong id="spVsRigid"></strong><small id="spCountsRigid"></small></div>
+    <div class="spCompare"><span>Spatial − persistence</span><strong id="spVsStay"></strong><small id="spCountsStay"></small></div>
+  </div>
+  <p class="note" id="spCaption"></p>
+  <div class="spOptions">
+    <div>
+      <select id="spDate" aria-label="Select test date"></select>
+      <span class="mono" id="spWhen"></span>
+    </div>
+    <div>
+      <label><input id="spErrors" type="checkbox" checked>Errors</label>
+      <label><input id="spArrows" type="checkbox" checked>Shifts</label>
+      <label><input id="spCoast" type="checkbox" checked>Coast</label>
+    </div>
+  </div>
+  <div id="spMaps"></div>
+  <div class="spLegend">
+    <span><i></i>Clear</span><span><i></i>Cloudy</span>
+    <span id="spMiss"><i></i>Missed cloud</span><span id="spExtra"><i></i>False cloud</span>
+    <span id="spGap"><i></i>Excluded</span><span id="spValid"></span>
+  </div>
+  <p id="spVectorInfo" class="note"></p>
+  <div class="spRead" id="spRead" aria-live="polite"></div>
+  <div class="spBelow">
+    <div>
+      <div class="spBanner">
+        <h2>Daily error differences</h2>
+        <div class="spSwitch" role="group" aria-label="Subtract this comparison from spatial error">
+          <button id="spRigid" aria-pressed="true">vs rigid</button>
+          <button id="spStay" aria-pressed="false">vs persistence</button>
+        </div>
+      </div>
+      <p class="note">Select the 5th or 20th of a month. Values are in percentage points.</p>
+      <div id="spCalendar" role="group" aria-label="Daily error differences"></div>
+      <p class="note" id="spExcluded" hidden></p>
+      <div id="spDayScore" aria-live="polite"></div>
+      <button class="action" id="spExport">{{download}}Export daily comparisons</button>
+    </div>
+    <div class="spAbout">
+      <h2>Three forecasts from the same scene</h2>
+      <p class="note"><b>Spatial</b> estimates shifts at twelve locations and interpolates between them. <b>Rigid</b> moves the whole mask by one shift. <b>Persistence</b> leaves it in place.</p>
+      <p id="spStep" class="note"></p>
+      <p class="note">Each error is the latitude-weighted share of common cells that disagree with the withheld mask. Cloudy and clear include probable classifications.</p>
+      <details>
+        <summary>Scan times and fitted shifts</summary>
+        <p id="spWindows" class="mono"></p>
+        <p id="spFit"></p>
+        <p>The arrows describe changes in a binary pattern. They cannot establish wind speed or direction. This historical test does not establish future skill.</p>
+      </details>
+    </div>
+  </div>
+</section>

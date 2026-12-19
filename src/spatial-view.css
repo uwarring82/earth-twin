@@ -1,0 +1,116 @@
+#field-spatial{--spLow:#71e1cf;--spHigh:#ffbd83;--spSoft:#bdcbde}
+#field-spatial .spBanner,#field-spatial .spOptions,#field-spatial .spOptions>div,#field-spatial label,#field-spatial .spLegend,#field-spatial .spLegend span,#field-spatial figcaption,#field-spatial .spSwitch,#spLeads{display:flex;align-items:center;gap:12px}
+#field-spatial .spBanner,#field-spatial .spOptions,#field-spatial figcaption{justify-content:space-between;flex-wrap:wrap}
+#spLeads,#spDate,#field-spatial .spSwitch{border:1px solid #ffffff25;background:#101b29;color:var(--light);border-radius:11px}
+#spLeads,#field-spatial .spSwitch{gap:2px;padding:3px}
+#spLeads button,#field-spatial .spSwitch button{padding:10px 18px;font-size:.95rem;font-weight:500;color:var(--spSoft);border-radius:8px;white-space:nowrap;min-height:36px}
+#field-spatial .spSwitch button{padding:6px 11px;font-size:.85rem;min-height:32px}
+#spLeads button[aria-pressed=true],#field-spatial .spSwitch button[aria-pressed=true]{color:var(--amber);background:#28374b}
+#spDate{font:500 1rem var(--font);padding:0 12px;height:40px;cursor:pointer}
+#spDate:focus-visible,#field-spatial summary:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+#field-spatial .spSummary{display:grid;grid-template-columns:1.55fr 1fr 1fr;align-items:center;padding:17px 0;margin-top:18px;border-radius:16px;border:1px solid #ffffff24;background:linear-gradient(125deg,#142337ef,#0c1522ed)}
+#field-spatial .spSummary>div{padding:0 clamp(16px,1.8vw,25px)}
+#spMeanScope{font-size:.72rem;letter-spacing:1.35px}
+#spRates{display:grid;gap:6px;margin-top:10px}
+#spRates div{display:grid;grid-template-columns:6em 1fr 4.8em;gap:9px;align-items:center;font-size:.89rem}
+#spRates b{font: .84rem var(--mono);text-align:right}
+#spRates i{height:6px;background:#ffffff1a;border-radius:5px}
+#spRates em{display:block;height:100%;border-radius:inherit;background:#8399b3}
+#spRates div:first-child em{background:var(--blue)}
+#field-spatial .spCompare{display:grid;gap:7px;align-content:center;border-left:1px solid var(--line);font-size:.91rem}
+#field-spatial .spCompare strong{font-size:clamp(1.43rem,2.1vw,1.8rem);font-weight:550;letter-spacing:-.7px}
+#field-spatial .spCompare small{font-size:.81rem;color:var(--spSoft)}
+#field-spatial .spLow{color:var(--spLow)}
+#field-spatial .spHigh{color:var(--spHigh)}
+#spCaption{margin:8px 0 0;color:var(--spSoft)}
+#field-spatial .spOptions{margin:19px 0 14px}
+#field-spatial label{cursor:pointer;gap:7px;font-size:.88rem;min-height:30px}
+#field-spatial .spOptions>div{flex-wrap:wrap;gap:10px 17px}
+#spWhen{font-size:.84rem;color:var(--spSoft)}
+#spMaps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px}
+#field-spatial figure{margin:0;min-width:0}
+#field-spatial figcaption{gap:5px;font-weight:550;font-size:.96rem;margin:0 0 8px}
+#field-spatial figcaption span{font:.81rem var(--mono);color:#bfcedf}
+#field-spatial .spMask{position:relative;overflow:hidden;border-radius:10px;aspect-ratio:1.278;background:#142134}
+#field-spatial .spMask canvas,#field-spatial .spMask svg{position:absolute;inset:0;width:100%;height:100%}
+#field-spatial .spMask canvas{cursor:crosshair;outline-offset:-3px;image-rendering:pixelated;touch-action:pan-y}
+#field-spatial .spMask svg,#field-spatial .spPin{pointer-events:none}
+#field-spatial .spPin{position:absolute;transform:translate(-50%,-50%);width:12px;height:12px;border:2px solid white;box-shadow:0 0 0 2px #071323,inset 0 0 0 1px #071323;border-radius:50%}
+#field-spatial .spLegend{flex-wrap:wrap;gap:7px 17px;margin-top:12px;color:#c5d3e2;font-size:.84rem}
+#field-spatial .spLegend span{gap:7px}
+#field-spatial .spLegend i{width:12px;height:12px;border-radius:3px;background:#17678e}
+#field-spatial .spLegend span:nth-child(2) i{background:#c0d6df}
+#field-spatial #spMiss i{background:#ffc357}
+#field-spatial #spExtra i{background:#cf547f}
+#field-spatial #spGap i{background:#414656}
+#spValid{margin-left:auto}
+#spRead{padding:10px 14px;border:1px solid var(--line);border-radius:9px;font-size:.86rem;color:#c5d6e8;background:#ffffff05;line-height:1.5;margin:12px 0 20px}
+#field-spatial .spBelow{display:grid;grid-template-columns:minmax(0,1.57fr) minmax(0,1fr);gap:30px;border-top:1px solid var(--line);padding-top:20px}
+#field-spatial .spBelow>*{min-width:0}
+#field-spatial .note{color:#b5c3d6;font-size:.87rem}
+#field-spatial .spAbout b{color:#f5f8fc;font-weight:500}
+#field-spatial details{margin:14px 0;font-size:.87rem;line-height:1.56;color:#bdcbde}
+#field-spatial summary{cursor:pointer;color:var(--blue)}
+#field-spatial details p{margin-top:9px}
+#spWindows{white-space:pre-line;font-size:.82rem}
+#spCalendar{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:5px;margin:12px 0}
+#spCalendar>div{display:grid;gap:4px;text-align:center}
+#spCalendar small{font:.78rem var(--mono);color:var(--spSoft);margin-bottom:3px}
+#spCalendar button{display:grid;gap:3px;background:#ffffff08;min-height:56px;padding:6px 0;border-radius:7px;font:.77rem var(--mono)}
+#spCalendar button span{font-size:.7rem;opacity:.86}
+#spCalendar .spLow{background:#5ad5c31a}
+#spCalendar .spHigh{background:#fd99571a}
+#spCalendar button[aria-pressed=true]{box-shadow:inset 0 0 0 1.5px #f0f7ff}
+#spCalendar button:hover{background:#ffffff24}
+#spDayScore{margin:17px 0 8px}
+#spDayScore table{width:100%;border-collapse:collapse;font-size:.85rem}
+#spDayScore th,#spDayScore td{font-weight:400;text-align:right;padding:8px 2px;white-space:nowrap}
+#spDayScore thead th{color:#b7c8dd}
+#spDayScore th:first-child{text-align:left}
+#spDayScore tbody tr{border-top:1px solid var(--line)}
+#spDayScore caption{text-align:left;font-size:.97rem;font-weight:550;margin-bottom:6px}
+#spExport{margin-top:10px}
+@media(min-width:921px) and (max-width:1120px){
+  #spCalendar{gap:3px}
+  #spCalendar button{font-size:.68rem}
+}
+@media(max-width:980px){
+  #field-spatial .spBelow{grid-template-columns:minmax(0,1fr);gap:20px}
+}
+@media(max-width:920px){
+  #spMaps{grid-template-columns:repeat(2,minmax(0,1fr));gap:17px}
+  #field-spatial .spSummary{grid-template-columns:1fr 1fr;padding:15px 0;gap:14px 0}
+  #field-spatial .spMean{grid-column:span 2}
+  #field-spatial .spCompare:first-of-type{border-left:0}
+  #field-spatial .spCompare{gap:4px}
+  #field-spatial .spOptions{gap:8px}
+  #spValid{margin-left:0}
+}
+@media(max-width:650px){
+  #spCalendar{grid-template-columns:repeat(6,minmax(0,1fr));row-gap:11px}
+  #spMaps{gap:11px}
+  #field-spatial figcaption{display:grid;gap:3px;font-size:.91rem}
+  #field-spatial figcaption span{font-size:.75rem}
+  #spExport{width:100%}
+  #field-spatial .spOptions>div{gap:8px 13px}
+  #field-spatial .spLegend{gap:7px 12px;font-size:.79rem}
+  #field-spatial .spSummary>div{padding:0 12px}
+  #field-spatial .spCompare{font-size:.83rem}
+  #field-spatial .spCompare small{font-size:.76rem;line-height:1.45}
+  #field-spatial .spCompare strong{font-size:1.3rem}
+  #spWhen{font-size:.77rem}
+}
+@media(max-width:410px){
+  #spDayScore table{font-size:.76rem}
+  #field-spatial .spCompare strong{font-size:1.15rem}
+  #spCalendar button{font-size:.69rem}
+  #spDate{padding:0 6px}
+  #spWhen{font-size:.73rem}
+  #field-spatial .spOptions>div{gap:6px 10px}
+  #field-spatial .spCompare{font-size:.76rem}
+  #spCalendar{gap:9px 3px}
+}
+@media(max-width:340px){
+  #spDayScore table{font-size:.7rem}
+  #field-spatial .spCompare strong{font-size:1.02rem}
+}

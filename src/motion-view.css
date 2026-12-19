@@ -97,8 +97,14 @@
   .fieldTabs button svg.icon{display:none}
   .fieldTabs button{padding:10px 7px;font-size:.81rem;white-space:nowrap}
 }
-@media (max-width:370px){
-  .fieldTabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (min-width:571px) and (max-width:780px){
+  .fieldTabs button{white-space:nowrap;padding:10px 9px;font-size:.86rem}
+  .fieldTabs button span{display:none}
+}
+@media (max-width:410px){
+  .fieldTabs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}
+  .fieldTabs button{grid-column:span 2}
+  .fieldTabs button:nth-child(-n+2){grid-column:span 3}
   .fieldTabs button{padding:8px 5px}
 }
 

@@ -16,6 +16,9 @@ def check():
     run(sys.executable, 'tests/motion_slots.py')
     run('node','scripts/holdout.cjs','verify')
     run(sys.executable, 'tests/motion_reference.py')
+    run(sys.executable, 'tests/spatial_slots.py')
+    run('node','scripts/spatial.cjs','verify')
+    run(sys.executable, 'tests/spatial_reference.py')
     raw = root/'data/raw/slv16001.dat'
     assert sha256(raw.read_bytes()).hexdigest() == data('observations')['mirror_sha256']
     extracted = run('node', 'scripts/obs-import.cjs', str(raw), capture_output=True)
@@ -31,7 +34,8 @@ def check():
         assert item['limits'] and item['kind'] and item['units']
         for path in item['files']:
             assert (root/path).is_file(), path
-    for name in ['maps','observations','solar-benchmarks','terrain','water','clouds','coast','sky','gauges','forecast','dem','motion-inputs','motion-predictions','motion-targets','motion-scores']:
+    for name in ['maps','observations','solar-benchmarks','terrain','water','clouds','coast','sky','gauges','forecast','dem','motion-inputs','motion-predictions','motion-targets','motion-scores',
+                 'spatial-inputs','spatial-predictions','spatial-targets','spatial-scores']:
         assert data(name)['id'] in ids
     for path in [root/'README.md', *(root/'docs').glob('*.md')]:
         for link in re.findall(r'\]\(([^)]+)\)', path.read_text(encoding='utf-8')):

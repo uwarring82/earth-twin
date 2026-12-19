@@ -41,6 +41,17 @@ jobs:
           python3 fields-release/scripts/release.py
           echo "878ba529ff39742246bf3e766990ce22e9298a0cef1b15f4209618e913be32c5  fields-release/dist/Earth-Twin-0.3.0.zip" | sha256sum -c -
           cp fields-release/dist/Earth-Twin-0.3.0.zip dist/
+      - name: Restore the first cloud comparison package
+        uses: actions/checkout@v6
+        with:
+          ref: bfbf5a1e09209c1aa3a857a1e135ea03babc1965
+          path: cloud-release
+          persist-credentials: false
+      - name: Verify the original 0.4.0 archive
+        run: |
+          python3 cloud-release/scripts/release.py
+          echo "9ff9f6184f19d1e88140fcead060bad1173665fbc7adc6d3e8dae58fd1072be0  cloud-release/dist/Earth-Twin-0.4.0.zip" | sha256sum -c -
+          cp cloud-release/dist/Earth-Twin-0.4.0.zip dist/
       - name: Record build revision and file hashes
         run: |
           echo "$GITHUB_SHA" > dist/revision.txt

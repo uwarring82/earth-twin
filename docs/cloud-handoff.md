@@ -21,7 +21,9 @@ The [input masks](../data/motion-inputs.json) and [target masks](../data/motion-
 - [Scores](../data/motion-scores.json) bind the predictions and targets to each result. Expected mean differences are −1.014974908 pp at 60 minutes and −1.771304205 pp at 30 minutes. The [Python reference](../tests/motion_reference.py) checks the fitted shifts, masks and scores independently of the JavaScript implementation.
 - In the [explorer](https://uwarring82.github.io/earth-twin/#motion), compare 8 June with 8 November at 60 minutes. Check the August tie. Change lead, turn off the error colours and use the same probe across all three maps. **Export both leads** includes all 22 rows. Errors are fractions in the CSV and percentages on screen. Δ uses percentage points in both. The [display test](../tests/motion-panel.test.cjs) checks every reconstructed cell against the committed maps.
 
-## Next experiment
+## Follow-up
+
+The experiment proposed below is now complete. See the [ET-CM-3 handoff](spatial-handoff.md) and [results](spatial-results.md).
 
 Four estimates reached the eastward search limit. A useful next question is whether spatially varying motion improves on a single translation when parts of the scene move differently. Evaluate such a change on synthetic or explicitly designated development scenes first. Keep the current method and persistence as comparators. Register a new identifier, untouched dates, search limits, a common interior large enough for all shifts, missing-data policy and primary contrast before acquisition. Publish the maps before target access. Report all retained days and preserve failures. If the goal is operational forecasting, separately record actual data availability and issue times before the target observations.
 

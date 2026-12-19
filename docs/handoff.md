@@ -1,6 +1,6 @@
 # Earth Twin handoff · 19 December 2026
 
-**Start with the [0.4.0 cloud-motion handoff](cloud-handoff.md).** The historical comparison against persistence is complete. See also the [0.3.0 field handoff](field-handoff.md). The local terrain crop, four-gauge day, direct 2016 verification and initial GOES sequence are complete. [ET-TIDE-1](verify-tides.md) is waiting for verified observations. The notes below preserve the earlier research plan.
+**Start with the [0.5.0 spatial motion handoff](spatial-handoff.md).** The [0.4.0 cloud-motion handoff](cloud-handoff.md) covers the earlier rigid comparison. The historical comparison against persistence is complete. See also the [0.3.0 field handoff](field-handoff.md). The local terrain crop, four-gauge day, direct 2016 verification and initial GOES sequence are complete. [ET-TIDE-1](verify-tides.md) is waiting for verified observations. The notes below preserve the earlier research plan.
 
 The first milestone is a public instrument with one frozen measurement, a global geometry kernel and an illustrated surface. It leaves Moon Twin and Earth Phases unchanged. The Moon Twin link passes the displayed UTC to the Apollo 11 observer. It does not imply a common ephemeris or identical rendering.
 

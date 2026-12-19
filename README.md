@@ -1,10 +1,16 @@
-# Earth Twin 0.4.0
+# Earth Twin 0.5.0
 
-**[Open Earth Twin](https://uwarring82.github.io/earth-twin/)** · **[Compare cloud motion](https://uwarring82.github.io/earth-twin/#motion)** · [Research package](https://uwarring82.github.io/earth-twin/Earth-Twin-0.4.0.zip) · [Build revision](https://uwarring82.github.io/earth-twin/revision.txt) · [File checksums](https://uwarring82.github.io/earth-twin/SHA256SUMS)
+**[Open Earth Twin](https://uwarring82.github.io/earth-twin/)** · **[Compare three cloud forecasts](https://uwarring82.github.io/earth-twin/#spatial)** · [Research package](https://uwarring82.github.io/earth-twin/Earth-Twin-0.5.0.zip) · [Build revision](https://uwarring82.github.io/earth-twin/revision.txt) · [File checksums](https://uwarring82.github.io/earth-twin/SHA256SUMS)
 
 Rotate the globe, pick a location and inspect the evidence behind each value. The explorer distinguishes a solar calculation, direct measurements, compiled relief and a monthly satellite retrieval. Each layer retains its own clock, spatial support and vertical reference.
 
-## Cloud-motion prediction
+## Spatial cloud motion · ET-CM-3
+
+Does a different shift in each part of the scene improve one-hour cloud prediction? Across 23 previously unused dates in 2023, mean error against the withheld GOES-16 mask was **15.567% for spatial motion, 15.741% for rigid translation and 18.052% for persistence**. Local motion beat rigid translation on seven dates, tied on two and lost on fourteen. A few large gains determined the small mean advantage. This was a historical test.
+
+We [froze the protocol](https://github.com/uwarring82/earth-twin/blob/b7a55f812b28b21078a720eb7663a63d67c8f517/docs/spatial-protocol.md) before acquisition and [published 115 forecast maps](https://github.com/uwarring82/earth-twin/commit/c3c4da05d36423a5c49272fec621c238462ad920) before retrieving the targets. See the [complete results](docs/spatial-results.md) and [reproduction handoff](docs/spatial-handoff.md).
+
+## Rigid cloud motion · ET-CM-2
 
 Does shifting the last cloud mask improve a one-hour forecast over keeping it fixed? On 11 held-out dates at Chesapeake Bay, mean disagreement with GOES-16 was **15.053% with motion and 16.068% with persistence**. Moving the mask helped on five dates, tied on four and hurt on two. The 30-minute comparison was secondary. This historical test leaves real-time performance open.
 
@@ -17,6 +23,7 @@ A missing February input stopped ET-CM-1 before target access. We [registered ET
 | [Chesapeake Bay](https://uwarring82.github.io/earth-twin/#chesapeake) | Select **Try offshore** at 17 UTC, then 19 UTC. Compare the hourly highs at Kiptopeke and Windmill Point. | [Seven GOES-16 scans](docs/sky.md) and [96 verified hourly water levels](docs/gauges.md) on 1 January 2024. |
 | [San Luis Valley](https://uwarring82.github.io/earth-twin/#valley) | Move the profile east from the radiometer. Switch between the station and the shared ETOPO1 point. | [105,205 SRTM elevations](docs/dem.md) at six arcsecond spacing, roughly 147 × 185 m locally. |
 | [Cloud motion](https://uwarring82.github.io/earth-twin/#motion) | Compare 8 June and 8 November at 60 minutes. Probe the same cell in all three maps or export both leads. | [Forecasts](data/motion-predictions.json), [satellite masks](data/motion-targets.json) and [all 22 paired comparisons](data/motion-scores.json). |
+| [Spatial motion](https://uwarring82.github.io/earth-twin/#spatial) | Compare 20 October with 5 December at one hour. Toggle the local arrows and error colours. | [Input pairs](data/spatial-inputs.json), [three forecasts](data/spatial-predictions.json), [observations](data/spatial-targets.json) and [46 paired cases](data/spatial-scores.json). |
 | [Tide test](https://uwarring82.github.io/earth-twin/#forecast) | Compare NOAA's hourly predictions for 20 December 2026 with persistence at +0.444 m NAVD88. | [Protocol](docs/forecast.md) and [issue record](docs/verify-tides.md) frozen before the target day. Verification opens on 1 February 2027 UTC. |
 
 At Chesapeake Bay, a clear patch offshore appears in three sampled scans. The four gauge cells are classified as cloudy or probably cloudy in all seven. The gauge heights have different sampled peak times. Neither observation establishes a causal link. The map shows a binary cloud mask with a Natural Earth coastline for orientation. The gauges are observations at stations, with no interpolation across the bay. The CSV records each gauge's own satellite cell and scan interval, even when a separate offshore location is selected on screen.
@@ -42,7 +49,7 @@ Map colours interpolate between grid centres. The numerical readout and profile 
 
 At Alamosa the nearest relief sample is 2,298 m, while the instrument header gives 2,317 m. The 19 m difference compares different positions. It is not a calibrated error estimate. The cloud cell at this location has a March 2026 mean fraction of 42.1%. It cannot explain the earlier radiometer record.
 
-The original three map and gauge products came from pinned archive copies. A direct NOAA API comparison now reproduces all 24 archived water levels, flags, sigma values and time labels. The global monthly cloud file still relies on its mirror. The [0.2.0 global maps](https://uwarring82.github.io/earth-twin/Earth-Twin-0.2.0.zip) and [0.3.0 field studies](https://uwarring82.github.io/earth-twin/Earth-Twin-0.3.0.zip) packages remain available. The [original solar milestone](https://github.com/uwarring82/earth-twin/tree/4705c98dac3ec98447a73fee99b2244004204ded) remains available in the repository history.
+The original three map and gauge products came from pinned archive copies. A direct NOAA API comparison now reproduces all 24 archived water levels, flags, sigma values and time labels. The global monthly cloud file still relies on its mirror. The [0.2.0 global maps](https://uwarring82.github.io/earth-twin/Earth-Twin-0.2.0.zip), [0.3.0 field studies](https://uwarring82.github.io/earth-twin/Earth-Twin-0.3.0.zip) and [0.4.0 rigid cloud motion](https://uwarring82.github.io/earth-twin/Earth-Twin-0.4.0.zip) packages remain available. The [original solar milestone](https://github.com/uwarring82/earth-twin/tree/4705c98dac3ec98447a73fee99b2244004204ded) remains available in the repository history.
 
 ## The first experiment
 
@@ -86,6 +93,6 @@ The [regional handoff](docs/field-handoff.md) links the acquisition runs, remain
 
 ## Reuse and citation
 
-For an internal reference use **Earth Twin contributors (2026), Earth Twin 0.4.0, Earth observatory, research snapshot, 19 December 2026**. Cite the source data separately. NOAA GML SURFRAD data are CC0 1.0. The [observation guide](docs/observations.md) lists both network publications and usage guidance. Solar System Scope / INOVE Earth Day and Earth Night maps are [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), NASA-based, downsampled and converted by Earth Phases, projected and relit here. See [attribution](docs/map.md) for reproduction. No endorsement is implied. No public licence for original code or notes has been assigned. No DOI has been minted.
+For an internal reference use **Earth Twin contributors (2026), Earth Twin 0.5.0, Earth observatory, research snapshot, 19 December 2026**. Cite the source data separately. NOAA GML SURFRAD data are CC0 1.0. The [observation guide](docs/observations.md) lists both network publications and usage guidance. Solar System Scope / INOVE Earth Day and Earth Night maps are [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), NASA-based, downsampled and converted by Earth Phases, projected and relit here. See [attribution](docs/map.md) for reproduction. No endorsement is implied. No public licence for original code or notes has been assigned. No DOI has been minted.
 
 Credit NOAA NCEI for ETOPO1 and NOAA CO-OPS for gauge 8638610. Credit NASA Earth Observations and the MODIS Atmosphere Science Team at NASA Goddard for the cloud retrievals. For the regional studies also credit NOAA GOES-R Series, NASA JPL SRTMGL1 via ESA STEP and Natural Earth. See the layer notes for reuse terms and exact acquisitions.
