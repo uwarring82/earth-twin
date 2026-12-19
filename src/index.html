@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#070c13">
+<meta name="theme-color" content="#222223">
 <title>Earth Twin · Earth observatory</title>
 <style>/*STYLES*/</style>
 </head>
@@ -31,13 +31,15 @@
 <symbol id="play-sign" viewBox="0 0 24 24"><path d="M7 4v16l13-8Z" fill="currentColor"/></symbol>
 <symbol id="pause-sign" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="4"/></symbol>
 </defs></svg>
+<!--ENTRANCE-->
+<div id="observatory" hidden>
 <div id="sky" aria-hidden="true"></div>
 <header>
-<div class="brand"><svg viewBox="0 0 40 40" class="logo" aria-hidden="true"><g transform="rotate(-27 20 20)" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="20" cy="20" r="15"/><ellipse cx="20" cy="20" rx="7.5" ry="15"/><ellipse cx="20" cy="20" rx="19" ry="5.6"/><path d="M8 11Q20 18 32 11M8 29Q20 22 32 29"/></g></svg>Earth Twin</div>
+<a class="brand" href="#live" aria-label="Earth Twin · Return to live globe"><svg viewBox="0 0 40 40" class="logo" aria-hidden="true"><g transform="rotate(-27 20 20)" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="20" cy="20" r="15"/><ellipse cx="20" cy="20" rx="7.5" ry="15"/><ellipse cx="20" cy="20" rx="19" ry="5.6"/><path d="M8 11Q20 18 32 11M8 29Q20 22 32 29"/></g></svg>Earth Twin</a>
 <nav aria-label="Views"><button id="explore" aria-pressed="true">{{globe}}Explorer</button><button id="study" aria-pressed="false">{{pin}}Field sites</button><button id="observe" aria-pressed="false">{{chart}}Irradiance lab</button></nav>
 <button id="methods" class="subtle">{{book}}<span>Methods <span class="wide">&amp; sources</span></span></button>
 </header>
-<noscript><p>Earth Twin needs JavaScript to calculate sunlight. The Alamosa record contains 1,440 one-minute averages on 1 January 2016 UTC. At 19:00 UTC, the station measured 579.1 W/m² on a horizontal surface. The projected components totalled 584.8 W/m². <a href="https://gml.noaa.gov/aftp/data/radiation/surfrad/Alamosa_CO/2016/slv16001.dat">NOAA source data</a>.</p></noscript>
+
 <main id="viewer">
   <section class="stage" aria-label="Interactive Earth">
     <div class="switcher" role="group" aria-label="Earth layers">
@@ -168,5 +170,7 @@
   <div class="overline">Earth Twin · 0.6.0</div><h2 id="evTitle">Methods &amp; sources</h2>
   <!--EVIDENCE-->
 </dialog>
+</div>
+<noscript><p>Earth Twin needs JavaScript to calculate sunlight. The Alamosa record contains 1,440 one-minute averages on 1 January 2016 UTC. At 19:00 UTC, the station measured 579.1 W/m² on a horizontal surface. The projected components totalled 584.8 W/m². <a href="https://gml.noaa.gov/aftp/data/radiation/surfrad/Alamosa_CO/2016/slv16001.dat">NOAA source data</a>.</p></noscript>
 <script>/*BUNDLE*/</script>
 </body></html>

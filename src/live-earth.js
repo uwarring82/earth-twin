@@ -1,0 +1,169 @@
+// Orthographic Earth with Earth Phases finish III. The view and cloud blend
+// affect the illustration only. See docs/entrance.md for attribution.
+(function(){
+  'use strict';
+  const unit = t => Math.max(0, Math.min(1,t));
+
+  function opening(sun){
+    // Leave room for both city lights and daylight. Prefer land crossings
+    // over a view straight into the central Pacific. Hold still after opening.
+    const delta=50+sun.lat*.42;
+    const east=Projection.wrap(sun.lon+delta);
+    const lon=east < -112 || east > 157 ? Projection.wrap(sun.lon-delta) : east;
+    return {lat:23, lon, zoom:1};
+  }
+
+  function cloudWeight(zoom){
+    const t=unit((zoom-1.3)/1.7);
+    return 1-t*t*(3-2*t);
+  }
+
+  // Preserve the night map's red channel for the original explorer. Reuse
+  // its other channels for ocean tint, mean RGB and ETOPO 2022 hillshade.
+  // The numeric ETOPO1 grid remains a separate product.
+  function material([day,night],relief){
+    const {w,h,bytes}=night, rgb=day.bytes;
+    if(day.w!==w||day.h!==h||relief.w!==w||relief.h!==h)throw Error('Unmatched map dimensions');
+    for(let k=0;k<bytes.length;k+=4){
+      bytes[k+1]=255*unit((rgb[k+2]-rgb[k])/48);
+      bytes[k+2]=(rgb[k]+rgb[k+1]+rgb[k+2])/3;
+      bytes[k+3]=relief.bytes[k];
+    }
+    return night;
+  }
+
+  // Silver on the left through warm gold on the right, with a separate
+  // marine night. The same transform appears in the Canvas fallback.
+  const fragment=`#version 300 es
+    precision highp float;
+    uniform sampler2D ground, weather;
+    uniform vec3 light, camera;
+    uniform vec2 centre;
+    uniform float radius, opacity;
+    out vec4 pixel;
+    void main(){
+      vec2 p=(gl_FragCoord.xy-centre)/radius;
+      float r=length(p);
+      if(r>1.+.5/radius){pixel=vec4(0.);return;}
+      float z=sqrt(max(0.,1.-dot(p,p)));
+      vec2 uv=vec2(camera.z+atan(p.x,camera.x*z-camera.y*p.y)/6.28318530718,
+                   .5-asin(clamp(camera.x*p.y+camera.y*z,-1.,1.))/3.14159265359);
+      vec4 texel=texture(ground,uv);
+      float cloud=texture(weather,uv).r*opacity;
+      float mu=dot(light,vec3(p,z));
+      float day=clamp(.5+mu*24.,0.,1.);
+      float lit=day*(.25+.75*pow(max(0.,mu),1./3.));
+      float ocean=texel.g, gain=texel.a*255./128.;
+      float foil=clamp(.51+.84*p.x-.30*p.y,0.,1.);
+      float rim=pow(1.-z,5.);
+      float ink=(.44+.62*texel.b)*(1.-.77*ocean)*gain;
+      float tone=lit*(mix(ink,1.14,cloud)+.24*rim);
+      float sea=(1.-cloud)*ocean*lit*gain;
+      float night=(1.-day)*(1.+rim*.8)*(.68+.32*gain);
+      float mist=(1.-day)*cloud;
+      float city=pow(clamp((texel.r*255.-12.)/185.,0.,1.),.76)*(1.-day)*(1.-.75*cloud);
+      vec3 rgb=tone*(vec3(221,231,249)+foil*vec3(40,-38,-153))
+             +sea*vec3(2,28,70)+night*vec3(3,17,34)
+             +mist*vec3(24,37,51)+city*vec3(340,246,122);
+      pixel=vec4(rgb/255.,clamp(.5+(1.-r)*radius,0.,1.));
+    }`;
+
+  function gpu(gl,map){
+    if(gl.getParameter(gl.MAX_TEXTURE_SIZE)<map.w)throw Error('Insufficient WebGL texture size');
+    const program=gl.createProgram();
+    function attach(type,source){
+      const shader=gl.createShader(type);
+      gl.shaderSource(shader,source);
+      gl.compileShader(shader);
+      if(!gl.getShaderParameter(shader,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(shader));
+      gl.attachShader(program,shader);
+      gl.deleteShader(shader);
+    }
+    attach(gl.VERTEX_SHADER,`#version 300 es
+      void main(){
+        gl_Position=vec4(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.,0.,1.);
+      }`);
+    attach(gl.FRAGMENT_SHADER,fragment);
+    gl.linkProgram(program);
+    if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));
+    gl.useProgram(program);
+    function allocate(index,name){
+      gl.activeTexture(gl.TEXTURE0+index);
+      gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());
+      gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
+      gl.uniform1i(gl.getUniformLocation(program,name),index);
+    }
+    allocate(0,'ground');
+    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,map.w,map.h,0,gl.RGBA,gl.UNSIGNED_BYTE,map.bytes);
+    allocate(1,'weather');
+    gl.texImage2D(gl.TEXTURE_2D,0,gl.R8,1,1,0,gl.RED,gl.UNSIGNED_BYTE,new Uint8Array(1));
+    if(gl.getError()!==gl.NO_ERROR)throw Error('WebGL map upload failed');
+    const loc=name=>gl.getUniformLocation(program,name);
+    const centre=loc('centre'), camera=loc('camera'), sun=loc('light'), radius=loc('radius'), opacity=loc('opacity');
+    let previous=null;
+    return (w,h,R,view,light,weather,weight)=>{
+      if(weather && weather!==previous){
+        gl.texImage2D(gl.TEXTURE_2D,0,gl.R8,weather.width,weather.height,0,gl.RED,gl.UNSIGNED_BYTE,weather.data);
+        previous=weather;
+      }
+      gl.viewport(0,0,w,h);
+      gl.uniform2f(centre,w/2,h/2);
+      gl.uniform1f(radius,R);
+      gl.uniform3f(camera,view.c,view.s,.5+view.lon/360);
+      gl.uniform3f(sun,light.x,light.y,light.z);
+      gl.uniform1f(opacity,weather ? weight : 0);
+      gl.drawArrays(gl.TRIANGLES,0,3);
+    };
+  }
+
+  // CPU reference and fallback. Use a smaller backing store while moving.
+  function software(ctx,map){
+    const {w:W,h:H,bytes}=map;
+    return (w,h,R,view,light,weather,weight)=>{
+      const image=ctx.createImageData(w,h), out=image.data;
+      for(let j=0;j<h;j++){
+        const y=(h/2-j-.5)/R, half=R*Math.sqrt(Math.max(0,1-y*y));
+        for(let i=Math.max(0,Math.ceil(w/2-half-.5));i<Math.min(w,w/2+half-.5);i++){
+          const x=(i+.5-w/2)/R, z=Math.sqrt(Math.max(0,1-x*x-y*y));
+          const u=(1.5+view.lon/360+Math.atan2(x,view.c*z-view.s*y)/(Math.PI*2))%1;
+          const v=.5-Math.asin(Math.max(-1,Math.min(1,view.c*y+view.s*z)))/Math.PI;
+          const k=4*((u*W|0)+W*Math.min(H-1,v*H|0)), p=(j*w+i)*4;
+          const cloud=weather ? weight*weather.data[(u*weather.width|0)+weather.width*Math.min(weather.height-1,v*weather.height|0)]/255 : 0;
+          const mu=light.x*x+light.y*y+light.z*z;
+          const day=unit(.5+mu*24), lit=day*(.25+.75*Math.cbrt(Math.max(0,mu)));
+          const foil=unit(.51+.84*x-.30*y), rim=(1-z)**5, gain=bytes[k+3]/128;
+          const ocean=bytes[k+1]/255, ink=(.44+.62*bytes[k+2]/255)*(1-.77*ocean)*gain;
+          const tone=lit*((1-cloud)*ink+1.14*cloud+.24*rim), sea=(1-cloud)*ocean*lit*gain;
+          const night=(1-day)*(1+.8*rim)*(.68+.32*gain), mist=(1-day)*cloud;
+          const city=unit((bytes[k]-12)/185)**.76*(1-day)*(1-.75*cloud);
+          out[p]=tone*(221+40*foil)+sea*2+night*3+mist*24+city*340;
+          out[p+1]=tone*(231-38*foil)+sea*28+night*17+mist*37+city*246;
+          out[p+2]=tone*(249-153*foil)+sea*70+night*34+mist*51+city*122;
+          out[p+3]=255;
+        }
+      }
+      ctx.putImageData(image,0,0);
+    };
+  }
+
+  function renderer(canvas,map,redraw,forceSoftware=false){
+    const gl=forceSoftware ? null : canvas.getContext('webgl2',{alpha:true,premultipliedAlpha:false,antialias:false,depth:false});
+    let draw=gl ? gpu(gl,map) : software(canvas.getContext('2d'),map);
+    canvas.addEventListener('webglcontextlost',event=>event.preventDefault());
+    canvas.addEventListener('webglcontextrestored',()=>{draw=gpu(gl,map);redraw();});
+    return (view,radius,sun,weather,moving)=>{
+      const width=canvas.clientWidth,height=canvas.clientHeight;
+      if(!width||!height||gl?.isContextLost())return;
+      const maxPixels=gl ? 4600000 : moving ? 140000 : 1150000;
+      const scale=Math.min(devicePixelRatio||1,Math.sqrt(maxPixels/(width*height)),4096/Math.max(width,height));
+      const w=Math.round(width*scale), h=Math.round(height*scale);
+      if(canvas.width!==w)canvas.width=w;
+      if(canvas.height!==h)canvas.height=h;
+      const camera=Projection.basis(view.lat,view.lon);
+      draw(w,h,radius*scale*view.zoom,camera,camera.project(sun),weather,cloudWeight(view.zoom));
+    };
+  }
+  globalThis.LiveEarth={opening,cloudWeight,material,renderer};
+  if(typeof module!=='undefined')module.exports={opening,cloudWeight,material,software};
+})();

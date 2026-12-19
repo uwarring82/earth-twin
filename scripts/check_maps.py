@@ -32,5 +32,8 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--earth-phases", type=Path, help="Local copy of the source Git repository")
     args = parser.parse_args()
+    relief = json.loads((ROOT / "data/live-relief.json").read_text(encoding="utf-8"))
+    assert relief["size_px"] == META["size_px"]
+    audit(relief, None)
     for entry in META["files"]:
         audit(entry, args.earth_phases)

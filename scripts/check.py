@@ -52,7 +52,7 @@ def check():
                 assert (path.parent/link).is_file(), (path,link)
     html = render()
     assert '<script src' not in html and '<link rel="stylesheet"' not in html
-    assert html.count('data:image/webp;base64,') == 2 and '/*BUNDLE*/' not in html
+    assert html.count('data:image/webp;base64,') == 3 and '/*BUNDLE*/' not in html
     assert 'Earth-Twin-'+cat['version']+'.zip' in html
     assert 'LAYERPANEL' not in html and 'id="atlas"' in html
     script = html.split('<script>')[1].split('</script>')[0]

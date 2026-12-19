@@ -1,5 +1,5 @@
 'use strict';
-(()=>{
+function observatory(env){
 const $=id=>document.getElementById(id);
 if(location.protocol==='file:')$('package').hidden=true;
 const icon=id=>'<svg class="icon" aria-hidden="true"><use href="#'+id+'"/></svg>';
@@ -10,7 +10,6 @@ const flux=(x,s=false,dp=1)=>x==null?'—':(s?signed(x,dp):x.toFixed(dp).replace
 const obs=EVIDENCE.observations,station=obs.station;
 const pad=n=>String(n).padStart(2,'0');
 const hm=i=>pad(Math.floor(i/60))+':'+pad(i%60);
-const env=Environment.create(EVIDENCE);
 let mode='solar';
 const gauge={name:env.gauge.name,lat:env.gauge.lat,lon:env.gauge.lon};
 const presets=[station,gauge,{name:'Freiburg',lat:48,lon:7.85},{name:'Quito',lat:-.18,lon:-78.47},
@@ -188,8 +187,8 @@ $('manual').onsubmit=e=>{
   selectPoint({name:'Coordinates',lat:+$('latitude').value,lon:+$('longitude').value});
 };
 $('methods').onclick=()=>{stop();fields.stop();$('moonLink').parentElement.hidden=!!fieldKey;$('moonHeading').hidden=!!fieldKey;$('evidence').showModal();};
-document.querySelectorAll('dialog .x').forEach(b=>b.onclick=()=>b.closest('dialog').close());
-document.querySelectorAll('dialog').forEach(d=>d.addEventListener('click',e=>{
+document.querySelectorAll('#observatory dialog .x').forEach(b=>b.onclick=()=>b.closest('dialog').close());
+document.querySelectorAll('#observatory dialog').forEach(d=>d.addEventListener('click',e=>{
   if(e.target===d&&e.target.getBoundingClientRect){const r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close();}
 }));
 $('plus').onclick=()=>globe.changeZoom(1.25);
@@ -229,6 +228,5 @@ function openStationHash(){
   if(requested===null)return false;
   date=obs.date;point=station;minute=requested;globe.focus(station,true);goLab();return true;
 }
-window.addEventListener('hashchange',()=>{if(!openStationHash())replay();});
-if(!openStationHash())update();
-})();
+return {open:openStationHash,pause(){stop();fields.stop();layerBox(false);}};
+}

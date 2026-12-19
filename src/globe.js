@@ -1,4 +1,18 @@
 'use strict';
+// Decode once for both the live entrance and the research views. Only the
+// red channel of the second image carries night-light information.
+let decodedEarth;
+async function imagePixels(url){
+  const img=new Image(); img.src=url; await img.decode();
+  const back=document.createElement('canvas'), w=back.width=img.width, h=back.height=img.height;
+  const c=back.getContext('2d'); c.drawImage(img,0,0);
+  const bytes=c.getImageData(0,0,w,h).data;
+  back.width=back.height=0;
+  return {w,h,bytes};
+}
+function earthMaps(){
+  return decodedEarth ??= Promise.all([imagePixels(ASSETS.day), imagePixels(ASSETS.night)]);
+}
 // Canvas 2D reference renderer. A camera change resamples the maps, while a
 // clock change needs just a dot product and lookup per visible pixel.
 function globeView(el, onPick, env) {
@@ -8,13 +22,7 @@ function globeView(el, onPick, env) {
   let maps=null, cache, sun, site, lat=19, lon=-66, zoom=1, grid=false, lights=true, showSun=true;
   let frame=0, timer=0, width,height,radius, camera, scale=1, drag=null;
   const clamp=(n,lo,hi)=>Math.max(lo,Math.min(hi,n));
-  const imagePixels=async url=>{
-    const img=new Image(); img.src=url; await img.decode();
-    const back=document.createElement('canvas'), w=back.width=img.width, h=back.height=img.height;
-    const c=back.getContext('2d'); c.drawImage(img,0,0);
-    return {w,h,bytes:c.getImageData(0,0,w,h).data};
-  };
-  if(ctx) Promise.all([imagePixels(ASSETS.day), imagePixels(ASSETS.night)]).then(data=>{
+  if(ctx) earthMaps().then(data=>{
     maps=data; el.classList.add('loaded'); request(true);
   }).catch(unavailable);
   else unavailable();

@@ -2,6 +2,16 @@
 
 **[Open Earth Twin](https://uwarring82.github.io/earth-twin/)** · **[Four-hour replication](https://uwarring82.github.io/earth-twin/#replication)** · **[Compare three cloud forecasts](https://uwarring82.github.io/earth-twin/#spatial)** · [Research package](https://uwarring82.github.io/earth-twin/Earth-Twin-0.6.0.zip) · [Build revision](https://uwarring82.github.io/earth-twin/revision.txt) · [File checksums](https://uwarring82.github.io/earth-twin/SHA256SUMS)
 
+## Live entrance · design branch
+
+Build locally with `python3 scripts/build.py` and open [the generated page](dist/index.html) with no fragment or with `#live`. The public links above refer to the released site.
+
+The entrance uses **III · Gold on graphite** from Earth Phases. Drag to turn Earth, pinch or double tap to zoom in and tap the globe symbol to reset. Clouds fade away between 1.3× and 3×. The information button shows UTC, the subsolar point, the centre of the view and sources. **Explorer** opens the research views. Select **Earth Twin** to return.
+
+Illumination follows the device UTC each second, including on return from the background. The independent [infrared layer](docs/live-weather.md) requires a connection. With no valid EUMETSAT image, only the surface is shown. [Entrance design and reproduction](docs/entrance.md) documents the ETOPO 2022 topography and seafloor shading. The entrance never drives the research clocks.
+
+## Research explorer
+
 Rotate the globe, pick a location and inspect the evidence behind each value. The explorer distinguishes a solar calculation, direct measurements, compiled relief and a monthly satellite retrieval. Each layer retains its own clock, spatial support and vertical reference.
 
 ## Four-hour cloud replication · ET-CM-7
@@ -48,7 +58,7 @@ The prospective comparison uses [two preissued baselines](data/forecast.json) fo
 | [Clouds](https://uwarring82.github.io/earth-twin/#clouds) | Compare a Sahara cell with the Southern Ocean. Export an entire latitude row. | [Terra MODIS](docs/clouds.md), March 2026 per the archived source. The monthly 1° field covers 64,079 cells. The remaining 721 are missing. |
 | [Solar](https://uwarring82.github.io/earth-twin/#solar) | Change the date, then inspect the local Sun direction at Freiburg or either pole. | [Solar geometry](docs/solar.md), 2000–2030 UTC, plus [three irradiance channels](docs/observations.md) for one day in Colorado. |
 
-These layers are not contemporaneous. Both station records in the global explorer cover 1 January 2016. The cloud composite comes from March 2026. Relief combines observations from several years. The explorer hides the timeline on the two fixed maps. The separate Tide test compares two frozen baselines. There is no live feed.
+These layers are not contemporaneous. Both station records in the global explorer cover 1 January 2016. The cloud composite comes from March 2026. Relief combines observations from several years. The explorer hides the timeline on the two fixed maps. The separate Tide test compares two frozen baselines. These research layers do not use the entrance’s satellite feed.
 
 ## How to read the maps
 
@@ -96,7 +106,7 @@ The check replays the cloud forecasts and scores in JavaScript and Python, repro
 
 [Evidence catalogue](data/catalogue.json) · [Raw mirrored instrument file](data/raw/slv16001.dat) · [Machine-readable metadata](metadata.jsonld) · [Research handoff](docs/handoff.md)
 
-The [regional handoff](docs/field-handoff.md) links the acquisition runs, remaining source checks and replay commands. The [manual acquisition workflow](.github/workflows/acquire.yml) downloads fresh copies of the 2024 records, static terrain and reference coast. It checks them against the frozen data before offering an artifact. It never issues a new prediction or requests target measurements. The published application and routine tests require no network data access.
+The [regional handoff](docs/field-handoff.md) links the acquisition runs, remaining source checks and replay commands. The [manual acquisition workflow](.github/workflows/acquire.yml) downloads fresh copies of the 2024 records, static terrain and reference coast. It checks them against the frozen data before offering an artifact. It never issues a new prediction or requests target measurements. The research views and routine tests require no network data access.
 
 The earlier [Earth Twin 0.5.0 research package](https://uwarring82.github.io/earth-twin/Earth-Twin-0.5.0.zip) remains available.
 

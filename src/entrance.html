@@ -1,0 +1,65 @@
+<main id="entrance" hidden aria-label="Earth Twin at the current UTC">
+  <canvas id="earthNow" tabindex="0" aria-label="Live Earth. Drag or use arrow keys to rotate. Pinch, double tap or use plus and minus to zoom. Home resets the view."></canvas>
+  <div id="liveMessage" role="status" hidden></div>
+  <div class="liveTop">
+    <h1>Earth <em>Twin</em></h1>
+    <div class="liveClock"><time id="liveTime" aria-live="off"></time> UTC</div>
+    <button id="liveInfo" aria-label="Globe details and gestures" title="Globe details and gestures" aria-haspopup="dialog">
+      <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.4"/></svg>
+    </button>
+  </div>
+  <div class="liveBottom">
+    <button id="liveCloud" aria-label="Satellite clouds" aria-pressed="true" aria-describedby="cloudNote">
+      <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><use id="cloudIcon" href="#cloud"/><path id="cloudSlash" d="M3 3l18 18"/><path id="cloudGap" d="M12 9v4m0 2.5v.1"/></svg>
+      <span id="cloudStamp"></span>
+    </button>
+    <div class="liveZoom" role="group" aria-label="Globe controls">
+      <button id="liveOut" title="Zoom out" aria-label="Zoom out">{{minus-sign}}</button>
+      <button id="liveReset" title="Reset globe" aria-label="Reset globe">{{globe}}</button>
+      <button id="liveIn" title="Zoom in" aria-label="Zoom in">{{plus-sign}}</button>
+    </div>
+    <a href="#solar" aria-label="Open research explorer">Explorer
+      <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
+    </a>
+  </div>
+  <dialog id="liveDetails" aria-labelledby="liveTitle">
+    <button class="x" aria-label="Close globe details">{{close}}</button>
+    <h2 id="liveTitle">Earth now</h2>
+    <p>Drag to rotate. Pinch or double tap to zoom in through the clouds. Tap the globe icon to return to orbit.</p>
+    <dl>
+      <dt>Device UTC</dt><dd id="liveDate"></dd>
+      <dt>Sun overhead</dt><dd id="liveSun"></dd>
+      <dt>View centre</dt><dd id="liveCentre"></dd>
+      <dt>ETOPO1 sample</dt><dd id="liveHeight"></dd>
+    </dl>
+    <h3>Satellite clouds</h3>
+    <p id="cloudNote"></p>
+    <p id="cloudCredit" hidden></p>
+    <p><a href="https://view.eumetsat.int/productviewer/productDetails/mumi%3Aworldcloudmap_ir108" target="_blank" rel="noopener">EUMETSAT infrared imagery</a> suggests high clouds. Cold ground can look cloudy and low clouds may be missed. Gaps do not mean clear skies. Composites expire after six hours. Zoom fades the layer for inspection. It does not measure cloud height.</p>
+    <h3>Gold on graphite</h3>
+    <p>Finish III from <a href="https://uwarring82.github.io/earth-phases/live.html" target="_blank" rel="noopener">Earth Phases</a>. The illuminated hemisphere follows the geometric Sun at the current UTC. Surface shading, ocean depth colours and night lights are illustrative.</p>
+    <p>The globe uses <a href="https://doi.org/10.25921/fd45-gt74" target="_blank" rel="noopener">NOAA ETOPO 2022</a> relief sampled every 5 arcminutes. The separate ETOPO1 readout above gives the nearest 0.5° grid value in metres relative to nominal sea level.</p>
+    <p>Static day and night maps by <a href="https://www.solarsystemscope.com/textures/" target="_blank" rel="noopener">Solar System Scope / INOVE</a>, based on NASA imagery. Resized, reprojected, recoloured and relit under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>.</p>
+    <details><summary>Earth Phases software licence</summary><pre>MIT License
+
+Copyright (c) 2026 Earth Phases contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre></details>
+  </dialog>
+</main>

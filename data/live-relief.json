@@ -1,0 +1,26 @@
+{
+  "id": "etopo-2022-entrance",
+  "provider": "NOAA National Centers for Environmental Information",
+  "dataset": "ETOPO 2022 15 Arc-Second Global Relief Model",
+  "doi": "https://doi.org/10.25921/fd45-gt74",
+  "accessed_utc_date": "2026-12-19",
+  "product": "ETOPO_2022_v1_60s, global ice surface, EGM2008 heights in metres",
+  "metadata": "https://oceanwatch.pifsc.noaa.gov/erddap/griddap/ETOPO_2022_v1_60s.das",
+  "inputs": [
+    {
+      "url": "https://oceanwatch.pifsc.noaa.gov/erddap/griddap/ETOPO_2022_v1_60s.dods?z[2:5:2699][2:5:21599]",
+      "sha256": "f06dd4e2d83bbf9833d5e685cc5696b8394dd48735d4f3ea692a8fdb35edb524"
+    },
+    {
+      "url": "https://oceanwatch.pifsc.noaa.gov/erddap/griddap/ETOPO_2022_v1_60s.dods?z[2702:5:10799][2:5:21599]",
+      "sha256": "0bd69fdc4ad73978282d40eba84d3a04ea935b3718bc5aa73798479eb71304ca"
+    }
+  ],
+  "sampling": "Every fifth centre, offset 2, starting at 89.958333 S and 0.041667 E, 2160 by 4320. Longitude split at 180 and rows reversed before calculating hillshade.",
+  "uncompressed_shading_sha256": "1ffff200d717650efe34bd834cfa033420b11856e2d99e45aa16c561b80b1750",
+  "path": "data/map-relief.webp",
+  "size_px": [3072, 1536],
+  "bytes": 1151864,
+  "sha256": "198faf75cf50c23daca9bc822add2f11324858c721fe742d7aaae8428ad471da",
+  "usage": "Grayscale cartographic shading only. Lossy WebP, geographic axes from the northwest. Not invertible to height. No change to numerical ETOPO1 queries."
+}

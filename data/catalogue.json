@@ -4,7 +4,7 @@
   "date": "2026-12-19",
   "status": "public research prototype",
   "frame": "Earth-fixed, geodetic latitude and east longitude in degrees. Projected on a sphere for display. Header datum and positional error unknown.",
-  "clock": "UTC minute labels without leap second labels. The radiometer means end on the label, solar projection uses their midpoints. The gauge uses hourly labels. Neither clock dates the global map layers. The regional studies preserve the UTC gauge label and actual scan window separately. The prospective predictions have their own issue and target dates. ET-CM-2 uses two separate scan windows for inputs, then two nominal lead times with exact start differences. ET-CM-3 has its own 2023 calendar, scan times and lead intervals. ET-CM-4 through ET-CM-7 use four UTC origins on separate calendars in 2022, 2021, 2024 and 2023. Only ET-CM-7 produced scores.",
+  "clock": "UTC minute labels without leap second labels. The radiometer means end on the label, solar projection uses their midpoints. The gauge uses hourly labels. Neither clock dates the global map layers. The regional studies preserve the UTC gauge label and actual scan window separately. The prospective predictions have their own issue and target dates. ET-CM-2 uses two separate scan windows for inputs, then two nominal lead times with exact start differences. ET-CM-3 has its own 2023 calendar, scan times and lead intervals. ET-CM-4 through ET-CM-7 use four UTC origins on separate calendars in 2022, 2021, 2024 and 2023. Only ET-CM-7 produced scores. The entrance uses device UTC each second for solar geometry. EUMETSAT infrared imagery retains an independent nominal UTC and expires after six hours.",
   "reuse": "Original software and notes have no public licence assigned. Individual sources retain their respective terms.",
   "entities": [
     {
@@ -837,6 +837,62 @@
       "limits": "Quarterly panels show stored results. Excluded days contribute to no means.",
       "parents": [
         "et-cm7-scores"
+      ]
+    },
+    {
+      "id": "etopo-2022-entrance",
+      "kind": "derived cartographic shading",
+      "files": [
+        "data/live-relief.json",
+        "data/map-relief.webp",
+        "scripts/live-relief.cjs",
+        "docs/entrance.md"
+      ],
+      "units": "display intensity",
+      "provider": "NOAA NCEI",
+      "url": "https://doi.org/10.25921/fd45-gt74",
+      "rights": "NOAA OceanWatch permits free use and redistribution. No warranty. See the metadata linked in data/live-relief.json.",
+      "limits": "Every fifth 60 arc-second grid centre, transformed for display. No numerical inference from the compressed texture.",
+      "parents": []
+    },
+    {
+      "id": "eumetview-ir108-entrance",
+      "kind": "optional remote display input",
+      "files": [
+        "src/live-weather.js",
+        "docs/live-weather.md",
+        "tests/live-weather.test.cjs"
+      ],
+      "units": "illustrative opacity",
+      "provider": "EUMETSAT",
+      "url": "https://view.eumetsat.int/productviewer/productDetails/mumi%3Aworldcloudmap_ir108",
+      "rights": "Contains modified EUMETSAT data when enabled and available. Year shown with the composite. No composites distributed.",
+      "limits": "Three-hourly infrared composite. A brightness proxy misses some clouds and confounds cold land. No cloud heights or forecast.",
+      "parents": []
+    },
+    {
+      "id": "entrance-gold-iii",
+      "kind": "interactive display",
+      "files": [
+        "src/entrance.html",
+        "src/entrance.css",
+        "src/entrance.js",
+        "src/live-gestures.js",
+        "src/live-earth.js",
+        "tests/live-earth.test.cjs",
+        "tests/live-gestures.test.cjs",
+        "scripts/check-entrance.cjs",
+        "docs/entrance.md"
+      ],
+      "units": "illustrative display RGB and UTC",
+      "url": "https://github.com/uwarring82/earth-phases/tree/7f38f25037d149b95012e8ecac6f89cb37383838",
+      "rights": "Earth Phases adaptations under MIT. See the entrance notice and the individual data sources.",
+      "limits": "Solar geometry is current within device clock accuracy. Topography is static. Crossing the cloud layer is a visual blend.",
+      "parents": [
+        "solar-usno-1",
+        "earth-phases-static-maps",
+        "etopo-2022-entrance",
+        "eumetview-ir108-entrance"
       ]
     }
   ]
