@@ -55,6 +55,8 @@ def render():
     maps={k:'data:image/webp;base64,'+base64.b64encode((root/f'data/map-{k}.webp').read_bytes()).decode() for k in ['day','night','relief']}
     evidence={k:data(k) for k in ['observations','solar-benchmarks','maps','terrain','water','clouds','coast','sky','gauges','forecast','dem']}
     evidence['catalogue']=data('catalogue')
+    evidence['liveStrings']=data('live-strings')
+    evidence['liveNames']=[{k:v for k,v in entry.items() if k!='source'} for entry in data('live-names')]
     evidence['motion']=motion()
     evidence['spatial']=spatial()
     evidence['replication']=replication()
@@ -68,7 +70,7 @@ def render():
     source=re.sub(r'\{\{([a-z-]+)\}\}',r'<svg class="icon" aria-hidden="true"><use href="#\1"/></svg>',source)
     script='const ASSETS='+json.dumps(maps)+', EVIDENCE='+json.dumps(evidence,ensure_ascii=False).replace('<','\\u003c')+';\n'
     script+='\n'.join(read('src/'+s+'.js') for s in ['solar','closure','model','terrain','water','clouds','environment','projection','globe','charts','atlas','bay','valley','motion-view','spatial-view','replication-view','fields','app',
-        'live-weather','live-gestures','live-earth','live-labels','entrance'])
+        'live-weather','live-gestures','live-earth','live-language','live-labels','entrance'])
     assert '</script' not in script.lower()
     return source.replace('/*STYLES*/', '\n'.join(read('src/'+s+'.css') for s in ['look','fields','valley','motion-view','spatial-view','replication-view','entrance'])).replace('/*BUNDLE*/',script)
 if __name__ == '__main__':

@@ -871,6 +871,22 @@
       "parents": []
     },
     {
+      "id": "entrance-geological-names",
+      "kind": "cartographic labels in five languages",
+      "files": [
+        "data/live-names.json",
+        "src/live-labels.js",
+        "tests/live-labels.test.cjs",
+        "docs/entrance.md"
+      ],
+      "units": "degrees north, degrees east and clockwise label rotation in screen degrees",
+      "provider": "Natural Earth, IHO-IOC GEBCO Gazetteer of Undersea Feature Names, www.gebco.net, and references per feature",
+      "url": "https://www.gebco.net/data-products/undersea-feature-names",
+      "rights": "Natural Earth physical labels are public domain. The GEBCO gazetteer attribution and individual references are retained.",
+      "limits": "Representative anchors for selected geological structures and landforms. Text angles are for reading. Localized names are editorial renderings.",
+      "parents": []
+    },
+    {
       "id": "entrance-gold-iii",
       "kind": "interactive display",
       "files": [
@@ -878,12 +894,14 @@
         "src/entrance.css",
         "src/entrance.js",
         "src/live-gestures.js",
-        "src/live-labels.js",
+        "src/live-language.js",
+        "data/live-strings.json",
         "src/live-earth.js",
         "tests/live-earth.test.cjs",
         "tests/live-gestures.test.cjs",
-        "tests/live-labels.test.cjs",
+        "tests/live-language.test.cjs",
         "scripts/check-entrance.cjs",
+        "scripts/check-languages.cjs",
         "docs/entrance.md"
       ],
       "units": "illustrative display RGB and UTC",
@@ -894,7 +912,8 @@
         "solar-usno-1",
         "earth-phases-static-maps",
         "etopo-2022-entrance",
-        "eumetview-ir108-entrance"
+        "eumetview-ir108-entrance",
+        "entrance-geological-names"
       ]
     }
   ]

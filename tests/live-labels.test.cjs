@@ -2,10 +2,11 @@
 const test=require('node:test');
 const assert=require('node:assert/strict');
 const Projection=require('../src/projection.js');
-const {layout,features}=require('../src/live-labels.js');
+const {layout}=require('../src/live-labels.js');
+const features=require('../data/live-names.json');
 
-const labels=features.map(f=>({...f,halfWidth:f.name.length*4,halfHeight:19}));
-const zagros=labels.find(f=>f.name==='Zagros Mountains');
+const labels=features.map(f=>({...f,halfWidth:f.names.en.length*4,halfHeight:19}));
+const zagros=labels.find(f=>f.names.en==='Zagros Mountains');
 
 test('geological names only fade in at regional scale and follow the surface',()=>{
   function at(zoom){

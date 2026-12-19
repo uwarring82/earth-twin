@@ -15,6 +15,18 @@ after the last control interaction. A drag or pinch clears them immediately.
 Tab or Enter on the globe reveals the same controls. They stay available
 while a keyboard user has focus on a button or link. Escape dismisses them.
 
+### Browser language
+
+The [language selector](../src/live-language.js) reads the browser's ordered
+preferences locally. It selects the first supported language, including
+regional variants of English, German, Spanish and French. Chinese language
+tags use Simplified Chinese (`zh-Hans`). If no language matches, English
+is used. The [entrance text](../data/live-strings.json), coordinates,
+accessibility labels and terrain names update on a browser language change
+without moving the camera. All translations ship in the page. UTC and ISO
+dates keep their original format. The research explorer, reference titles
+and licence text retain their original language.
+
 ## What moves
 
 - The [controller](../src/entrance.js) samples the device wall clock in UTC on
@@ -48,9 +60,34 @@ the texture. Their opacity rises between 2.1× and 3.15× and falls near
 the screen edge and the limb. At most two names appear at a time. Ocean
 and night labels use pale ink. No cities, countries or borders are labelled.
 
-The coordinates below set the typography for a few broad features.
-The links provide geological context. The anchors and text angles are
-design choices. They carry no claim about boundaries, centroids or strike.
+The [catalogue](../data/live-names.json) spans all seven continents and
+five oceans, with 51 features on land and 42 undersea. Each entry supplies
+a reference, latitude and longitude in degrees, a clockwise text angle,
+an ocean flag for contrast and five display names. Translations are editorial
+and may differ from local or official names. The display measures the actual
+text in each language, including wrapped lines, and reserves space for the
+controls. The anchors and text angles are design choices. They carry no
+claim about boundaries, centroids or strike.
+
+The initial eleven entries are listed below. The expansion draws on the
+following sources.
+
+- [Natural Earth Physical Labels](https://www.naturalearthdata.com/downloads/10m-physical-vectors/10m-physical-labels/)
+  provides geographic context for 41 additional land features. The anchors
+  were selected inside the 1:10m region polygons (v5.0.0). The
+  [regions ZIP](https://naturalearth.s3.amazonaws.com/10m_physical/ne_10m_geography_regions_polys.zip)
+  had SHA-256 `cb7b9db200284ed1551f20eacc7f3333e9b5f311c19f7cb2670694529f688682`.
+- The [USGS rift map](https://pubs.usgs.gov/of/1990/0176/report.pdf#page=6)
+  locates the Rio Grande Rift.
+- The [IHO-IOC GEBCO Gazetteer of Undersea Feature Names, www.gebco.net](https://www.gebco.net/data-products/undersea-feature-names)
+  provides the other 40 undersea names and geometry. Per-feature references
+  retain the service layer and feature identifier. The webpage does not
+  contact the gazetteer during use.
+
+The tests compare each anchor against the sign of the [ETOPO1 grid](terrain.md).
+This catches misplaced land and ocean labels but cannot validate the name of
+a feature. Some real land depressions lie below sea level, so future entries
+may require a more specific check.
 
 | Feature and reference | Latitude | Longitude |
 |---|---:|---:|
@@ -129,7 +166,11 @@ and Chromium available, run `node scripts/check-entrance.cjs` and repeat with
 offline browser check uses a synthetic infrared fixture. It covers UTC year
 rollover, cloud expiry after suspension, the four-second timeout, two contacts
 followed by one, the return pinch, double tap, the zoom cap, label visibility,
-keyboard access, tablet sizing and research links.
+keyboard access, tablet sizing and research links. Run
+`node scripts/check-languages.cjs` to check regional browser settings,
+English fallback, 360 × 800 and 1024 × 768 layouts, language changes
+during exploration and the return from an English research view. It runs
+offline and accepts the same browser and software renderer settings.
 
 During design review we also opened the actual 09:00 UTC EUMETSAT image
 in Chromium and Firefox. The 390 × 844 phone and 1024 × 768 tablet checks

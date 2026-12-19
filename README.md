@@ -8,6 +8,8 @@ Build locally with `python3 scripts/build.py` and open [the generated page](dist
 
 The entrance opens on Earth and a UTC clock in **III · Gold on graphite** from Earth Phases. Drag to turn Earth. Pinch or double tap to zoom up to 6×. Clouds fade away between 1.3× and 3×. At close range, up to two faint names identify geological features.
 
+The [catalogue](data/live-names.json) includes 51 features on land and 42 undersea. Labels, controls and globe details automatically use the first supported browser language from English, German, French, Spanish and Simplified Chinese. English is the fallback. The research explorer remains in English.
+
 Tap once to reveal the controls. They fade after four seconds of inactivity. The globe symbol resets the view. The information button shows the date, subsolar point, view centre and sources. **Explorer** opens the research views. Select **Earth Twin** to return.
 
 Illumination follows the device UTC each second, including on return from the background. The independent [infrared layer](docs/live-weather.md) requires a connection. With no valid EUMETSAT image, only the surface is shown. [Entrance design and reproduction](docs/entrance.md) documents the ETOPO 2022 topography and seafloor shading. The entrance never drives the research clocks.

@@ -5,7 +5,22 @@
   const door=$('entrance'), details=$('liveDetails');
   let canvas=$('earthNow');
   const weather=LiveWeather.create(request);
-  const names=LiveLabels.create($('reliefNames'));
+  const names=LiveLabels.create($('reliefNames'),EVIDENCE.liveNames);
+  const archiveTitle=document.title;
+  let language, text, coords;
+  function localize(){
+    const lang=LiveLanguage.choose(navigator.languages?.length ? navigator.languages : [navigator.language]);
+    if(lang!==language){
+      language=lang;
+      text=EVIDENCE.liveStrings[lang];
+      coords=LiveLanguage.coordinates(lang);
+      LiveLanguage.apply(door,lang,text);
+      if(!$('liveMessage').hidden)message(sun?text.loadError:text.range);
+    }
+    document.documentElement.lang=door.hidden?'en':lang;
+    document.title=door.hidden?archiveTitle:'Earth Twin · '+text.title;
+    request();
+  }
   let hideTimer;
   function hideControls(){
     clearTimeout(hideTimer);
@@ -45,8 +60,6 @@
   details.addEventListener('close',showControls);
   const stamp=ms=>new Date(ms).toISOString();
   const format=iso=>iso.slice(0,10)+' · '+iso.slice(11,19);
-  const coords=p=>Math.abs(p.lat).toFixed(2)+'°'+(p.lat<0?'S':'N')+' · '+
-    Math.abs(p.lon).toFixed(2)+'°'+(p.lon<0?'W':'E');
   const radius=()=>{
     const w=canvas.clientWidth,h=canvas.clientHeight;
     return Math.min(.473*w,w<700 && w<h ? Math.max(h*.31,h/2-78) : h*.45);
@@ -101,26 +114,26 @@
   let cloudKey='';
   function updateCloud(field,weight){
     const below=weight===0;
-    const key=[field?.time,weather.status(),below,clouds].join('/');
+    const key=[language,field?.time,weather.status(),below,clouds].join('/');
     if(key===cloudKey)return;
     cloudKey=key;
     const time=field ? stamp(field.time) : '';
     const checking=weather.status()==='checking';
-    const note=!clouds ? 'Satellite clouds are switched off.' :
-      !field ? (checking?'Checking for a recent infrared image…':'No recent image available. The globe shows the surface only.') :
-      'Infrared composite from '+format(time)+' UTC.'+(weather.status()==='retained'?' Refresh failed.':'')+
-      (below?' Zoom out to see the clouds.':'');
+    const note=!clouds ? text.disabled :
+      !field ? (checking?text.checking:text.missing) :
+      [text.composite.replace('{time}',format(time)),weather.status()==='retained' && text.failed,
+        below && text.above].filter(Boolean).join(language==='zh-Hans'?'':' ');
     $('cloudNote').textContent=note;
     $('cloudCredit').hidden=!field;
-    $('cloudCredit').textContent=field ? 'Contains modified EUMETSAT data '+time.slice(0,4)+'.' : '';
+    $('cloudCredit').textContent=field ? text.credit.replace('{year}',time.slice(0,4)) : '';
     if(below)$('liveCloud').removeAttribute('aria-pressed');
     else $('liveCloud').setAttribute('aria-pressed',String(clouds));
-    $('liveCloud').title=below?'Zoom out to satellite clouds':note+' '+(clouds?'Hide':'Show')+' satellite clouds';
-    $('liveCloud').setAttribute('aria-label',below?'Zoom out to satellite clouds':'Satellite clouds');
+    $('liveCloud').title=below?text.return:note+' '+(clouds?text.hide:text.show);
+    $('liveCloud').setAttribute('aria-label',below?text.return:text.clouds);
     $('cloudIcon').setAttribute('href',below?'#ridge':'#cloud');
     $('cloudSlash').style.display=clouds || below ? 'none' : '';
     $('cloudGap').style.display=clouds && !below && !field && !checking ? '' : 'none';
-    $('cloudStamp').textContent=!clouds?'Off':below?'Surface':field?time.slice(11,16)+' UTC':checking?'…':'Unavailable';
+    $('cloudStamp').textContent=!clouds?text.off:below?text.surface:field?time.slice(11,16)+' UTC':checking?'…':text.unavailable;
   }
 
   function paint(){
@@ -128,12 +141,12 @@
     if(!visible())return;
     $('liveCloud').disabled=!sun;
     if(!sun){
-      names(view,radius(),null);
+      names(view,radius(),null,language);
       showControls();
       updateCloud(null,1);
       $('liveDate').textContent=format($('liveTime').dateTime);
       for(const id of ['liveSun','liveCentre','liveHeight'])$(id).textContent='—';
-      message('Solar geometry is available for 2000–2030 UTC. Check your device clock.');
+      message(text.range);
       return;
     }
     const field=clouds ? weather.get() : null, weight=LiveEarth.cloudWeight(view.zoom);
@@ -146,12 +159,12 @@
       $('liveSun').textContent=coords(sun);
       $('liveCentre').textContent=coords(view);
       const z=env.terrain.sample(view.lat,view.lon);
-      $('liveHeight').textContent=z===null?'No polar sample':z.toLocaleString('en-GB')+' m';
+      $('liveHeight').textContent=z===null?text.polar:z.toLocaleString(language)+' m';
     }
     if(!draw)return;
     if(!$('liveMessage').hidden)message('');
     draw(view,radius(),sun,field,moving);
-    names(view,radius(),sun);
+    names(view,radius(),sun,language);
     Object.assign(canvas.dataset,{lat:view.lat,lon:view.lon,zoom:view.zoom,cloudWeight:field?weight:0});
   }
 
@@ -201,7 +214,7 @@
         request();
       }).catch(error=>{
         showControls();
-        message('The globe could not load. The research explorer is still available.');
+        message(text.loadError);
         console.error(error);
       });
     }
@@ -223,11 +236,13 @@
     door.hidden=!live;
     $('observatory').hidden=live;
     document.body.classList.toggle('live',live);
+    localize();
     document.querySelector('meta[name=theme-color]').content=live?'#222223':'#070c13';
     window.scrollTo(0,0);
     sync();
   }
   window.addEventListener('hashchange',route);
+  window.addEventListener('languagechange',localize);
   window.addEventListener('pageshow',sync);
   document.addEventListener('visibilitychange',sync);
   route();

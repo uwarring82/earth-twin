@@ -1,48 +1,49 @@
-<main id="entrance" hidden aria-label="Earth Twin at the current UTC">
-  <canvas id="earthNow" tabindex="0" aria-label="Live Earth. Tap or press Enter for controls. Drag or use arrow keys to rotate. Pinch, double tap or use plus and minus to zoom. Home resets the view."></canvas>
+<main id="entrance" hidden data-label="entrance">
+  <canvas id="earthNow" tabindex="0" data-label="gestures"></canvas>
   <div id="reliefNames" aria-hidden="true"></div>
   <div id="liveMessage" role="status" hidden></div>
   <div class="liveTop">
     <div class="liveClock"><time id="liveTime" aria-live="off"></time> UTC</div>
     <div class="liveIdentity">
       <h1>Earth <em>Twin</em></h1>
-      <button id="liveInfo" aria-label="Globe details and gestures" title="Globe details and gestures" aria-haspopup="dialog">
+      <button id="liveInfo" data-label="info" title="" aria-haspopup="dialog">
         <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.4"/></svg>
       </button>
     </div>
   </div>
   <div class="liveBottom">
-    <button id="liveCloud" aria-label="Satellite clouds" aria-pressed="true" aria-describedby="cloudNote">
+    <button id="liveCloud" data-label="clouds" aria-pressed="true" aria-describedby="cloudNote">
       <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><use id="cloudIcon" href="#cloud"/><path id="cloudSlash" d="M3 3l18 18"/><path id="cloudGap" d="M12 9v4m0 2.5v.1"/></svg>
       <span id="cloudStamp"></span>
     </button>
-    <div class="liveZoom" role="group" aria-label="Globe controls">
-      <button id="liveOut" title="Zoom out" aria-label="Zoom out">{{minus-sign}}</button>
-      <button id="liveReset" title="Reset globe" aria-label="Reset globe">{{globe}}</button>
-      <button id="liveIn" title="Zoom in" aria-label="Zoom in">{{plus-sign}}</button>
+    <div class="liveZoom" role="group" data-label="controls">
+      <button id="liveOut" title="" data-label="out">{{minus-sign}}</button>
+      <button id="liveReset" title="" data-label="reset">{{globe}}</button>
+      <button id="liveIn" title="" data-label="in">{{plus-sign}}</button>
     </div>
-    <a href="#solar" aria-label="Open research explorer">Explorer</a>
+    <a href="#solar" data-label="open" data-copy="explorer"></a>
   </div>
   <dialog id="liveDetails" aria-labelledby="liveTitle">
-    <button class="x" aria-label="Close globe details">{{close}}</button>
-    <h2 id="liveTitle">Earth now</h2>
-    <p>Drag to rotate. Pinch or double tap to zoom through the clouds. Tap once to show the controls for four seconds. The globe icon resets the view.</p>
+    <button class="x" data-label="close">{{close}}</button>
+    <h2 id="liveTitle" data-copy="title"></h2>
+    <p data-copy="instructions"></p>
     <dl>
-      <dt>Device UTC</dt><dd id="liveDate"></dd>
-      <dt>Sun overhead</dt><dd id="liveSun"></dd>
-      <dt>View centre</dt><dd id="liveCentre"></dd>
-      <dt>ETOPO1 sample</dt><dd id="liveHeight"></dd>
+      <dt data-copy="utc"></dt><dd id="liveDate"></dd>
+      <dt data-copy="sun"></dt><dd id="liveSun"></dd>
+      <dt data-copy="centre"></dt><dd id="liveCentre"></dd>
+      <dt data-copy="height"></dt><dd id="liveHeight"></dd>
     </dl>
-    <p>Faint names mark geological features at close range. Each name indicates a broad region. Its position is illustrative.</p>
-    <h3>Satellite clouds</h3>
+    <p data-copy="labels"></p>
+    <h3 data-copy="clouds"></h3>
     <p id="cloudNote"></p>
     <p id="cloudCredit" hidden></p>
-    <p><a href="https://view.eumetsat.int/productviewer/productDetails/mumi%3Aworldcloudmap_ir108" target="_blank" rel="noopener">EUMETSAT infrared imagery</a> suggests high clouds. Cold ground can look cloudy and low clouds may be missed. Gaps do not mean clear skies. Composites expire after six hours. Zoom fades the layer for inspection. It does not measure cloud height.</p>
-    <h3>Gold on graphite</h3>
-    <p>Finish III from <a href="https://uwarring82.github.io/earth-phases/live.html" target="_blank" rel="noopener">Earth Phases</a>. The illuminated hemisphere follows the geometric Sun at the current UTC. Surface shading, ocean depth colours and night lights are illustrative.</p>
-    <p>The globe uses <a href="https://doi.org/10.25921/fd45-gt74" target="_blank" rel="noopener">NOAA ETOPO 2022</a> relief sampled every 5 arcminutes. The separate ETOPO1 readout above gives the nearest 0.5° grid value in metres relative to nominal sea level.</p>
-    <p>Static day and night maps by <a href="https://www.solarsystemscope.com/textures/" target="_blank" rel="noopener">Solar System Scope / INOVE</a>, based on NASA imagery. Resized, reprojected, recoloured and relit under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>.</p>
-    <details><summary>Earth Phases software licence</summary><pre>MIT License
+    <p data-copy="weather"><a data-link="infrared" href="https://view.eumetsat.int/productviewer/productDetails/mumi%3Aworldcloudmap_ir108" target="_blank" rel="noopener" data-copy="infrared"></a></p>
+    <h3 data-copy="gold"></h3>
+    <p data-copy="scheme"><a data-link="phases" href="https://uwarring82.github.io/earth-phases/live.html" target="_blank" rel="noopener">Earth Phases</a></p>
+    <p data-copy="terrain"><a data-link="relief" href="https://doi.org/10.25921/fd45-gt74" target="_blank" rel="noopener">NOAA ETOPO 2022</a></p>
+    <p data-copy="maps"><a data-link="scope" href="https://www.solarsystemscope.com/textures/" target="_blank" rel="noopener">Solar System Scope / INOVE</a> <a data-link="license" href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></p>
+    <p lang="en"><a href="https://www.naturalearthdata.com/downloads/10m-physical-vectors/10m-physical-labels/" target="_blank" rel="noopener">Natural Earth Physical Labels</a> · IHO-IOC GEBCO Gazetteer of Undersea Feature Names, <a href="https://www.gebco.net/data-products/undersea-feature-names" target="_blank" rel="noopener">www.gebco.net</a></p>
+    <details><summary data-copy="licence"></summary><pre lang="en">MIT License
 
 Copyright (c) 2026 Earth Phases contributors
 

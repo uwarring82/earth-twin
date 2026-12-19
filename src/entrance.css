@@ -82,9 +82,12 @@ body.live{overflow:hidden;overscroll-behavior:none;background:#222223}
   opacity:1;visibility:visible;transition:opacity .18s ease;
 }
 #reliefNames{position:absolute;inset:0;pointer-events:none;overflow:hidden;user-select:none;-webkit-user-select:none}
+/* Measure the translated text before projection. Long labels can wrap on
+   small screens, and Chinese type stays upright within the rotated line. */
 #reliefNames span{
-  position:absolute;top:0;left:0;opacity:0;white-space:nowrap;transform-origin:center;
-  font:italic clamp(14px,1.22vw,21px)/1.15 Georgia,"Times New Roman",serif;
+  position:absolute;top:0;left:0;opacity:0;transform-origin:center;
+  width:max-content;max-width:76vw;text-align:center;text-wrap:balance;
+  font:italic clamp(14px,1.22vw,21px)/1.28 Georgia,"Times New Roman",serif;
   letter-spacing:.095em;color:#150f06;text-shadow:0 1px 1px #fff8df75;
   transition:opacity .48s ease;
 }
@@ -92,3 +95,12 @@ body.live{overflow:hidden;overscroll-behavior:none;background:#222223}
 @media(prefers-reduced-motion:reduce){
   #entrance .liveIdentity,#entrance .liveBottom,#entrance.zoomed:after,#reliefNames span{transition:none}
 }
+
+#reliefNames:lang(zh) span{
+  font-family:"Songti SC","Noto Serif CJK SC","SimSun",serif;
+  font-style:normal;font-size:clamp(15px,1.3vw,22px);letter-spacing:.1em;
+}
+#liveDetails h2{padding-right:38px;overflow-wrap:anywhere}
+#liveDetails dl{grid-template-columns:minmax(0,1fr) minmax(0,1.55fr)}
+#liveDetails dt,#liveDetails dd,#liveDetails pre{overflow-wrap:anywhere}
+#liveDetails:lang(zh) :is(p,summary){line-height:1.75}

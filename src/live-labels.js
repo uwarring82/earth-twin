@@ -1,25 +1,12 @@
 // Representative positions for broad structures, not boundaries or point
-// measurements. The cartographic anchors and sources are in docs/entrance.md.
+// measurements. The cartographic anchors and sources are in data/live-names.json.
 (function(){
   'use strict';
-  const features=[
-    ['Zagros Mountains',30,52,19],
-    ['Himalaya',28.5,84,7],
-    ['Afar Depression',13,41,-14],
-    ['East African Rift',0,36,-24],
-    ['Alps',46.5,10,-7],
-    ['Andes',-20,-68,-25],
-    ['Basin and Range',39,-116,-17],
-    ['Mid-Atlantic Ridge',36.23,-33.90,-20,true],
-    ['Mariana Trench',11.35,142.25,12,true],
-    ['Great Dividing Range',-30,151.5,-21],
-    ['Transantarctic Mountains',-80,157,8]
-  ].map(([name,lat,lon,angle,sea=false])=>({name,lat,lon,angle,sea}));
   const smooth=t=>{
     t=Math.min(1,Math.max(0,t));
     return t*t*(3-2*t);
   };
-  function layout(view,radius,width,height,labels){
+  function layout(view,radius,width,height,labels,margin=70){
     const blend=smooth((view.zoom-2.1)/1.05);
     if(!blend)return [];
     const camera=Projection.basis(view.lat,view.lon), R=radius*view.zoom;
@@ -29,7 +16,7 @@
       if(z<=.45)continue;
       const dx=x*R, dy=-y*R;
       const inset=Math.min(width/2-Math.abs(dx)-label.halfWidth-14,
-        height/2-Math.abs(dy)-label.halfHeight-70);
+        height/2-Math.abs(dy)-label.halfHeight-margin);
       if(inset<=0)continue;
       const opacity=blend*smooth((z-.45)/.3)*smooth(inset/42);
       candidates.push({label,dx,dy,opacity,score:opacity*z});
@@ -44,32 +31,48 @@
     return selected;
   }
 
-  function create(container){
+  function create(container,features){
     const labels=features.map(feature=>{
       const el=document.createElement('span');
-      el.textContent=feature.name;
+      el.style.visibility='hidden';
       container.append(el);
       return {...feature,el};
     });
-    let measuredAt=0;
-    return function update(view,radius,sun){
+    let lastWidth=0, lastHeight=0, margin, locale, active=[];
+    return function update(view,radius,sun,lang){
       const w=container.clientWidth,h=container.clientHeight;
-      if(w && w!==measuredAt){
-        measuredAt=w;
+      if(locale!==lang){
+        locale=lang;
+        lastWidth=0;
+        for(const label of labels)label.el.textContent=label.names[lang];
+      }
+      if(w && (w!==lastWidth||h!==lastHeight)){
+        lastWidth=w;
+        lastHeight=h;
+        // Even while hidden, the controls reserve space for safe-area
+        // insets. Keep all labels stable when visitors reveal them.
+        const top=container.parentElement.querySelector('.liveTop').getBoundingClientRect();
+        const bottom=container.parentElement.querySelector('.liveBottom').getBoundingClientRect();
+        margin=Math.max(70,top.bottom+12,h-bottom.top+12);
         for(const label of labels){
           const a=Math.abs(label.angle)*Math.PI/180, b=label.el.offsetWidth/2,c=label.el.offsetHeight/2;
           label.halfWidth=b*Math.cos(a)+c*Math.sin(a);
           label.halfHeight=c*Math.cos(a)+b*Math.sin(a);
         }
       }
-      const selected=sun ? layout(view,radius,w,h,labels) : [];
-      for(const label of labels){
-        const {el,angle,lat,lon,sea}=label;
-        const p=selected.find(item=>item.label===label);
-        // A dismissed label must not linger over a different patch of
-        // terrain during a fast pan or after returning to the whole globe.
-        el.style.visibility=p?'visible':'hidden';
-        if(!p){el.style.opacity='0';continue;}
+      const selected=sun ? layout(view,radius,w,h,labels,margin) : [];
+      // Touch only the visible elements during rotation. A dismissed
+      // name must never linger over a different patch of terrain.
+      for(const {label} of active){
+        if(!selected.some(p=>p.label===label)){
+          label.el.style.visibility='hidden';
+          label.el.style.opacity='0';
+        }
+      }
+      active=selected;
+      for(const p of selected){
+        const {el,angle,lat,lon,sea}=p.label;
+        el.style.visibility='visible';
         // The labels follow the projection without lag. Only opacity fades.
         const pale=sea||Solar.local(sun,lat,lon).alt<10;
         el.classList.toggle('pale',pale);
@@ -79,5 +82,5 @@
     };
   }
   globalThis.LiveLabels={create};
-  if(typeof module!=='undefined')module.exports={layout,features};
+  if(typeof module!=='undefined')module.exports={layout};
 })();
