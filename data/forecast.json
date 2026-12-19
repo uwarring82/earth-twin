@@ -1,0 +1,147 @@
+{
+  "id": "et-tide-20261220",
+  "station": "8638610",
+  "units": "m",
+  "datum": "NAVD88",
+  "issued": "2026-12-19T08:59:18+00:00",
+  "target": "2026-12-20",
+  "timeZone": "UTC",
+  "protocolSHA256": "3d92c995b26277e6483ef57f2b680aed41dfb1bcdde9dd06235d9eb87e59a9fe",
+  "sourceSHA256": "d75e476b6bb99ece385fff86f0526fa3a553d251d947b23c9cbc126bb033a071",
+  "observation": "2026-12-19T08:48:00+00:00",
+  "ageSeconds": 678,
+  "hours": [
+    {
+      "hour": 0,
+      "tide": -0.125,
+      "persistence": 0.444
+    },
+    {
+      "hour": 1,
+      "tide": -0.278,
+      "persistence": 0.444
+    },
+    {
+      "hour": 2,
+      "tide": -0.423,
+      "persistence": 0.444
+    },
+    {
+      "hour": 3,
+      "tide": -0.515,
+      "persistence": 0.444
+    },
+    {
+      "hour": 4,
+      "tide": -0.525,
+      "persistence": 0.444
+    },
+    {
+      "hour": 5,
+      "tide": -0.445,
+      "persistence": 0.444
+    },
+    {
+      "hour": 6,
+      "tide": -0.291,
+      "persistence": 0.444
+    },
+    {
+      "hour": 7,
+      "tide": -0.104,
+      "persistence": 0.444
+    },
+    {
+      "hour": 8,
+      "tide": 0.071,
+      "persistence": 0.444
+    },
+    {
+      "hour": 9,
+      "tide": 0.197,
+      "persistence": 0.444
+    },
+    {
+      "hour": 10,
+      "tide": 0.247,
+      "persistence": 0.444
+    },
+    {
+      "hour": 11,
+      "tide": 0.216,
+      "persistence": 0.444
+    },
+    {
+      "hour": 12,
+      "tide": 0.119,
+      "persistence": 0.444
+    },
+    {
+      "hour": 13,
+      "tide": -0.028,
+      "persistence": 0.444
+    },
+    {
+      "hour": 14,
+      "tide": -0.199,
+      "persistence": 0.444
+    },
+    {
+      "hour": 15,
+      "tide": -0.353,
+      "persistence": 0.444
+    },
+    {
+      "hour": 16,
+      "tide": -0.452,
+      "persistence": 0.444
+    },
+    {
+      "hour": 17,
+      "tide": -0.472,
+      "persistence": 0.444
+    },
+    {
+      "hour": 18,
+      "tide": -0.409,
+      "persistence": 0.444
+    },
+    {
+      "hour": 19,
+      "tide": -0.284,
+      "persistence": 0.444
+    },
+    {
+      "hour": 20,
+      "tide": -0.136,
+      "persistence": 0.444
+    },
+    {
+      "hour": 21,
+      "tide": -0.004,
+      "persistence": 0.444
+    },
+    {
+      "hour": 22,
+      "tide": 0.075,
+      "persistence": 0.444
+    },
+    {
+      "hour": 23,
+      "tide": 0.075,
+      "persistence": 0.444
+    }
+  ],
+  "predictions": {
+    "url": "https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?product=predictions&station=8638610&datum=NAVD&time_zone=gmt&units=metric&format=json&application=EarthTwin&begin_date=20261220&end_date=20261220&interval=h",
+    "retrieved": "2026-12-19T08:59:17+00:00",
+    "raw": "{ \"predictions\" : [\n{\"t\":\"2026-12-20 00:00\", \"v\":\"-0.125\"},{\"t\":\"2026-12-20 01:00\", \"v\":\"-0.278\"},{\"t\":\"2026-12-20 02:00\", \"v\":\"-0.423\"},{\"t\":\"2026-12-20 03:00\", \"v\":\"-0.515\"},{\"t\":\"2026-12-20 04:00\", \"v\":\"-0.525\"},{\"t\":\"2026-12-20 05:00\", \"v\":\"-0.445\"},{\"t\":\"2026-12-20 06:00\", \"v\":\"-0.291\"},{\"t\":\"2026-12-20 07:00\", \"v\":\"-0.104\"},{\"t\":\"2026-12-20 08:00\", \"v\":\"0.071\"},{\"t\":\"2026-12-20 09:00\", \"v\":\"0.197\"},{\"t\":\"2026-12-20 10:00\", \"v\":\"0.247\"},{\"t\":\"2026-12-20 11:00\", \"v\":\"0.216\"},{\"t\":\"2026-12-20 12:00\", \"v\":\"0.119\"},{\"t\":\"2026-12-20 13:00\", \"v\":\"-0.028\"},{\"t\":\"2026-12-20 14:00\", \"v\":\"-0.199\"},{\"t\":\"2026-12-20 15:00\", \"v\":\"-0.353\"},{\"t\":\"2026-12-20 16:00\", \"v\":\"-0.452\"},{\"t\":\"2026-12-20 17:00\", \"v\":\"-0.472\"},{\"t\":\"2026-12-20 18:00\", \"v\":\"-0.409\"},{\"t\":\"2026-12-20 19:00\", \"v\":\"-0.284\"},{\"t\":\"2026-12-20 20:00\", \"v\":\"-0.136\"},{\"t\":\"2026-12-20 21:00\", \"v\":\"-0.004\"},{\"t\":\"2026-12-20 22:00\", \"v\":\"0.075\"},{\"t\":\"2026-12-20 23:00\", \"v\":\"0.075\"}\n]}\n",
+    "sha256": "ed88dbecc1cfe90fb7d751b31cee41738054d015401309ca14b813ed1f8b4680"
+  },
+  "latest": {
+    "url": "https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?product=water_level&station=8638610&datum=NAVD&time_zone=gmt&units=metric&format=json&application=EarthTwin&date=latest",
+    "retrieved": "2026-12-19T08:59:18+00:00",
+    "raw": "\n{\"metadata\":{\"id\":\"8638610\",\"name\":\"Sewells Point\",\"lat\":\"36.9428\",\"lon\":\"-76.3286\"},\"data\":[{\"t\":\"2026-12-19 08:48\", \"v\":\"0.444\", \"s\":\"0.008\", \"f\":\"0,0,0,0\", \"q\":\"p\"}]}\n",
+    "sha256": "a76b9a8a9f48d2ff481230affc8fd95ca46de7855fd2d5f8c50eaf6343c9df62"
+  }
+}
