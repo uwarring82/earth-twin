@@ -1,0 +1,19 @@
+# ET-TIDE-1 · A prospective tide baseline at Sewells Point
+
+## Registration for 20 December 2026 UTC
+
+Which has smaller mean absolute error over the 24 hourly water levels at [Sewells Point, Virginia](https://tidesandcurrents.noaa.gov/stationhome.html?id=8638610), NOAA astronomical tide prediction or constant persistence? This is one archival experiment, unsuitable for navigation, hazard warnings or attribution. The model comes from NOAA. Earth Twin supplies the frozen comparison. Weather and other influences can change observed water heights. One day cannot establish general forecast skill.
+
+**Issue once.** Use the first successful collection between 08:00 inclusive and 12:00 exclusive on 19 December 2026 UTC. Run `python3 scripts/freeze_tides.py` from the repository root. Reject failed requests or invalid records. Preserve the first successful file before the target begins. Never substitute another station, datum or date. A failed collection leaves the experiment unissued. Do not fetch any target observations until the verification step.
+
+- Use [NOAA CO-OPS](https://api.tidesandcurrents.noaa.gov/api/prod/) station 8638610, metric, NAVD88, GMT interpreted as UTC. Archive the ordered 24 hourly tide predictions from 00:00 through 23:00 UTC. Request the latest preliminary six-minute water level immediately afterwards. Both retrievals must finish inside the issue window, at most 120 seconds apart.
+- The second retrieval time is the issue time on the runner clock to whole seconds. Accept one sample on a six-minute boundary, aged 0–1,080 seconds. Require preliminary quality, nonnegative sigma, the three tolerance flags clear and an integer outlier count ≥ 0. Preserve this count. It counts one-second samples outside a three-sigma band around the mean. Hold the observed height fixed across all leads. Reject malformed numbers, absolute heights above 20 m and sigma above 20 m. No interpolation, calibration, fitting or updates.
+- Archive both complete JSON responses, request URLs, retrieval times, SHA-256 digests, protocol and script digests, the two predictions per hour and sample age in `data/forecast.json`. Run `python3 scripts/freeze_tides.py --verify` to replay it offline. Compare with the public pre-target commit to check record integrity. Hashes alone cannot prove issue time.
+
+## Manual verification
+
+Do not score before **1 February 2027 UTC**. NOAA verifies data by month and gives no exact release day. Use the first complete, verified [hourly_height](https://api.tidesandcurrents.noaa.gov/api/prod/responseHelp.html) record for this station, datum and UTC day retrieved after that cutoff. Archive the exact response, retrieval time, query and digest. Require all 24 unique hourly labels, both flags zero and nonnegative sigma with the same numeric checks as above. If missing, flagged or malformed, record the reason and withhold the score. Retain all attempts. No preliminary or imputed targets.
+
+For each baseline compute errors as prediction minus observation, in metres. The primary contrast is mean absolute error of tide minus mean absolute error of persistence. A negative value favours tide, positive favours persistence, zero is a tie. Use exact decimal arithmetic for the contrast. Report signed mean error and root mean square error as secondary summaries and preserve the hourly residuals. Use equal weight for each hour. Report the first eligible score unchanged if NOAA later revises the series. No significance tests or skill extrapolation from correlated hours.
+
+Credit NOAA Center for Operational Oceanographic Products and Services. The [water-level collection](https://doi.org/10.25921/dt9g-2p60) covers observations. The [tide predictions](https://tidesandcurrents.noaa.gov/noaatidepredictions.html?id=8638610) are a separate NOAA product. This registration and its collector remain fixed after issuance.
