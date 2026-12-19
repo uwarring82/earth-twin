@@ -43,7 +43,12 @@ async function check(browser){
   },z);
   const start='2026-12-31T23:59:59Z', midnight='2027-01-01T00:00:00Z';
   await page.clock.setFixedTime(new Date(start));
-  await page.goto(pathToFileURL(join(__dirname,'../dist/index.html')).href);
+  const file=join(__dirname,'../dist/index.html');
+  // Exercise fragment history and project-relative downloads at a Pages-like
+  // path without external requests. Also keep a direct file: run for the ZIP.
+  const hosted=process.env.SOFTWARE!=='1', root='https://example.invalid/earth-twin/';
+  if(hosted)await page.route(root,route=>route.fulfill({path:file,contentType:'text/html; charset=utf-8'}));
+  await page.goto(hosted?root:pathToFileURL(file).href);
   await waitUTC(start);
   assert.ok(await page.locator('#observatory').evaluate(el=>el.hidden));
   await zoom(1);
@@ -180,6 +185,18 @@ async function check(browser){
   await page.locator('[data-layer="solar"][aria-pressed="true"]').waitFor();
   assert.ok(page.url().endsWith('#solar'));
   assert.ok(await page.locator('#entrance').isHidden());
+  if(hosted){
+    const version=require('../data/catalogue.json').version;
+    assert.equal(await page.locator('#package').evaluate(el=>el.href),root+'Earth-Twin-'+version+'.zip');
+    await page.locator('[data-layer="relief"]').tap();
+    assert.equal(page.url(),root+'#relief');
+    await page.goBack();
+    await globe.waitFor();
+    assert.equal(page.url(),root);
+    await page.goForward();
+    await page.locator('[data-layer="relief"][aria-pressed="true"]').waitFor();
+    assert.equal(page.url(),root+'#relief');
+  }
   for(const key of ['water','clouds','relief','chesapeake','valley','motion','spatial','replication','forecast']){
     await page.evaluate(hash=>{location.hash=hash;},key);
     await page.locator('[data-layer="'+key+'"][aria-pressed="true"],#field-'+key).waitFor();

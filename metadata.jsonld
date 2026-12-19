@@ -2,9 +2,9 @@
   "@context": "https://schema.org",
   "@type": "SoftwareSourceCode",
   "name": "Earth Twin",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "dateCreated": "2026-12-18",
-  "description": "Solar geometry, station irradiance, land and seafloor relief, local water levels and monthly satellite cloud fraction with separate observation times and reference frames. Regional studies add SRTM terrain, GOES-16 cloud masks, a tide gauge network and a prospective NOAA baseline comparison. The ET-CM-2 historical holdout compares cloud translation with persistence at two leads. ET-CM-3 tests spatial motion against rigid translation and persistence on previously unused 2023 satellite dates. ET-CM-7 compares three unchanged forecast models at four UTC hours on disjoint 2023 dates. ET-CM-4 failed coverage, ET-CM-5 stopped on metadata and ET-CM-6 lacked fit overlap. All three are unscored.",
+  "description": "A multilingual globe with current UTC illumination, shaded relief and optional satellite clouds opens the Earth Twin Explorer. Solar geometry, station irradiance, land and seafloor relief, local water levels and monthly satellite cloud fraction with separate observation times and reference frames. Regional studies add SRTM terrain, GOES-16 cloud masks, a tide gauge network and a prospective NOAA baseline comparison. The ET-CM-2 historical holdout compares cloud translation with persistence at two leads. ET-CM-3 tests spatial motion against rigid translation and persistence on previously unused 2023 satellite dates. ET-CM-7 compares three unchanged forecast models at four UTC hours on disjoint 2023 dates. ET-CM-4 failed coverage, ET-CM-5 stopped on metadata and ET-CM-6 lacked fit overlap. All three are unscored.",
   "programmingLanguage": [
     "JavaScript",
     "Python"
@@ -122,6 +122,31 @@
       "name": "GOES-16 CONUS clear sky masks for ET-CM-7, Chesapeake region, selected dates in 2023",
       "url": "https://doi.org/10.7289/V5SF2TGP",
       "temporalCoverage": "2023-01-03/2023-12-24"
+    },
+    {
+      "@type": "SoftwareSourceCode",
+      "name": "Earth Phases · Finish III",
+      "url": "https://github.com/uwarring82/earth-phases/tree/7f38f25037d149b95012e8ecac6f89cb37383838"
+    },
+    {
+      "@type": "Dataset",
+      "name": "NOAA NCEI ETOPO 2022 Global Relief Model, ice-surface derivative",
+      "url": "https://doi.org/10.25921/fd45-gt74"
+    },
+    {
+      "@type": "Dataset",
+      "name": "EUMETSAT Geostationary Ring 10.8 µm infrared composite, optional remote imagery",
+      "url": "https://view.eumetsat.int/productviewer/productDetails/mumi%3Aworldcloudmap_ir108"
+    },
+    {
+      "@type": "Dataset",
+      "name": "Natural Earth Physical Labels",
+      "url": "https://www.naturalearthdata.com/downloads/10m-physical-vectors/10m-physical-labels/"
+    },
+    {
+      "@type": "Dataset",
+      "name": "IHO-IOC GEBCO Gazetteer of Undersea Feature Names, www.gebco.net",
+      "url": "https://www.gebco.net/data-products/undersea-feature-names"
     }
   ],
   "codeRepository": "https://github.com/uwarring82/earth-twin",

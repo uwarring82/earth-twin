@@ -1,10 +1,13 @@
-# Earth Twin live entrance · design review, 19 December 2026
+# Earth Twin 0.7.0 · Live globe and Explorer · 19 December 2026
 
-This branch starts at Earth Twin 0.6.0 (`a555d3f`). Run `python3 scripts/build.py`
-and open the generated HTML at its root or `#live`. Existing research fragments
-open the corresponding study directly. Access the studies via **Explorer**
-and return via the **Earth Twin** wordmark. The design review runs on a
-private ChatGPT site. GitHub Pages retains the released version.
+[Earth Twin](https://uwarring82.github.io/earth-twin/) opens on the globe at
+the current UTC. Tap once and select **Explorer** to open the
+[research views](https://uwarring82.github.io/earth-twin/#solar). Select the
+**Earth Twin** wordmark to return. Existing links to studies and station
+times open those views directly.
+
+Run `python3 scripts/build.py` and open `dist/index.html`
+with no fragment or with `#live` for the same entrance locally.
 
 ## What visitors see
 

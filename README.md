@@ -1,16 +1,16 @@
-# Earth Twin 0.6.0
+# Earth Twin 0.7.0
 
-**[Open Earth Twin](https://uwarring82.github.io/earth-twin/)** · **[Four-hour replication](https://uwarring82.github.io/earth-twin/#replication)** · **[Compare three cloud forecasts](https://uwarring82.github.io/earth-twin/#spatial)** · [Research package](https://uwarring82.github.io/earth-twin/Earth-Twin-0.6.0.zip) · [Build revision](https://uwarring82.github.io/earth-twin/revision.txt) · [File checksums](https://uwarring82.github.io/earth-twin/SHA256SUMS)
+**[Live globe](https://uwarring82.github.io/earth-twin/)** · **[Earth Twin Explorer](https://uwarring82.github.io/earth-twin/#solar)** · **[Four-hour replication](https://uwarring82.github.io/earth-twin/#replication)** · **[Compare three cloud forecasts](https://uwarring82.github.io/earth-twin/#spatial)** · [Research package](https://uwarring82.github.io/earth-twin/Earth-Twin-0.7.0.zip) · [Build revision](https://uwarring82.github.io/earth-twin/revision.txt) · [File checksums](https://uwarring82.github.io/earth-twin/SHA256SUMS)
 
-## Live entrance · design branch
+## Live globe
 
-Build locally with `python3 scripts/build.py` and open [the generated page](dist/index.html) with no fragment or with `#live`. The public links above refer to the released site.
+[Open the live globe](https://uwarring82.github.io/earth-twin/), tap once and choose **Explorer**. Select **Earth Twin** in the Explorer header to return to the globe. Links to individual studies open them directly.
 
 The entrance opens on Earth and a UTC clock in **III · Gold on graphite** from Earth Phases. Drag to turn Earth. Pinch or double tap to zoom up to 6×. Clouds fade away between 1.3× and 3×. At close range, up to two faint names identify geological features.
 
 The [catalogue](data/live-names.json) includes 51 features on land and 42 undersea. Labels, controls and globe details automatically use the first supported browser language from English, German, French, Spanish and Simplified Chinese. English is the fallback. The research explorer remains in English.
 
-Tap once to reveal the controls. They fade after four seconds of inactivity. The globe symbol resets the view. The information button shows the date, subsolar point, view centre and sources. **Explorer** opens the research views. Select **Earth Twin** to return.
+Tap once to reveal the controls. They fade after four seconds of inactivity. The globe symbol resets the view. The information button shows the date, subsolar point, view centre and sources.
 
 Illumination follows the device UTC each second, including on return from the background. The independent [infrared layer](docs/live-weather.md) requires a connection. With no valid EUMETSAT image, only the surface is shown. [Entrance design and reproduction](docs/entrance.md) documents the ETOPO 2022 topography and seafloor shading. The entrance never drives the research clocks.
 
@@ -78,7 +78,7 @@ How much of the sunlight recorded by a tracking instrument reaches a horizontal 
 
 Earth Twin follows [Moon Twin’s roadmap](https://github.com/uwarring82/moon-twin/blob/main/docs/roadmap.md) by separating source evidence, model output and visual interpretation.
 
-## Use the instrument
+## Use the research explorer
 
 - Drag the sphere or use the arrow keys to rotate. Select a point by tapping it or pressing Enter at the centre. Home centres the selected point. Zoom with the buttons or the plus and minus keys. The menu beside the place name accepts coordinates. Freiburg and four other city presets use approximate city positions.
 - Choose a date between 2000 and 2030, set UTC as HH:MM or HHMM, scrub the day or press play. A full loop takes 24 seconds. Now reads the device clock once. The sun symbol marks the subsolar point on the visible hemisphere.
@@ -112,10 +112,12 @@ The check replays the cloud forecasts and scores in JavaScript and Python, repro
 
 The [regional handoff](docs/field-handoff.md) links the acquisition runs, remaining source checks and replay commands. The [manual acquisition workflow](.github/workflows/acquire.yml) downloads fresh copies of the 2024 records, static terrain and reference coast. It checks them against the frozen data before offering an artifact. It never issues a new prediction or requests target measurements. The research views and routine tests require no network data access.
 
-The earlier [Earth Twin 0.5.0 research package](https://uwarring82.github.io/earth-twin/Earth-Twin-0.5.0.zip) remains available.
+The earlier [0.5.0 spatial motion](https://uwarring82.github.io/earth-twin/Earth-Twin-0.5.0.zip) and [0.6.0 four-hour replication](https://uwarring82.github.io/earth-twin/Earth-Twin-0.6.0.zip) packages remain available with their original checksums.
 
 ## Reuse and citation
 
-For an internal reference use **Earth Twin contributors (2026), Earth Twin 0.6.0, Earth observatory, research snapshot, 19 December 2026**. Cite the source data separately. NOAA GML SURFRAD data are CC0 1.0. The [observation guide](docs/observations.md) lists both network publications and usage guidance. Solar System Scope / INOVE Earth Day and Earth Night maps are [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), NASA-based, downsampled and converted by Earth Phases, projected and relit here. See [attribution](docs/map.md) for reproduction. No endorsement is implied. No public licence for original code or notes has been assigned. No DOI has been minted.
+For an internal reference use **Earth Twin contributors (2026), Earth Twin 0.7.0, Earth observatory, research snapshot, 19 December 2026**. Cite the source data separately. NOAA GML SURFRAD data are CC0 1.0. The [observation guide](docs/observations.md) lists both network publications and usage guidance. Solar System Scope / INOVE Earth Day and Earth Night maps are [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), NASA-based, downsampled and converted by Earth Phases, projected and relit here. See [attribution](docs/map.md) for reproduction. No endorsement is implied. No public licence for original code or notes has been assigned. No DOI has been minted.
+
+[Live globe sources](docs/entrance.md) include NOAA ETOPO 2022, Natural Earth and the IHO-IOC GEBCO Gazetteer of Undersea Feature Names, www.gebco.net. [EUMETSAT infrared imagery](docs/live-weather.md) is retrieved separately when available.
 
 Credit NOAA NCEI for ETOPO1 and NOAA CO-OPS for gauge 8638610. Credit NASA Earth Observations and the MODIS Atmosphere Science Team at NASA Goddard for the cloud retrievals. For the regional studies also credit NOAA GOES-R Series, NASA JPL SRTMGL1 via ESA STEP and Natural Earth. See the layer notes for reuse terms and exact acquisitions.

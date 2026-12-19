@@ -63,6 +63,17 @@ jobs:
           python3 spatial-release/scripts/release.py
           echo "917855fe9a52de0611fa83c4088f58d399ee45f8d0f37ba5ea29c5217daa42a1  spatial-release/dist/Earth-Twin-0.5.0.zip" | sha256sum -c -
           cp spatial-release/dist/Earth-Twin-0.5.0.zip dist/
+      - name: Restore the four-hour replication package
+        uses: actions/checkout@v6
+        with:
+          ref: a555d3f80631f0dcec71d0baf917974bafde115c
+          path: replication-release
+          persist-credentials: false
+      - name: Verify the original 0.6.0 archive
+        run: |
+          python3 replication-release/scripts/release.py
+          echo "c56779b0ae3ff65c7562421418779e47aec14e4d7ef975aebfc0c70963319fb8  replication-release/dist/Earth-Twin-0.6.0.zip" | sha256sum -c -
+          cp replication-release/dist/Earth-Twin-0.6.0.zip dist/
       - name: Record build revision and file hashes
         run: |
           echo "$GITHUB_SHA" > dist/revision.txt
