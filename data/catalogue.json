@@ -1,10 +1,10 @@
 {
-  "id": "earth-twin-0.5.0",
-  "version": "0.5.0",
+  "id": "earth-twin-0.6.0",
+  "version": "0.6.0",
   "date": "2026-12-19",
   "status": "public research prototype",
   "frame": "Earth-fixed, geodetic latitude and east longitude in degrees. Projected on a sphere for display. Header datum and positional error unknown.",
-  "clock": "UTC minute labels without leap second labels. The radiometer means end on the label, solar projection uses their midpoints. The gauge uses hourly labels. Neither clock dates the global map layers. The regional studies preserve the UTC gauge label and actual scan window separately. The prospective predictions have their own issue and target dates. ET-CM-2 uses two separate scan windows for inputs, then two nominal lead times with exact start differences. ET-CM-3 has its own 2023 calendar, scan times and lead intervals.",
+  "clock": "UTC minute labels without leap second labels. The radiometer means end on the label, solar projection uses their midpoints. The gauge uses hourly labels. Neither clock dates the global map layers. The regional studies preserve the UTC gauge label and actual scan window separately. The prospective predictions have their own issue and target dates. ET-CM-2 uses two separate scan windows for inputs, then two nominal lead times with exact start differences. ET-CM-3 has its own 2023 calendar, scan times and lead intervals. ET-CM-4 through ET-CM-7 use four UTC origins on separate calendars in 2022, 2021, 2024 and 2023. Only ET-CM-7 produced scores.",
   "reuse": "Original software and notes have no public licence assigned. Individual sources retain their respective terms.",
   "entities": [
     {
@@ -478,6 +478,365 @@
         "et-cm3-targets",
         "et-cm3-scores",
         "natural-earth-chesapeake"
+      ]
+    },
+    {
+      "id": "et-cm4-design",
+      "kind": "registration",
+      "files": [
+        "docs/replication-protocol.md",
+        "scripts/replication.cjs",
+        "tests/replication-design.test.cjs",
+        "tests/replication_slots.py",
+        "tests/replication_reference.py"
+      ],
+      "units": "binary masks and percentage points",
+      "url": "https://github.com/uwarring82/earth-twin",
+      "rights": "Original software and notes, no public licence assigned",
+      "limits": "Unchanged ET-CM-3 methods. Balanced calendar requires 36 complete dates at four UTC hours.",
+      "parents": [
+        "et-cm3-design"
+      ]
+    },
+    {
+      "id": "et-cm4-inputs",
+      "kind": "satellite retrieval",
+      "files": [
+        "data/replication/inputs-04-1.json",
+        "data/replication/inputs-04-2.json",
+        "data/replication/inputs-10-1.json",
+        "data/replication/inputs-10-2.json",
+        "data/replication/inputs-16-1.json",
+        "data/replication/inputs-16-2.json",
+        "data/replication/inputs-22-1.json",
+        "data/replication/inputs-22-2.json",
+        "scripts/replication_acquire.py",
+        "scripts/motion_acquire.py",
+        "scripts/acquire_clouds.py"
+      ],
+      "units": "class",
+      "url": "https://doi.org/10.7289/V5SF2TGP",
+      "rights": "NOAA federal data, public domain in the United States",
+      "limits": "Each available pair is archived independently. Only full dates enter scoring.",
+      "parents": [
+        "et-cm4-design",
+        "goes16-chesapeake-20240101"
+      ]
+    },
+    {
+      "id": "et-cm4-predictions",
+      "kind": "sealed forecasts",
+      "files": [
+        "data/replication/predictions-04-1.json",
+        "data/replication/predictions-04-2.json",
+        "data/replication/predictions-10-1.json",
+        "data/replication/predictions-10-2.json",
+        "data/replication/predictions-16-1.json",
+        "data/replication/predictions-16-2.json",
+        "data/replication/predictions-22-1.json",
+        "data/replication/predictions-22-2.json"
+      ],
+      "units": "class and grid cells per nominal 30 min",
+      "url": "https://github.com/uwarring82/earth-twin",
+      "rights": "Original software and notes, no public licence assigned",
+      "limits": "Forecasts are derived from two earlier scans per origin. Persistence repeats the origin mask.",
+      "parents": [
+        "et-cm4-design",
+        "et-cm4-inputs"
+      ]
+    },
+    {
+      "id": "et-cm4-manifest",
+      "kind": "forecast commitment",
+      "files": [
+        "data/replication/manifest.json"
+      ],
+      "units": "SHA-256",
+      "url": "https://github.com/uwarring82/earth-twin",
+      "rights": "Original software and notes, no public licence assigned",
+      "limits": "GitHub records project order on a public historical archive.",
+      "parents": [
+        "et-cm4-design",
+        "et-cm4-inputs",
+        "et-cm4-predictions"
+      ]
+    },
+    {
+      "id": "et-cm4-targets",
+      "kind": "held-out satellite retrieval",
+      "files": [
+        "data/replication/targets-04-1.json",
+        "data/replication/targets-04-2.json",
+        "data/replication/targets-10-1.json",
+        "data/replication/targets-10-2.json",
+        "data/replication/targets-16-1.json",
+        "data/replication/targets-16-2.json",
+        "data/replication/targets-22-1.json",
+        "data/replication/targets-22-2.json"
+      ],
+      "units": "class",
+      "url": "https://doi.org/10.7289/V5SF2TGP",
+      "rights": "NOAA federal data, public domain in the United States",
+      "limits": "Retrieved separately after verifying the forecast manifest. Classification and scan timing carry uncertainty.",
+      "parents": [
+        "et-cm4-design",
+        "goes16-chesapeake-20240101"
+      ]
+    },
+    {
+      "id": "et-cm4-support",
+      "kind": "withheld verification",
+      "files": [
+        "data/replication/support.json",
+        "scripts/replication_support.py",
+        "docs/replication-withheld.md"
+      ],
+      "units": "valid cells",
+      "url": "https://github.com/uwarring82/earth-twin",
+      "rights": "Original software and notes, no public licence assigned",
+      "limits": "An eligible case had zero common support. No performance estimates.",
+      "parents": [
+        "et-cm4-manifest",
+        "et-cm4-targets"
+      ]
+    },
+    {
+      "id": "et-cm5-design",
+      "kind": "registration",
+      "files": [
+        "docs/repeat-protocol.md",
+        "scripts/repeat.cjs",
+        "tests/repeat-design.test.cjs",
+        "tests/repeat_slots.py",
+        "tests/repeat_reference.py",
+        "scripts/repeat_acquire.py",
+        "docs/repeat-stopped.md"
+      ],
+      "units": "binary masks and percentage points",
+      "url": "https://github.com/uwarring82/earth-twin",
+      "rights": "Original software and notes, no public licence assigned",
+      "limits": "Stopped before any forecasts or target access. Source metadata disagreed with the anchor on the first input in all four hours.",
+      "parents": [
+        "et-cm4-design"
+      ]
+    },
+    {
+      "id": "et-cm6-design",
+      "kind": "registration",
+      "files": [
+        "docs/multihour-protocol.md",
+        "scripts/multihour.cjs",
+        "tests/multihour-design.test.cjs",
+        "tests/multihour_slots.py",
+        "tests/multihour_reference.py"
+      ],
+      "units": "binary masks and percentage points",
+      "url": "https://github.com/uwarring82/earth-twin",
+      "rights": "Original software and notes, no public licence assigned",
+      "limits": "Disjoint dates in the 2024 anchor year. Empty scans must have zero valid cells on the entire extracted grid.",
+      "parents": [
+        "et-cm5-design"
+      ]
+    },
+    {
+      "id": "et-cm6-inputs",
+      "kind": "satellite retrieval",
+      "files": [
+        "data/multihour/inputs-04-1.json",
+        "data/multihour/inputs-04-2.json",
+        "data/multihour/inputs-10-1.json",
+        "data/multihour/inputs-10-2.json",
+        "data/multihour/inputs-16-1.json",
+        "data/multihour/inputs-16-2.json",
+        "data/multihour/inputs-22-1.json",
+        "data/multihour/inputs-22-2.json",
+        "scripts/multihour_acquire.py",
+        "scripts/motion_acquire.py",
+        "scripts/acquire_clouds.py"
+      ],
+      "units": "class",
+      "url": "https://doi.org/10.7289/V5SF2TGP",
+      "rights": "NOAA federal data, public domain in the United States",
+      "limits": "Each available pair is archived independently. Only full dates enter scoring.",
+      "parents": [
+        "et-cm6-design",
+        "goes16-chesapeake-20240101"
+      ]
+    },
+    {
+      "id": "et-cm6-predictions",
+      "kind": "partial forecast archive",
+      "files": [
+        "data/multihour/predictions-04-1.json",
+        "data/multihour/predictions-04-2.json",
+        "data/multihour/predictions-10-1.json",
+        "data/multihour/predictions-10-2.json",
+        "data/multihour/predictions-16-1.json",
+        "data/multihour/predictions-16-2.json",
+        "data/multihour/predictions-22-1.json",
+        "docs/multihour-stopped.md",
+        "tests/multihour-stopped.test.cjs"
+      ],
+      "units": "class and grid cells per nominal 30 min",
+      "url": "https://github.com/uwarring82/earth-twin",
+      "rights": "Original software and notes, no public licence assigned",
+      "limits": "Insufficient overlap stopped the second half of the 22 UTC batch. No forecast commitment, targets or scores.",
+      "parents": [
+        "et-cm6-design",
+        "et-cm6-inputs"
+      ]
+    },
+    {
+      "id": "et-cm7-design",
+      "kind": "registration",
+      "files": [
+        "docs/balanced-protocol.md",
+        "scripts/balanced.cjs",
+        "tests/balanced-design.test.cjs",
+        "tests/balanced_slots.py",
+        "tests/balanced_reference.py"
+      ],
+      "units": "binary masks and percentage points",
+      "url": "https://github.com/uwarring82/earth-twin",
+      "rights": "Original software and notes, no public licence assigned",
+      "limits": "Disjoint dates in 2023. A missing cell anywhere on a sampled grid excludes the entire date. Complete dates may select specific conditions.",
+      "parents": [
+        "et-cm6-design"
+      ]
+    },
+    {
+      "id": "et-cm7-inputs",
+      "kind": "satellite retrieval",
+      "files": [
+        "data/balanced/inputs-04-1.json",
+        "data/balanced/inputs-04-2.json",
+        "data/balanced/inputs-10-1.json",
+        "data/balanced/inputs-10-2.json",
+        "data/balanced/inputs-16-1.json",
+        "data/balanced/inputs-16-2.json",
+        "data/balanced/inputs-22-1.json",
+        "data/balanced/inputs-22-2.json",
+        "scripts/balanced_acquire.py",
+        "scripts/motion_acquire.py",
+        "scripts/acquire_clouds.py"
+      ],
+      "units": "class",
+      "url": "https://doi.org/10.7289/V5SF2TGP",
+      "rights": "NOAA federal data, public domain in the United States",
+      "limits": "Each available pair is archived independently. Only full dates enter scoring.",
+      "parents": [
+        "et-cm7-design",
+        "goes16-chesapeake-20240101"
+      ]
+    },
+    {
+      "id": "et-cm7-predictions",
+      "kind": "sealed forecasts",
+      "files": [
+        "data/balanced/predictions-04-1.json",
+        "data/balanced/predictions-04-2.json",
+        "data/balanced/predictions-10-1.json",
+        "data/balanced/predictions-10-2.json",
+        "data/balanced/predictions-16-1.json",
+        "data/balanced/predictions-16-2.json",
+        "data/balanced/predictions-22-1.json",
+        "data/balanced/predictions-22-2.json"
+      ],
+      "units": "class and grid cells per nominal 30 min",
+      "url": "https://github.com/uwarring82/earth-twin",
+      "rights": "Original software and notes, no public licence assigned",
+      "limits": "Forecasts are derived from two earlier scans per origin. Persistence balanceds the origin mask.",
+      "parents": [
+        "et-cm7-design",
+        "et-cm7-inputs"
+      ]
+    },
+    {
+      "id": "et-cm7-manifest",
+      "kind": "forecast commitment",
+      "files": [
+        "data/balanced/manifest.json"
+      ],
+      "units": "SHA-256",
+      "url": "https://github.com/uwarring82/earth-twin",
+      "rights": "Original software and notes, no public licence assigned",
+      "limits": "GitHub records project order on a public historical archive.",
+      "parents": [
+        "et-cm7-design",
+        "et-cm7-inputs",
+        "et-cm7-predictions"
+      ]
+    },
+    {
+      "id": "et-cm7-targets",
+      "kind": "held-out satellite retrieval",
+      "files": [
+        "data/balanced/targets-04-1.json",
+        "data/balanced/targets-04-2.json",
+        "data/balanced/targets-10-1.json",
+        "data/balanced/targets-10-2.json",
+        "data/balanced/targets-16-1.json",
+        "data/balanced/targets-16-2.json",
+        "data/balanced/targets-22-1.json",
+        "data/balanced/targets-22-2.json"
+      ],
+      "units": "class",
+      "url": "https://doi.org/10.7289/V5SF2TGP",
+      "rights": "NOAA federal data, public domain in the United States",
+      "limits": "Retrieved separately after verifying the forecast manifest. Classification and scan timing carry uncertainty.",
+      "parents": [
+        "et-cm7-design",
+        "goes16-chesapeake-20240101"
+      ]
+    },
+    {
+      "id": "et-cm7-transfer",
+      "kind": "acquisition log extract",
+      "files": [
+        "data/balanced/transfer.json"
+      ],
+      "units": "UTC, source key and SHA-256",
+      "url": "https://github.com/uwarring82/earth-twin/actions/runs/50476587587/job/155749519998",
+      "rights": "NOAA source metadata and project log extract",
+      "limits": "First 66 completed object transfers before a connection ended early. No complete files were produced by this job.",
+      "parents": [
+        "et-cm7-manifest"
+      ]
+    },
+    {
+      "id": "et-cm7-scores",
+      "kind": "registered historical comparison",
+      "files": [
+        "data/balanced/scores.json",
+        "docs/replication-results.md",
+        "docs/replication-handoff.md"
+      ],
+      "units": "fractions and percentage points",
+      "url": "https://github.com/uwarring82/earth-twin",
+      "rights": "Original software and notes, no public licence assigned",
+      "limits": "Hours contribute equally within each date. Correlated observations, one region and one year.",
+      "parents": [
+        "et-cm7-manifest",
+        "et-cm7-targets",
+        "et-cm7-transfer"
+      ]
+    },
+    {
+      "id": "et-cm7-panel",
+      "kind": "display and inspection",
+      "files": [
+        "src/replication-view.html",
+        "src/replication-view.js",
+        "src/replication-view.css",
+        "tests/replication-panel.test.cjs",
+        "tests/replication-archive.test.cjs"
+      ],
+      "units": "percent and percentage points",
+      "url": "https://github.com/uwarring82/earth-twin",
+      "rights": "Original software and notes, no public licence assigned",
+      "limits": "Quarterly panels show stored results. Excluded days contribute to no means.",
+      "parents": [
+        "et-cm7-scores"
       ]
     }
   ]

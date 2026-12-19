@@ -52,6 +52,17 @@ jobs:
           python3 cloud-release/scripts/release.py
           echo "9ff9f6184f19d1e88140fcead060bad1173665fbc7adc6d3e8dae58fd1072be0  cloud-release/dist/Earth-Twin-0.4.0.zip" | sha256sum -c -
           cp cloud-release/dist/Earth-Twin-0.4.0.zip dist/
+      - name: Restore the spatial cloud comparison package
+        uses: actions/checkout@v6
+        with:
+          ref: 7fa8c6fef1a4f69012799650482b4ba1a920182d
+          path: spatial-release
+          persist-credentials: false
+      - name: Verify the original 0.5.0 archive
+        run: |
+          python3 spatial-release/scripts/release.py
+          echo "917855fe9a52de0611fa83c4088f58d399ee45f8d0f37ba5ea29c5217daa42a1  spatial-release/dist/Earth-Twin-0.5.0.zip" | sha256sum -c -
+          cp spatial-release/dist/Earth-Twin-0.5.0.zip dist/
       - name: Record build revision and file hashes
         run: |
           echo "$GITHUB_SHA" > dist/revision.txt

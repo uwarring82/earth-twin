@@ -1,0 +1,75 @@
+<section id="field-replication" hidden aria-labelledby="rcTitle">
+  <div class="rcBar">
+    <div>
+      <div class="overline">Chesapeake Bay · GOES-16 · 2023 replication · ET-CM-7</div>
+      <h1 id="rcTitle">Cloud motion at four UTC hours</h1>
+    </div>
+    <div class="rcTools">
+      <div class="rcSwitch" role="group" aria-label="Forecast lead">
+        <button id="rc60" aria-pressed="true" aria-label="60 minutes, primary lead">60 min</button>
+        <button id="rc30" aria-pressed="false" aria-label="30 minutes, secondary lead">30 min</button>
+      </div>
+      <div class="rcSwitch" role="group" aria-label="Compare spatial motion with">
+        <button id="rcRigid" aria-pressed="true">vs rigid</button>
+        <button id="rcStay" aria-pressed="false">vs persistence</button>
+      </div>
+    </div>
+  </div>
+  <div class="rcSummary" aria-live="polite">
+    <div>
+      <div class="overline" id="rcScope"></div>
+      <div class="rcRates" id="rcMeans"></div>
+    </div>
+    <div>
+      <span id="rcContrast"></span>
+      <strong id="rcMean"></strong>
+      <small id="rcMedian"></small>
+    </div>
+    <div>
+      <span>Days spatial motion won</span>
+      <strong id="rcWins"></strong>
+      <small id="rcOther"></small>
+    </div>
+  </div>
+  <p class="note">The primary test compares spatial and rigid motion at 60 minutes. Each date has equal weight, with four equally weighted forecasts per date.</p>
+  <div class="rcLayout">
+    <div class="rcCalendar">
+      <div class="rcBar">
+        <h2>Error differences <small>pp</small></h2>
+        <div class="rcSwitch" id="rcPeriods" role="group" aria-label="Months in 2023"></div>
+      </div>
+      <div class="rcKey">
+        <span class="rcLow">− Spatial better</span><span id="rcPositive" class="rcHigh"></span><span>— Excluded</span>
+      </div>
+      <div id="rcMatrix" role="group" aria-label="Forecast differences by date and origin hour in UTC"></div>
+      <p class="note">Select a cell to inspect a forecast. Values show spatial error minus the benchmark in percentage points. Darker cells are closer to zero.</p>
+    </div>
+    <div class="rcInspect">
+      <h2>Selected forecast</h2>
+      <div class="rcTools">
+        <select id="rcDate" aria-label="Forecast date"></select>
+        <select id="rcHour" aria-label="Nominal origin in UTC"></select>
+      </div>
+      <div aria-live="polite" aria-atomic="true">
+        <p id="rcTime"></p>
+        <div class="rcRates" id="rcErrors"></div>
+        <div class="rcBar rcResult"><span id="rcCaseLabel"></span><b id="rcDifference"></b></div>
+        <p class="note" id="rcChange"></p>
+        <p class="note" id="rcCoverage"></p>
+      </div>
+    </div>
+    <div class="rcHours">
+      <h2>Results by forecast hour</h2>
+      <p class="note" id="rcHourScope"></p>
+      <div id="rcHourly"></div>
+    </div>
+    <div class="rcMethods">
+      <h2>What changed?</h2>
+      <p class="note">This test uses the same three methods as ET-CM-3 on different dates in 2023. Spatial motion estimates twelve local shifts. Rigid motion shifts the whole mask once per step. Persistence repeats the last mask.</p>
+      <p class="note">Error is the area-weighted share of common cells that disagree with the withheld satellite mask. Only dates with complete scans qualify. This historical comparison cannot establish future skill. See the <a href="https://github.com/uwarring82/earth-twin/blob/main/docs/replication-results.md">full results</a>.</p>
+      <p class="note">The <a href="https://github.com/uwarring82/earth-twin/blob/main/docs/replication-withheld.md">2022 comparison (ET-CM-4)</a> closed without a score because a target had no usable cells. The <a href="https://github.com/uwarring82/earth-twin/blob/main/docs/repeat-stopped.md">2021 comparison (ET-CM-5)</a> stopped during input metadata checks. The <a href="https://github.com/uwarring82/earth-twin/blob/main/docs/multihour-stopped.md">2024 comparison (ET-CM-6)</a> stopped because the rigid fit lacked sufficient input overlap.</p>
+      <details id="rcOmissions"><summary id="rcGapHeading"></summary><div id="rcGaps"></div></details>
+      <button id="rcCSV" class="action">{{download}}Export both leads</button>
+    </div>
+  </div>
+</section>

@@ -1,5 +1,7 @@
 # Spatial cloud-motion handoff · Earth Twin 0.5.0 · 19 December 2026
 
+The [four-hour replication](replication-handoff.md) follows this study and preserves its results separately.
+
 **ET-CM-3 is complete.** The [results and acquisition chronology](spatial-results.md) describe all 23 retained dates and the March exclusion. Preserve the [protocol](spatial-protocol.md), the [public predictions](https://github.com/uwarring82/earth-twin/commit/c3c4da05d36423a5c49272fec621c238462ad920) and the [first verification archive](https://github.com/uwarring82/earth-twin/commit/189724d802805233acd4f4b3371df9fb8098c90d). All 24 requested dates are now considered seen. Do not treat them as fresh holdouts.
 
 ## Reproduce the comparison offline

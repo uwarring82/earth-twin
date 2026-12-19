@@ -5,6 +5,7 @@ function fieldView(data,{save,icon,signed,coord}){
   const {sky,gauges,coast,forecast}=data, stations=gauges.stations;
   const bay=Bay.create(data);
   const valley=valleyView(data,save);
+  const replication=replicationView(data,{save,signed});
   const spatial=spatialView(data,{save,signed,coord});
   const motion=motionView(data,{save,icon,signed,coord});
   const fmt=h=>String(h).padStart(2,'0')+':00';
@@ -153,6 +154,7 @@ function fieldView(data,{save,icon,signed,coord}){
     if(view==='valley')valley.update();
     if(view==='motion')motion.update();
     if(view==='spatial')spatial.update();
+    if(view==='replication')replication.update();
   }
   function show(key){
     stop();view=key;
@@ -167,6 +169,7 @@ function fieldView(data,{save,icon,signed,coord}){
     if(view==='forecast')return {view,source:forecast.id,issued:forecast.issued,target:forecast.target,datum:forecast.datum,units:'m',predictions:forecast.hours[lead]};
     if(view==='motion')return motion.snapshot();
     if(view==='spatial')return spatial.snapshot();
+    if(view==='replication')return replication.snapshot();
     if(view==='valley')return {view,...valley.snapshot()};
     return null;
   }

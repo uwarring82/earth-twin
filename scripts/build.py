@@ -39,22 +39,36 @@ def spatial():
             lead.update(mask=forecast['mask'], spatial=forecast['spatial'], target=target)
     return scores
 
+def replication():
+    # ET-CM-4, ET-CM-5 and ET-CM-6 stopped. Only the 2023 replication
+    # supplies scores to the explorer. Full masks stay in the research ZIP.
+    scores = data('balanced/scores')
+    assert scores['id'] == 'et-cm7-scores'
+    assert scores['primaryMinutes'] == 60 and scores['primaryComparator'] == 'rigid'
+    assert [o['hour'] for o in scores['hourly']] == [4, 10, 16, 22]
+    assert len(scores['days']) >= 36
+    dates = [d['date'] for d in scores['days'] + scores['exclusions']]
+    assert sorted(dates) == [f'2023-{m:02}-{d:02}' for m in range(1,13) for d in (3,10,17,24)]
+    return scores
+
 def render():
     maps={k:'data:image/webp;base64,'+base64.b64encode((root/f'data/map-{k}.webp').read_bytes()).decode() for k in ['day','night']}
     evidence={k:data(k) for k in ['observations','solar-benchmarks','maps','terrain','water','clouds','coast','sky','gauges','forecast','dem']}
     evidence['catalogue']=data('catalogue')
     evidence['motion']=motion()
     evidence['spatial']=spatial()
+    evidence['replication']=replication()
     source=read('src/index.html').replace('<!--EVIDENCE-->',read('src/evidence.html'))
     source=source.replace('<!--LAYERPANEL-->',read('src/layer-panel.html'))
     source=source.replace('<!--FIELDS-->',read('src/fields.html')).replace('<!--VALLEY-->',read('src/valley.html'))
     source=source.replace('<!--MOTION-->',read('src/motion-view.html'))
     source=source.replace('<!--SPATIAL-->',read('src/spatial-view.html'))
+    source=source.replace('<!--REPLICATION-->',read('src/replication-view.html'))
     source=re.sub(r'\{\{([a-z-]+)\}\}',r'<svg class="icon" aria-hidden="true"><use href="#\1"/></svg>',source)
     script='const ASSETS='+json.dumps(maps)+', EVIDENCE='+json.dumps(evidence,ensure_ascii=False).replace('<','\\u003c')+';\n'
-    script+='\n'.join(read('src/'+s+'.js') for s in ['solar','closure','model','terrain','water','clouds','environment','projection','globe','charts','atlas','bay','valley','motion-view','spatial-view','fields','app'])
+    script+='\n'.join(read('src/'+s+'.js') for s in ['solar','closure','model','terrain','water','clouds','environment','projection','globe','charts','atlas','bay','valley','motion-view','spatial-view','replication-view','fields','app'])
     assert '</script' not in script.lower()
-    return source.replace('/*STYLES*/', '\n'.join(read('src/'+s+'.css') for s in ['look','fields','valley','motion-view','spatial-view'])).replace('/*BUNDLE*/',script)
+    return source.replace('/*STYLES*/', '\n'.join(read('src/'+s+'.css') for s in ['look','fields','valley','motion-view','spatial-view','replication-view'])).replace('/*BUNDLE*/',script)
 if __name__ == '__main__':
     (root/'dist').mkdir(exist_ok=True)
     (root/'dist/index.html').write_bytes(render().encode())
