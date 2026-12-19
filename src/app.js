@@ -223,7 +223,7 @@ for(let k=0;k<640;k++){
 }
 function openStationHash(){
   const key=location.hash.slice(1);
-  if(['chesapeake','valley','forecast'].includes(key)){setField(key);return true;}
+  if(['chesapeake','valley','motion','forecast'].includes(key)){setField(key);return true;}
   if(['water','relief','clouds','solar'].includes(key)){chooseLayer(key,true);return true;}
   const requested=Model.stationMinute(location.hash);
   if(requested===null)return false;

@@ -5,6 +5,7 @@ function fieldView(data,{save,icon,signed,coord}){
   const {sky,gauges,coast,forecast}=data, stations=gauges.stations;
   const bay=Bay.create(data);
   const valley=valleyView(data,save);
+  const motion=motionView(data,{save,icon,signed,coord});
   const fmt=h=>String(h).padStart(2,'0')+':00';
   const unit=v=>v==null?'—':signed(v,3)+' m';
   const classes=['Clear','Cloudy'];
@@ -149,6 +150,7 @@ function fieldView(data,{save,icon,signed,coord}){
     if(view==='chesapeake')renderBay();
     if(view==='forecast')renderTide();
     if(view==='valley')valley.update();
+    if(view==='motion')motion.update();
   }
   function show(key){
     stop();view=key;
@@ -161,6 +163,7 @@ function fieldView(data,{save,icon,signed,coord}){
   function snapshot(){
     if(view==='chesapeake')return {...bay.snapshot(hour,selected,cell),coast:$('showCoast').checked};
     if(view==='forecast')return {view,source:forecast.id,issued:forecast.issued,target:forecast.target,datum:forecast.datum,units:'m',predictions:forecast.hours[lead]};
+    if(view==='motion')return motion.snapshot();
     if(view==='valley')return {view,...valley.snapshot()};
     return null;
   }

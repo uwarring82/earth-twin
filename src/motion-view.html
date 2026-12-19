@@ -1,0 +1,61 @@
+<section id="field-motion" hidden aria-labelledby="cmTitle">
+  <div class="cmTop">
+    <div>
+      <div class="overline">Chesapeake Bay · GOES-16 · Historical holdout</div>
+      <h1 id="cmTitle">Cloud motion vs persistence</h1>
+    </div>
+    <div class="cmControls">
+      <select id="cmDate" aria-label="Observation date"></select>
+      <div id="cmLeads" role="group" aria-label="Nominal forecast lead">
+        <button id="cm60" aria-pressed="true" aria-label="60 minutes, primary">60 min</button>
+        <button id="cm30" aria-pressed="false" aria-label="30 minutes, secondary">30 min</button>
+      </div>
+    </div>
+  </div>
+  <div class="cmResult" aria-live="polite" aria-atomic="true">
+    <div><strong id="cmScope"></strong><small id="cmScopeHint"></small></div>
+    <div><strong id="cmMeanMotion"></strong><small>Motion error</small></div>
+    <div><strong id="cmMeanStay"></strong><small>Persistence error</small></div>
+    <div><strong id="cmMeanDiff"></strong><small>Motion minus persistence</small></div>
+  </div>
+  <div class="cmStrip">
+    <h2 id="cmDay"></h2>
+    <div class="cmOptions">
+      <label><input id="cmErrors" type="checkbox" checked>Highlight errors</label>
+      <label><input id="cmCoast" type="checkbox" checked>Coast</label>
+    </div>
+  </div>
+  <div class="cmMaps" id="cmMaps"></div>
+  <div class="cmKey">
+    <span><i></i>Clear</span><span><i></i>Cloudy</span>
+    <span id="cmMissKey"><i></i>Missed cloud</span>
+    <span id="cmFalseKey"><i></i>False cloud</span>
+    <span id="cmOutKey"><i></i>Excluded</span>
+    <span id="cmCoverage"></span>
+  </div>
+  <p class="note" id="cmInspect" aria-live="polite"></p>
+  <div class="cmAnalysis">
+    <div>
+      <h2>Which method had less error?</h2>
+      <p id="cmWins" class="note"></p>
+      <p class="note">Select a date. Bars show motion minus persistence in percentage points.</p>
+      <div class="cmScale"><span>Motion lower ↓</span><span>Persistence lower ↑</span></div>
+      <div id="cmDates" role="group" aria-label="Daily error differences, motion minus persistence"></div>
+      <p id="cmWhy" class="note"></p>
+      <p class="note">8 January lacked a qualifying 16:00 input scan. Both leads use the remaining 11 dates.</p>
+    </div>
+    <div>
+      <h2>What moved?</h2>
+      <p class="note" id="cmShift"></p>
+      <p class="note" id="cmBalance"></p>
+      <p class="note">Persistence keeps the last mask fixed. Both forecasts use the same test cells. Error is the latitude-weighted share of cells disagreeing with GOES. Both classes include probable detections.</p>
+      <details>
+        <summary>Scan windows and scoring</summary>
+        <p id="cmWindows"></p>
+        <p>The 16:00 UTC origin and forecast leads are nominal. Scan times apply to the scene. The motion estimate translates a pattern across a fixed grid. It cannot measure wind or model clouds forming or dissipating.</p>
+        <p>Each date carries equal weight. The 60-minute lead is primary and 30 minutes is secondary. These archived cases alone cannot establish performance in future weather.</p>
+      </details>
+      <button id="cmCSV" class="action">{{download}}Export both leads</button>
+    </div>
+  </div>
+</section>

@@ -2,9 +2,9 @@
   "@context": "https://schema.org",
   "@type": "SoftwareSourceCode",
   "name": "Earth Twin",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "dateCreated": "2026-12-18",
-  "description": "Solar geometry, station irradiance, land and seafloor relief, local water levels and monthly satellite cloud fraction with separate observation times and reference frames. Regional studies add SRTM terrain, GOES-16 cloud masks, a tide gauge network and a prospective NOAA baseline comparison.",
+  "description": "Solar geometry, station irradiance, land and seafloor relief, local water levels and monthly satellite cloud fraction with separate observation times and reference frames. Regional studies add SRTM terrain, GOES-16 cloud masks, a tide gauge network and a prospective NOAA baseline comparison. The ET-CM-2 historical holdout compares cloud translation with persistence at two leads.",
   "programmingLanguage": [
     "JavaScript",
     "Python"
@@ -92,6 +92,12 @@
       "name": "NOAA tide predictions and persistence for Sewells Point",
       "url": "https://tidesandcurrents.noaa.gov/noaatidepredictions.html?id=8638610",
       "temporalCoverage": "2026-12-20"
+    },
+    {
+      "@type": "Dataset",
+      "name": "GOES-16 CONUS clear sky masks for ET-CM-2, Chesapeake region, selected dates in 2024",
+      "url": "https://doi.org/10.7289/V5SF2TGP",
+      "temporalCoverage": "2024-01-08/2024-12-08"
     }
   ],
   "codeRepository": "https://github.com/uwarring82/earth-twin",

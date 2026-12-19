@@ -30,6 +30,17 @@ jobs:
           python3 previous/scripts/release.py
           echo "3e9fd2b3b637e62b6998d8d3e7eb14c58f6fb486e3daba21dcdc3930e3b300e4  previous/dist/Earth-Twin-0.2.0.zip" | sha256sum -c -
           cp previous/dist/Earth-Twin-0.2.0.zip dist/
+      - name: Restore the field studies package
+        uses: actions/checkout@v6
+        with:
+          ref: a556346311eca4ff8d04ead31628d9421e1dee0b
+          path: fields-release
+          persist-credentials: false
+      - name: Verify the original 0.3.0 archive
+        run: |
+          python3 fields-release/scripts/release.py
+          echo "878ba529ff39742246bf3e766990ce22e9298a0cef1b15f4209618e913be32c5  fields-release/dist/Earth-Twin-0.3.0.zip" | sha256sum -c -
+          cp fields-release/dist/Earth-Twin-0.3.0.zip dist/
       - name: Record build revision and file hashes
         run: |
           echo "$GITHUB_SHA" > dist/revision.txt
