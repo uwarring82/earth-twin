@@ -11,6 +11,7 @@ import math
 from pathlib import Path
 import re
 import time
+from urllib.error import HTTPError
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 
@@ -33,13 +34,22 @@ def source(station, date, archive):
     for attempt in range(3):
         try:
             request = Request(url, headers={'User-Agent': 'EarthTwin/0.3 (research data acquisition)'})
-            with urlopen(request, timeout=25) as response:
-                raw = response.read(50000)
+            try:
+                with urlopen(request, timeout=25) as response:
+                    raw = response.read(50000)
+                    status = response.status
+            except HTTPError as exc:
+                if station != '8638863' or exc.code != 400:
+                    raise
+                # Bridge Tunnel has no published NAVD88 tie. Keep the
+                # server response, without silently switching datum.
+                with exc:
+                    raw = exc.read(50000)
+                    status = exc.code
             text = raw.decode('utf-8')
-            parsed = json.loads(text)
-            if 'error' in parsed and attempt < 2:
-                raise ValueError(parsed['error'])
-            return dict(url=url, retrieved=dt.datetime.now(dt.timezone.utc).isoformat(timespec='seconds'),
+            if status == 200 and 'error' in json.loads(text) and attempt < 2:
+                raise ValueError(json.loads(text)['error'])
+            return dict(url=url, httpStatus=status, retrieved=dt.datetime.now(dt.timezone.utc).isoformat(timespec='seconds'),
                         sha256=hashlib.sha256(raw).hexdigest(), raw=text)
         except (OSError, ValueError) as err:
             if attempt == 2:
@@ -92,6 +102,10 @@ def compute(archive):
     stations, excluded = [], []
     for station in NETWORK:
         record = source(station, DAY, archive)
+        if record['httpStatus'] == 400:
+            excluded.append(dict(id=station, reason='NOAA HTTP 400 for NAVD request', **record))
+            print('Excluded', station, record['raw'][:300])
+            continue
         body = json.loads(record['raw'])
         if 'error' in body:
             if station == NETWORK[0]:
@@ -109,6 +123,8 @@ def compute(archive):
     key = previous['code']
     response = source(key, old['date'], archive)
     historical = extract(key, old['date'], response)
+    if max(abs(historical[k] - previous[k]) for k in ('lat', 'lon')) > 0.001:
+        raise ValueError('Station coordinates differ from the 2016 archive by more than 0.001 degree')
     changed = []
     for s, row in zip(historical['samples'], previous['rows'], strict=True):
         if [s['hour']*60, s['level'], s['flags'], s['sigma']] != row:
@@ -131,7 +147,7 @@ def main():
     archive = None
     if args.replay:
         old = json.loads(args.replay.read_text())
-        archive = {row['url']: {k: row[k] for k in ('url', 'retrieved', 'sha256', 'raw')}
+        archive = {row['url']: {k: row[k] for k in ('url', 'httpStatus', 'retrieved', 'sha256', 'raw')}
                    for row in old['stations'] + old['excluded'] + [old['comparison']]}
     content = json.dumps(compute(archive), ensure_ascii=True, allow_nan=False, separators=(',', ':'))
     args.output.write_text(content + '\n', encoding='utf-8')

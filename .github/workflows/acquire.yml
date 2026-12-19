@@ -26,6 +26,9 @@ jobs:
       - name: Subsample NASA SRTM
         if: always()
         run: python3 scripts/acquire_dem.py
+      - name: Extract Natural Earth coastline for orientation
+        if: always()
+        run: python3 scripts/acquire_coast.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -34,5 +37,6 @@ jobs:
             data/dem.json
             data/sky.json
             data/gauges.json
+            data/coast.json
           retention-days: 7
           if-no-files-found: error
