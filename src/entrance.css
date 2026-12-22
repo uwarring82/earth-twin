@@ -104,3 +104,11 @@ body.live{overflow:hidden;overscroll-behavior:none;background:#222223}
 #liveDetails dl{grid-template-columns:minmax(0,1fr) minmax(0,1.55fr)}
 #liveDetails dt,#liveDetails dd,#liveDetails pre{overflow-wrap:anywhere}
 #liveDetails:lang(zh) :is(p,summary){line-height:1.75}
+
+#entrance .liveBottom>a[href="#place/point-nemo"]{margin-left:auto;margin-right:28px}
+@media(max-width:699px) and (orientation:portrait){
+  #entrance .liveBottom>a[href="#place/point-nemo"]{margin:0}
+  #entrance .liveBottom{flex-wrap:wrap;gap:12px}
+  #entrance .liveZoom{position:static;transform:none;margin-left:auto}
+  #entrance .liveBottom>a{flex:1 1 40%;justify-content:center}
+}

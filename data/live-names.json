@@ -1,4 +1,5 @@
 [
+  {"lat":-49.0025795,"lon":-123.3918598,"angle":0,"sea":true,"names":{"en":"Point Nemo","de":"Point Nemo","fr":"Point Nemo","es":"Point Nemo","zh-Hans":"尼莫点"},"source":"https://www.lukatela.com/pointNemoRevisited/"},
   {"lat":30,"lon":52,"angle":19,"sea":false,"names":{"en":"Zagros Mountains","de":"Zagrosgebirge","fr":"Monts Zagros","es":"Montes Zagros","zh-Hans":"扎格罗斯山脉"},"source":"https://science.nasa.gov/earth/earth-observatory/ridges-and-valleys-of-the-zagros-mountains-150811/"},
   {"lat":28.5,"lon":84,"angle":7,"sea":false,"names":{"en":"Himalaya","de":"Himalaya","fr":"Himalaya","es":"Himalaya","zh-Hans":"喜马拉雅山脉"},"source":"https://science.nasa.gov/earth/earth-observatory/dhaulagiri-himalaya-1376/"},
   {"lat":13,"lon":41,"angle":-14,"sea":false,"names":{"en":"Afar Depression","de":"Afar-Senke","fr":"Dépression de l’Afar","es":"Depresión de Afar","zh-Hans":"阿法尔洼地"},"source":"https://science.nasa.gov/earth/earth-observatory/curiosities-of-the-danakil-depression-84239/"},

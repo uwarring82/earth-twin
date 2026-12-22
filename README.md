@@ -14,6 +14,10 @@ Tap once to reveal the controls. They fade after four seconds of inactivity. The
 
 Illumination follows the device UTC each second, including on return from the background. The independent [infrared layer](docs/live-weather.md) requires a connection. With no valid EUMETSAT image, only the surface is shown. [Entrance design and reproduction](docs/entrance.md) documents the ETOPO 2022 topography and seafloor shading. The entrance never drives the research clocks.
 
+## Point Nemo
+
+[Go to the oceanic pole of inaccessibility](https://uwarring82.github.io/earth-twin/#place/point-nemo): the nearest coasts, depth, water and what is known about spacecraft brought down there, each with its source. [How the figures were obtained](docs/point-nemo.md).
+
 ## Research explorer
 
 Rotate the globe, pick a location and inspect the evidence behind each value. The explorer distinguishes a solar calculation, direct measurements, compiled relief and a monthly satellite retrieval. Each layer retains its own clock, spatial support and vertical reference.
