@@ -40,6 +40,8 @@
     "maps": "Static day and night maps by {scope}, based on NASA imagery. Resized, reprojected, recoloured and relit under {license}.",
     "licence": "Earth Phases software licence",
     "range": "Solar geometry is available for 2000–2030 UTC. Check your device clock.",
+    "hint": "Tap or click for controls",
+    "retry": "Try again",
     "loadError": "The globe could not load. The research explorer is still available."
   },
   "de": {
@@ -83,6 +85,8 @@
     "maps": "Die statischen Tag- und Nachtkarten von {scope} basieren auf Aufnahmen der NASA. Maßstab, Projektion, Farben und Beleuchtung wurden gemäß {license} angepasst.",
     "licence": "Softwarelizenz von Earth Phases",
     "range": "Der Sonnenstand ist für 2000–2030 UTC verfügbar. Bitte die Geräteuhr prüfen.",
+    "hint": "Tippen oder klicken für Bedienelemente",
+    "retry": "Erneut versuchen",
     "loadError": "Der Globus konnte nicht geladen werden. Die Forschungsansicht ist weiterhin verfügbar."
   },
   "fr": {
@@ -126,6 +130,8 @@
     "maps": "Cartes statiques de jour et de nuit de {scope}, réalisées à partir d’images de la NASA. Échelle, projection, couleurs et éclairage adaptés sous licence {license}.",
     "licence": "Licence du logiciel Earth Phases",
     "range": "La position du Soleil est disponible de 2000 à 2030 UTC. Vérifiez l’horloge de votre appareil.",
+    "hint": "Touchez ou cliquez pour afficher les commandes",
+    "retry": "Réessayer",
     "loadError": "Impossible de charger le globe. L’espace de recherche reste accessible."
   },
   "es": {
@@ -169,6 +175,8 @@
     "maps": "Mapas estáticos diurnos y nocturnos de {scope}, basados en imágenes de la NASA. Escala, proyección, colores e iluminación adaptados bajo la licencia {license}.",
     "licence": "Licencia del software Earth Phases",
     "range": "La posición del Sol está disponible de 2000 a 2030 UTC. Comprueba el reloj del dispositivo.",
+    "hint": "Toca o haz clic para ver los controles",
+    "retry": "Volver a intentar",
     "loadError": "No se pudo cargar el globo. El explorador científico sigue disponible."
   },
   "zh-Hans": {
@@ -212,6 +220,8 @@
     "maps": "昼夜静态地图由 {scope} 基于 NASA 影像制作。依据 {license} 许可协议调整了比例、投影、颜色和光照。",
     "licence": "Earth Phases 软件许可协议",
     "range": "太阳位置计算适用于 2000 至 2030 年（UTC）。请检查设备时间。",
+    "hint": "轻触或点击显示控件",
+    "retry": "重试",
     "loadError": "地球加载失败，仍可使用科研视图。"
   }
 }

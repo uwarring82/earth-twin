@@ -146,10 +146,13 @@ function stop(){
 $('play').onclick=()=>{
   if(playing!==null){stop();return;}
   $('play').innerHTML=icon('pause-sign');$('play').setAttribute('aria-label','Pause');
-  const start=performance.now(),at=minute;
+  const start=performance.now(),at=minute,reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
   let last=0;
   const frame=now=>{
-    if(now-last>48){
+    if(reduced){
+      const next=(at+Math.floor((now-start)/1000)*60)%1440;
+      if(next!==minute){minute=next;update();}
+    }else if(now-last>48){
       minute=(at+Math.floor((now-start)*.06))%1440;last=now;update();
     }
     playing=requestAnimationFrame(frame);
