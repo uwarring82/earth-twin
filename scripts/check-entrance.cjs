@@ -6,6 +6,59 @@ const {join}=require('node:path');
 const {pathToFileURL}=require('node:url');
 const {chromium}=require('playwright');
 
+async function checkDayPlayback(browser){
+  const page=await browser.newPage({reducedMotion:'no-preference'});
+  try{
+    await page.route('https://**/*',route=>route.abort());
+    await page.goto(pathToFileURL(join(__dirname,'../dist/index.html')).href+'#solar');
+    const play=page.locator('#play');
+    await play.waitFor({state:'visible'});
+    assert.ok(await play.isEnabled());
+    // Control frame timestamps exactly; count every update via its scrub write.
+    await page.evaluate(()=>{
+      let now=0,id=0,updates=0;
+      const frames=new Map(),scrub=document.querySelector('#scrub'),set=scrub.setAttribute;
+      performance.now=()=>now;
+      window.requestAnimationFrame=fn=>{frames.set(++id,fn);return id;};
+      window.cancelAnimationFrame=id=>frames.delete(id);
+      scrub.setAttribute=function(name,value){if(name==='aria-valuetext')updates++;return set.call(this,name,value);};
+      window.dayFrame=ms=>{
+        now+=ms;
+        const pending=[...frames.values()];frames.clear();
+        for(const fn of pending)fn(now);
+        return {minute:Number(scrub.value),updates};
+      };
+    });
+    // Change the preference after load: Play must read it afresh.
+    await page.emulateMedia({reducedMotion:'reduce'});
+    const frame=ms=>page.evaluate(ms=>window.dayFrame(ms),ms);
+    const click=()=>play.evaluate(el=>el.click());
+    const initial=await frame(0),at=initial.minute;
+    assert.deepEqual(await frame(2000),initial,'no automatic day playback');
+    await click();
+    assert.equal(await play.getAttribute('aria-label'),'Pause');
+    assert.deepEqual(await frame(999),initial,'first step waits a full second');
+    assert.deepEqual(await frame(1),{minute:(at+60)%1440,updates:1});
+    assert.deepEqual(await frame(500),{minute:(at+60)%1440,updates:1});
+    assert.deepEqual(await frame(500),{minute:(at+120)%1440,updates:2});
+    await frame(250);await click();
+    assert.equal(await play.getAttribute('aria-label'),'Play day');
+    assert.deepEqual(await frame(2000),{minute:(at+120)%1440,updates:2},'Pause retains the minute');
+    await click();
+    assert.deepEqual(await frame(999),{minute:(at+120)%1440,updates:2});
+    assert.deepEqual(await frame(1),{minute:(at+180)%1440,updates:3});
+    await click();
+    await page.locator('#time').evaluate(el=>{el.value='23:35';el.onchange({target:el});});
+    await click();
+    assert.deepEqual(await frame(1000),{minute:35,updates:5},'hour steps wrap at midnight');
+    await click();
+    await page.emulateMedia({reducedMotion:'no-preference'});
+    await click();
+    assert.deepEqual(await frame(500),{minute:65,updates:6},'ordinary playback retains its speed');
+    await click();
+  }finally{await page.close();}
+}
+
 async function check(browser){
   const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFactor:2,
     isMobile:true,hasTouch:true,timezoneId:'America/Denver'});
@@ -279,5 +332,5 @@ async function check(browser){
 (async()=>{
   const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH,
     args:process.env.SOFTWARE==='1'?['--disable-webgl']:['--enable-unsafe-swiftshader']});
-  try{await check(browser);}finally{await browser.close();}
+  try{await checkDayPlayback(browser);await check(browser);}finally{await browser.close();}
 })().catch(error=>{console.error(error);process.exitCode=1;});
