@@ -1,5 +1,6 @@
 {
   "en": {
+    "sunError": "The requested time could not be shown.",
     "title": "Earth now",
     "entrance": "Earth Twin at the current UTC",
     "gestures": "Live Earth. Tap or press Enter for controls. Drag or use arrow keys to rotate. Pinch, double tap or use plus and minus to zoom. Home resets the view.",
@@ -45,6 +46,7 @@
     "loadError": "The globe could not load. The research explorer is still available."
   },
   "de": {
+    "sunError": "Die angefragte Zeit konnte nicht angezeigt werden.",
     "title": "Die Erde jetzt",
     "entrance": "Earth Twin zur aktuellen UTC-Zeit",
     "gestures": "Erde in Echtzeit. Tippen oder Eingabetaste für die Bedienelemente. Zum Drehen ziehen oder Pfeiltasten verwenden. Mit zwei Fingern, Doppeltippen oder Plus und Minus zoomen. Pos1 setzt die Ansicht zurück.",
@@ -90,6 +92,7 @@
     "loadError": "Der Globus konnte nicht geladen werden. Die Forschungsansicht ist weiterhin verfügbar."
   },
   "fr": {
+    "sunError": "L’heure demandée n’a pas pu être affichée.",
     "title": "La Terre en ce moment",
     "entrance": "Earth Twin à l’heure UTC actuelle",
     "gestures": "Terre en temps réel. Touchez l’écran ou appuyez sur Entrée pour afficher les commandes. Faites glisser ou utilisez les flèches pour tourner. Pincez, touchez deux fois ou utilisez les touches plus et moins pour zoomer. La touche Début rétablit la vue initiale.",
@@ -135,6 +138,7 @@
     "loadError": "Impossible de charger le globe. L’espace de recherche reste accessible."
   },
   "es": {
+    "sunError": "No se pudo mostrar la hora solicitada.",
     "title": "La Tierra ahora",
     "entrance": "Earth Twin a la hora UTC actual",
     "gestures": "La Tierra en tiempo real. Toca la pantalla o pulsa Intro para ver los controles. Arrastra o usa las flechas para girar. Usa dos dedos, toca dos veces o pulsa más y menos para cambiar el zoom. La tecla Inicio restablece la vista.",
@@ -180,6 +184,7 @@
     "loadError": "No se pudo cargar el globo. El explorador científico sigue disponible."
   },
   "zh-Hans": {
+    "sunError": "无法显示所请求的时间。",
     "title": "此刻的地球",
     "entrance": "Earth Twin 当前协调世界时（UTC）",
     "gestures": "实时地球。轻点屏幕或按回车键显示控件。拖动或按方向键旋转地球。双指捏合或张开、轻点两下或按加减键缩放。按 Home 键恢复初始视图。",

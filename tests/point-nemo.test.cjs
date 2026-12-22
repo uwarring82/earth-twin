@@ -109,7 +109,7 @@ test('place routing restores selection and layer, keeps UTC controls, and hides 
     fieldView:()=>({show(){},stop(){}}),plot:()=>({refresh(){},move(){}})
   };
   vm.createContext(context);
-  for(const name of ['point-nemo','app'])vm.runInContext(fs.readFileSync(path.join(__dirname,'../src/'+name+'.js'),'utf8'),context);
+  for(const name of ['point-nemo','links','app'])vm.runInContext(fs.readFileSync(path.join(__dirname,'../src/'+name+'.js'),'utf8'),context);
   context.env={gauge:{name:'Gauge',lat:1,lon:2,date:'2016-01-01'},isGauge:()=>false};
   const app=vm.runInContext('observatory(env)',context);
   app.open();picked({lat:12.345,lon:67.89});
@@ -126,11 +126,16 @@ test('place routing restores selection and layer, keeps UTC controls, and hides 
   node('time').onchange({target:{value:'12:34'}});
   node('date').value='2026-12-22';node('changeDate').onsubmit({preventDefault(){}});
   assert.equal(last.point.id,'dcw-2002');
-  assert.match(node('nemoMoon').href,/time=2026-12-22T12:34:00Z&target=Earth$/);
+  assert.match(node('nemoMoon').href,/time=2026-12-22T12:34Z&target=Earth$/);
   assert.equal(node('nemoMoon').href,node('moonLink').href);
   location.hash='#relief';app.open(); // browser Back
   assert.equal(last.point,previous);assert.equal(last.mode,'relief');assert.equal(guidePoints.length,0);
   open();assert.equal(last.point.id,'osm-2022'); // browser Forward defaults to 2022
   node('leaveNemo').onclick();assert.equal(last.point,previous);assert.equal(last.mode,'relief');
   open();location.hash='#live';app.pause();assert.equal(last.point,previous);assert.equal(last.mode,'relief');
+  open();location.hash='#sun/2026-12-22T11:00Z';app.open();
+  assert.equal(last.point.name,'Station');assert.equal(last.mode,'solar');assert.equal(node('time').value,'11:00');
+  assert.equal(location.hash,'#sun/2026-12-22T11:00Z');assert.equal(node('nemoView').hidden,true);
+  node('scrub').oninput({target:{value:'661'}});
+  assert.equal(location.hash,'#solar');
 });

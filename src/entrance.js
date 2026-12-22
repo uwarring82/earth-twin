@@ -255,7 +255,9 @@
   // retain their own dates, including when returning from the live entrance.
   function route(){
     document.querySelectorAll('dialog[open]').forEach(d=>d.close());
-    let live=!location.hash || location.hash==='#live';
+    const bad=Links.isSun(location.hash)&&Links.parse(location.hash)===null;
+    $('sunError').hidden=!bad;
+    let live=bad || !location.hash || location.hash==='#live';
     if(!live){
       door.hidden=true;
       $('observatory').hidden=false;

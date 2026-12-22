@@ -88,6 +88,7 @@ Earth Twin follows [Moon Twin’s roadmap](https://github.com/uwarring82/moon-tw
 - Choose a date between 2000 and 2030, set UTC as HH:MM or HHMM, scrub the day or press play. A full loop takes 24 seconds. Now reads the device clock once. The sun symbol marks the subsolar point on the visible hemisphere.
 - Only the archived station coordinates and date show observed irradiance. Irradiance lab restores that record. Its charts allow minute selection. The daylight detail window spans 15–23 UTC. The residual summary always covers the complete quality mask. Append `#station/16:35` or `#station/21:40` to the explorer URL to open an example directly. This initial link does not track later edits.
 - Methods & sources links the selected instant to the Apollo 11 viewpoint in Moon Twin. This is the same clock label at a different observer. The external links require a connection. Calculations, maps, exports and measurements run offline.
+- Links between Earth Twin and Moon Twin follow [`data/links.json`](data/links.json), a copy of Moon Twin’s `docs/links.json` at the commit named in [`data/links.source.json`](data/links.source.json); Moon Twin changes the file first. An address ending `#sun/YYYY-MM-DDTHH:MMZ` opens day and night at that instant.
 
 ## Evidence and findings
 
