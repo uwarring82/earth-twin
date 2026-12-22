@@ -18,6 +18,8 @@ after the last control interaction. A drag or pinch clears them immediately.
 Tab or Enter on the globe reveals the same controls. They stay available
 while a keyboard user has focus on a button or link. Escape dismisses them.
 
+The revealed controls include a link to [Point Nemo](point-nemo.md), and its name is part of the label catalogue.
+
 ### Browser language
 
 The [language selector](../src/live-language.js) reads the browser's ordered

@@ -1,0 +1,88 @@
+{
+  "id": "point-nemo",
+  "name": "Point Nemo",
+  "definition": "Oceanic pole of inaccessibility: the point in the ocean farthest from any coast.",
+  "accessed_utc_date": "2026-12-22",
+  "kinds": {
+    "computed": "Worked out from coastline data. It changes when the coastline data change.",
+    "modelled": "A gridded product or climatology, not a measurement made at this point.",
+    "published": "Stated by the named source.",
+    "drawn": "Chosen for the picture. Not evidence."
+  },
+  "positions": [
+    {
+      "id": "osm-2022",
+      "label": "Lukatela 2022, OpenStreetMap coastline",
+      "lat": -49.0025795,
+      "lon": -123.3918598,
+      "published_distance_km": 2701.066,
+      "kind": "published",
+      "source": "lukatela-revisited"
+    },
+    {
+      "id": "dcw-2002",
+      "label": "Lukatela 2002, Digital Chart of the World coastline; the often quoted 48°52.6′S 123°23.6′W",
+      "lat": -48.8754854,
+      "lon": -123.3925193,
+      "published_distance_km": 2688.221,
+      "kind": "published",
+      "source": "lukatela-revisited"
+    }
+  ],
+  "coasts": {
+    "kind": "computed",
+    "source": "osm-coastlines",
+    "method": "WGS 84 geodesic from the position to the closest coastline segment. All 79,474,524 vertices of the OpenStreetMap coastline file were read; segments within 2900 km were compared. A search for the point farthest from all of them ended at the 2022 position (2701.066 km).",
+    "points": [
+      {"id": "ducie", "name": "Ducie Atoll, southern rim", "region": "Pitcairn Islands", "lat": -24.68895, "lon": -124.78681},
+      {"id": "motu-nui", "name": "Motu Nui", "region": "beside Rapa Nui (Easter Island), Chile", "lat": -27.20221, "lon": -109.45354},
+      {"id": "maher", "name": "Maher Island", "region": "off Siple Island, Antarctica", "lat": -73.19049, "lon": -127.03948}
+    ],
+    "distance_km": {
+      "osm-2022": {"ducie": 2701.07, "motu-nui": 2701.07, "maher": 2701.07},
+      "dcw-2002": {"ducie": 2686.95, "motu-nui": 2689.04, "maher": 2715.18}
+    },
+    "note": "The two positions differ by about 14 km because the coastline data differ. Lukatela reports that the Antarctic coast point moved by about 33 km between the two data sets and the two island points by about 1 km each. A newer data set is not thereby more accurate, especially for the Antarctic coast."
+  },
+  "depth": {
+    "kind": "modelled",
+    "source": "etopo-2022",
+    "sampling": "Nearest cell of the 60 arc-second grid, EGM2008 heights",
+    "depth_m": {"osm-2022": 3528, "dcw-2002": 3524},
+    "range_note": "Within half a degree of the 2002 position the cells range from 3346 m to 3880 m deep.",
+    "note": "About 4000 m is often quoted. This grid does not show that at either position."
+  },
+  "water_temperature": {
+    "kind": "modelled",
+    "source": "woa-2023",
+    "sampling": "Annual mean for 1991-2020, one-degree cells centred at 123.5°W",
+    "surface_celsius": {"cell_48_5S": 8.7, "cell_49_5S": 8.3},
+    "note": "A long-term annual mean, not the temperature today."
+  },
+  "surface_current": {
+    "kind": "modelled",
+    "source": "oscar-third-degree",
+    "sampling": "Mean of 115 fields from 11 December 2011 to 26 September 2014 at 49°S 123.33°W, 15 m depth level of the product",
+    "mean_speed_m_s": 0.066,
+    "mean_vector_m_s": 0.043,
+    "toward_degrees": 33,
+    "note": "Currents here are weak and change direction. The mean vector points north-east. The period is short and old."
+  },
+  "spacecraft": {
+    "kind": "published",
+    "statements": [
+      {"text": "NASA's January 2022 transition report plans to place the International Space Station's ground track and debris footprint over the South Pacific Oceanic Uninhabited Area, which it calls the area around Point Nemo.", "source": "nasa-transition-2022"},
+      {"text": "NASA's 2024 deorbit analysis summary speaks of an uninhabited region of the ocean and does not name Point Nemo.", "source": "nasa-deorbit-2024"}
+    ],
+    "missing": "No count of spacecraft brought down in this area is given: no primary count has been checked. The area is a large region, not one spot on the sea floor."
+  },
+  "sources": {
+    "lukatela-revisited": {"title": "H. Lukatela, Point Nemo, revisited", "url": "https://www.lukatela.com/pointNemoRevisited/", "rights": "Cited for facts; page not redistributed."},
+    "osm-coastlines": {"title": "OpenStreetMap coastlines, coastlines-split-4326.zip of 16 December 2026", "url": "https://osmdata.openstreetmap.de/data/coastlines.html", "rights": "© OpenStreetMap contributors, Open Database License 1.0. The three coast points above are an extract under that licence.", "rights_url": "https://www.openstreetmap.org/copyright", "sha256": "e7f0a675f35299cd7aeef6a4f8a5f127721433e5da8cacf34bcb2e361e5ded32"},
+    "etopo-2022": {"title": "NOAA NCEI, ETOPO 2022 60 arc-second global relief", "url": "https://doi.org/10.25921/fd45-gt74", "rights": "NOAA product; credit NOAA NCEI."},
+    "woa-2023": {"title": "NOAA NCEI, World Ocean Atlas 2023, temperature, decav91C0, annual, 1 degree", "url": "https://doi.org/10.25921/va26-hv25", "rights": "NOAA product; credit NOAA NCEI."},
+    "oscar-third-degree": {"title": "ESR, OSCAR third degree ocean surface currents (retired product), via NOAA CoastWatch ERDDAP jplOscar", "url": "https://doi.org/10.5067/OSCAR-03D01", "rights": "May be used and redistributed for free; not intended for legal use."},
+    "nasa-transition-2022": {"title": "NASA, International Space Station Transition Report, January 2022", "url": "https://www.nasa.gov/wp-content/uploads/2015/01/2022_iss_transition_report-final_tagged.pdf", "rights": "NASA publication; cited."},
+    "nasa-deorbit-2024": {"title": "NASA, International Space Station Deorbit Analysis Summary, 2024", "url": "https://www.nasa.gov/wp-content/uploads/2024/06/iss-deorbit-analysis-summary.pdf", "rights": "NASA publication; cited."}
+  }
+}

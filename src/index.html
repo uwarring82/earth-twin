@@ -72,14 +72,24 @@
       <small id="layerNote">Static land and lights. Colours and glow are illustrative.</small>
     </div>
     <div class="hint">Drag to rotate <b>·</b> Tap to select a location</div>
+    <div id="nemoGuides" class="hint" hidden>Drawn great-circle guides</div>
   </section>
   <aside class="panel">
-    <div class="overline">{{pin}} Location</div>
+    <a id="openNemo" href="#place/point-nemo">Point Nemo</a>
+    <div id="nemoView" hidden>
+      <h2 tabindex="-1" id="nemoTitle">Point Nemo</h2>
+      <button id="leaveNemo" class="action">Return to explorer</button>
+      <fieldset><legend>Position</legend><label><input type="radio" name="nemoPosition" value="osm-2022" checked> 2022</label> <label><input type="radio" name="nemoPosition" value="dcw-2002"> 2002</label></fieldset>
+      <div id="nemoCard"></div>
+      <p><a id="nemoMoon" target="_blank" rel="noopener">Open Moon Twin at this UTC</a></p>
+      <p>Whether the Pacific is turned toward the Moon depends on the time.</p>
+    </div>
+    <div class="overline" id="locationLabel">{{pin}} Location</div>
     <button id="choose" aria-label="Select location"><span id="place">Alamosa</span>{{chevron}}</button>
     <div id="coords" class="mono"></div>
     <!--LAYERPANEL-->
     <section class="solar" id="solarInfo">
-      <div class="split"><span class="overline">Solar position</span><span id="lightState"></span></div>
+      <div class="split"><span class="overline" id="solarLabel">Solar position</span><span id="lightState"></span></div>
       <div class="numbers">
         <div><strong id="alt"></strong><small>Elevation</small></div>
         <div><strong id="az"></strong><small>Azimuth</small></div>

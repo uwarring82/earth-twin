@@ -10,7 +10,8 @@ const flux=(x,s=false,dp=1)=>x==null?'—':(s?signed(x,dp):x.toFixed(dp).replace
 const obs=EVIDENCE.observations,station=obs.station;
 const pad=n=>String(n).padStart(2,'0');
 const hm=i=>pad(Math.floor(i/60))+':'+pad(i%60);
-let mode='solar';
+let mode='solar',nemo=null;
+const nemoData=EVIDENCE.pointNemo,renderNemo=pointNemoCard($('nemoCard'),nemoData);
 const gauge={name:env.gauge.name,lat:env.gauge.lat,lon:env.gauge.lon};
 const presets=[station,gauge,{name:'Freiburg',lat:48,lon:7.85},{name:'Quito',lat:-.18,lon:-78.47},
   {name:'Tromsø',lat:69.65,lon:18.96},{name:'Cape Town',lat:-33.92,lon:18.42},
@@ -27,6 +28,7 @@ function linkView(key){
   if(location.protocol!=='file:'&&location.hash!=='#'+key)history.replaceState(null,'','#'+key);
 }
 function setField(key){
+  if(key)leaveNemo();
   fieldKey=key;
   $('study').setAttribute('aria-pressed',String(!!key));
   fields.show(key);
@@ -40,6 +42,7 @@ $('study').onclick=()=>setField(previousStudy);
 document.querySelectorAll('[data-field]').forEach(btn=>btn.onclick=()=>setField(btn.dataset.field));
 const switches=document.querySelectorAll('[data-layer]');
 function chooseLayer(key,reset=false){
+  leaveNemo();
   stop();mode=key;
   if(mode==='water'){
     if(date!==env.gauge.date || reset)minute=1140;
@@ -65,6 +68,7 @@ function update(){
   if(lab){updateLab();return;}
   globe.update(point,g.sun,mode);
   atlas(mode,point,date,minute);
+  $('nemoMoon').href=$('moonLink').href;
   switches.forEach(btn=>btn.setAttribute('aria-pressed',String(btn.dataset.layer===mode)));
   $('solarInfo').hidden=mode!=='solar';
   const local=Model.matches(obs,date,point);
@@ -83,7 +87,7 @@ function update(){
     put('duration',Math.floor(minutes/60)+' h '+pad(minutes%60)+' min');
     $('arc').setAttribute('aria-label','Solar elevation over the UTC day from '+Math.min(...arcData).toFixed(1)+' to '+Math.max(...arcData).toFixed(1)+' degrees. Use the timeline to select a minute.');
   }
-  arc.move(minute);$('readings').hidden=!local;$('elsewhere').hidden=local;
+  arc.move(minute);$('readings').hidden=!!nemo||!local;$('elsewhere').hidden=!!nemo||local;
   if(local){
     const s=day[minute];
     $('ghi').innerHTML=flux(s.ghi);$('total').innerHTML=flux(s.sum);$('diff').innerHTML=flux(s.residual,true);
@@ -112,6 +116,7 @@ function updateLab(){
   put('verdict',s.eligible?'All three quality flags pass. The Sun is at least 10° above the geometric horizon.':s.reason+'. The reconstruction is excluded. Negative readings at night are retained.');
 }
 function goLab(){
+  leaveNemo();
   setField(null);
   stop();mode='solar';$('scaleBar').hidden=true;$('timeline').hidden=false;
   if(!Model.matches(obs,date,point)){date=obs.date;minute=1140;globe.focus(station,true);}
@@ -125,8 +130,9 @@ function explore(){
   $('observe').setAttribute('aria-pressed','false');$('explore').setAttribute('aria-pressed','true');
   arcKey='';update();window.scrollTo(0,0);
 }
-function replay(){mode='solar';date=obs.date;minute=1140;point=station;globe.focus(point,true);explore();}
+function replay(){leaveNemo();mode='solar';date=obs.date;minute=1140;point=station;globe.focus(point,true);explore();}
 function selectPoint(p,centre=true){
+  if(nemo)return;
   stop();
   point=p.lat===station.lat&&p.lon===station.lon?station:env.isGauge(p)?gauge:p;
   if(centre)globe.focus(point);
@@ -158,7 +164,7 @@ $('time').onchange=e=>{
   const v=e.target.value.replace(/^(\d{2})(\d{2})$/,'$1:$2');
   if(/^([01]\d|2[0-3]):[0-5]\d$/.test(v))jump(+v.slice(0,2)*60+ +v.slice(3));else e.target.value=hm(minute);
 };
-$('explore').onclick=()=>{linkView(mode);explore();};
+$('explore').onclick=()=>{leaveNemo();linkView(mode);explore();};
 $('observe').onclick=$('inspect').onclick=()=>{goLab();linkView('station/'+hm(minute));};
 $('replay').onclick=replay;
 $('original').onclick=()=>{$('dates').close();replay();};
@@ -220,13 +226,52 @@ for(let k=0;k<640;k++){
   star.style.cssText='left:'+random()*100+'%;top:'+random()*100+'%;opacity:'+(.09+random()*.5)+';transform:scale('+(random()**5*1.6+.7)+')';
   $('sky').append(star);
 }
+
+function nemoVisibility(active){
+  $('nemoView').hidden=!active;
+  $('nemoGuides').hidden=!active;
+  $('viewer').classList.toggle('nemo',active);
+  for(const id of ['openNemo','locationLabel','choose','coords'])$(id).hidden=active;
+  put('solarLabel',active?'Solar position · Model':'Solar position');
+}
+function setNemoPosition(id){
+  const position=nemoData.positions.find(p=>p.id===id);
+  point={...position,name:nemoData.name};mode='solar';
+  document.querySelectorAll('[name=nemoPosition]').forEach(r=>r.checked=r.value===id);
+  renderNemo(position);globe.guides(nemoData.coasts.points);
+  globe.focus(point);update();
+}
+function openNemo(){
+  if(nemo)return;
+  nemo={mode,point,date,minute,hash:'#'+mode};
+  stop();setField(null);lab=false;
+  $('lab').hidden=true;$('viewer').hidden=false;$('timeline').hidden=false;$('scaleBar').hidden=true;
+  $('observe').setAttribute('aria-pressed','false');$('explore').setAttribute('aria-pressed','true');
+  // A visitor arrives in the present; leaving restores the previous date and time.
+  const now=new Date(),today=now.toISOString().slice(0,10);
+  if(Model.dateOK(today)){date=today;minute=now.getUTCHours()*60+now.getUTCMinutes();}
+  nemoVisibility(true);setNemoPosition('osm-2022');$('nemoTitle').focus();
+}
+function leaveNemo(){
+  if(!nemo)return false;
+  const previous=nemo;nemo=null;
+  ({mode,point,date,minute}=previous);
+  globe.guides([]);nemoVisibility(false);globe.focus(point);
+  if(location.hash==='#place/point-nemo')history.replaceState(null,'',previous.hash);
+  update();return true;
+}
+$('leaveNemo').onclick=()=>{leaveNemo();$('openNemo').focus();};
+document.querySelectorAll('[name=nemoPosition]').forEach(r=>r.onchange=()=>setNemoPosition(r.value));
+
 function openStationHash(){
   const key=location.hash.slice(1);
+  if(key==='place/point-nemo'){openNemo();return true;}
+  if(leaveNemo())return true;
   if(['chesapeake','valley','motion','spatial','replication','forecast'].includes(key)){setField(key);return true;}
   if(['water','relief','clouds','solar'].includes(key)){chooseLayer(key,true);return true;}
   const requested=Model.stationMinute(location.hash);
   if(requested===null)return false;
   date=obs.date;point=station;minute=requested;globe.focus(station,true);goLab();return true;
 }
-return {open:openStationHash,pause(){stop();fields.stop();layerBox(false);}};
+return {open:openStationHash,pause(){leaveNemo();stop();fields.stop();layerBox(false);}};
 }

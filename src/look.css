@@ -309,3 +309,19 @@ form .action{background:var(--amber);color:#161920}
  #stripLabel{margin:6px 0}
  #limits .row:first-of-type{margin-top:4px}
 }
+
+#nemoView{min-width:0;overflow-wrap:anywhere}
+#nemoView h2{margin:12px 0}
+#nemoView section{border-top:1px solid var(--line);margin-top:20px;padding-top:12px}
+#nemoView p,#nemoView details{font-size:.9rem;line-height:1.55}
+#nemoView fieldset{margin:20px 0;padding:12px;border:1px solid var(--line);min-width:0}
+#nemoView label{display:inline-flex;align-items:center;padding:8px}
+#nemoView summary{cursor:pointer}
+summary:focus-visible,#nemoTitle:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+#viewer.nemo{max-height:none}
+#viewer.nemo .panel{min-width:0;align-self:start}
+#viewer.nemo .hint{display:none}
+#viewer.nemo #nemoGuides{display:block;color:var(--amber)}
+#viewer.nemo .stage{align-self:start}
+@media(min-width:741px){#viewer.nemo .stage{position:sticky;top:0;height:min(800px,calc(100vh - 90px));min-height:450px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}

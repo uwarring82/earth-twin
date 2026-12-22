@@ -16,7 +16,7 @@ function earthMaps(){
 // Canvas 2D reference renderer. A camera change resamples the maps, while a
 // clock change needs just a dot product and lookup per visible pixel.
 function globeView(el, onPick, env) {
-  let mode="solar",contour=true,shade=true;
+  let mode="solar",contour=true,shade=true,guides=[];
   const canvas=el.querySelector('canvas'), name=document.getElementById('marker'),
     zenith=document.getElementById('zenith'),ctx=canvas.getContext('2d',{alpha:true});
   let maps=null, cache, sun, site, lat=19, lon=-66, zoom=1, grid=false, lights=true, showSun=true;
@@ -112,7 +112,7 @@ function globeView(el, onPick, env) {
     ctx.beginPath();ctx.arc(0,0,radius,0,Math.PI*2);
     ctx.strokeStyle='rgba(134,206,255,.62)';ctx.lineWidth=1.2;
     ctx.shadowColor='#4399ff';ctx.shadowBlur=12*scale;ctx.stroke();ctx.shadowBlur=0;
-    ctx.clip();if(grid)drawGrid();ctx.restore();
+    ctx.clip();if(grid)drawGrid();drawGuides();ctx.restore();
     showMarker(name,site,true); showMarker(zenith,sun,showSun&&!fixed);
     el.style.setProperty('--diameter',radius*2+'px');
     el.style.setProperty('--shine',(fixed ? .2 : .3+light.z*.15).toFixed(2));
@@ -123,6 +123,39 @@ function globeView(el, onPick, env) {
     node.style.left=x+'px';node.style.top=y+'px';
     node.classList.toggle('flip',x>width-138);node.classList.toggle('low',y<60);
   }
+
+  // Spherical interpolation is an illustrative great-circle guide, not the
+  // WGS 84 distance calculation used by the place record.
+  function drawGuides(){
+    if(!site)return;
+    const rad=Math.PI/180;
+    const vector=p=>[Math.cos(p.lat*rad)*Math.cos(p.lon*rad),Math.cos(p.lat*rad)*Math.sin(p.lon*rad),Math.sin(p.lat*rad)];
+    const a=vector(site);
+    ctx.strokeStyle='#ffc369';ctx.fillStyle='#ffc369';ctx.lineWidth=1.5;
+    ctx.setLineDash([5,4]);
+    for(const coast of guides){
+      const b=vector(coast),angle=Math.acos(Math.max(-1,Math.min(1,a.reduce((s,v,i)=>s+v*b[i],0))));
+      ctx.beginPath();let visible=false;
+      for(let i=0;i<=80;i++){
+        const t=i/80,u=Math.sin((1-t)*angle)/Math.sin(angle),v=Math.sin(t*angle)/Math.sin(angle);
+        const q=a.map((x,j)=>u*x+v*b[j]);
+        const p=camera.project({lat:Math.atan2(q[2],Math.hypot(q[0],q[1]))/rad,lon:Math.atan2(q[1],q[0])/rad});
+        if(p.z>0){if(visible)ctx.lineTo(p.x*radius,-p.y*radius);else ctx.moveTo(p.x*radius,-p.y*radius);}
+        visible=p.z>0;
+      }
+      ctx.stroke();
+      const p=camera.project(coast);
+      if(p.z>0){
+        ctx.beginPath();ctx.arc(p.x*radius,-p.y*radius,3,0,Math.PI*2);ctx.fill();
+        // Western labels run leftwards and eastern ones rightwards, so the two island names stay apart.
+        const west=coast.lon<site.lon;
+        ctx.font='12px sans-serif';ctx.textAlign=west?'right':'left';
+        ctx.fillText(coast.name.split(',')[0],p.x*radius+(west?-6:6),-p.y*radius-9,radius);
+      }
+    }
+    ctx.setLineDash([]);
+  }
+
   function drawGrid(){
     ctx.lineWidth=.85;ctx.strokeStyle='rgba(212,237,255,.25)';
     function line(make,low,hi){
@@ -187,7 +220,7 @@ function globeView(el, onPick, env) {
     changeZoom(e.deltaY<0?1.08:1/1.08);
   },{passive:false});
   new ResizeObserver(()=>request(true)).observe(el);
-  return {focus,changeZoom,update(p,s,newMode){
+  return {focus,changeZoom,guides(points){guides=points;request();},update(p,s,newMode){
     if(newMode!==mode){mode=newMode;cache=null;}
     site=p;sun=s;name.querySelector('span').textContent=p.name;request();
   },layers(l){grid=l.grid;lights=l.lights;showSun=l.sun;contour=l.contour;const refresh=shade!==l.shade;shade=l.shade;request(refresh);}};
