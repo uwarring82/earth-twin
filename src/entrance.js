@@ -22,11 +22,27 @@
     request();
   }
   let hideTimer;
+  let hintDone=false, hintTimer;
+  function dismissHint(){
+    hintDone=true;
+    clearTimeout(hintTimer);
+    $('firstHint').hidden=true;
+  }
+  function showHint(){
+    if(hintDone||hintTimer)return;
+    $('firstHint').hidden=false;
+    hintTimer=setTimeout(dismissHint,8000);
+  }
+  document.addEventListener('keydown',dismissHint,{capture:true});
+  door.addEventListener('pointerdown',event=>{
+    if(event.target===canvas)dismissHint();
+  },{capture:true});
   function hideControls(){
     clearTimeout(hideTimer);
     door.classList.remove('controls-visible');
   }
   function showControls(){
+    dismissHint();
     clearTimeout(hideTimer);
     if(!visible()||details.open)return;
     door.classList.add('controls-visible');
@@ -64,6 +80,7 @@
     const w=canvas.clientWidth,h=canvas.clientHeight;
     return Math.min(.473*w,w<700 && w<h ? Math.max(h*.31,h/2-78) : h*.45);
   };
+  let loadFailed=false;
   let view, sun, draw, loading, research, timer, frame, moving=false, clouds=true;
   const visible=()=>!door.hidden && !document.hidden;
 
@@ -72,7 +89,8 @@
   }
   function message(text){
     $('liveMessage').hidden=!text;
-    $('liveMessage').textContent=text;
+    $('liveError').textContent=text;
+    $('liveRetry').hidden=!text||!loadFailed;
     canvas.style.visibility=text?'hidden':'visible';
   }
   function setView(next,inMotion){
@@ -164,6 +182,7 @@
     if(!draw)return;
     if(!$('liveMessage').hidden)message('');
     draw(view,radius(),sun,field,moving);
+    showHint();
     names(view,radius(),sun,language);
     Object.assign(canvas.dataset,{lat:view.lat,lon:view.lon,zoom:view.zoom,cloudWeight:field?weight:0});
   }
@@ -194,7 +213,7 @@
       return;
     }
     tick();
-    if(!draw&&!loading){
+    if(!draw&&!loading&&!loadFailed){
       loading=Promise.all([earthMaps(),imagePixels(ASSETS.relief)]).then(([maps,relief])=>{
         const map=LiveEarth.material(maps,relief);
         try{
@@ -213,12 +232,24 @@
         }
         request();
       }).catch(error=>{
+        loading=null;
+        decodedEarth=null;
+        loadFailed=true;
         showControls();
         message(text.loadError);
         console.error(error);
       });
     }
   }
+
+  $('liveRetry').onclick=()=>{
+    if(!loadFailed||loading)return;
+    loadFailed=false;
+    message('');
+    canvas.focus({preventScroll:true});
+    hideControls();
+    sync();
+  };
 
   // The unfragmented URL always opens the clock-driven view. Research links
   // retain their own dates, including when returning from the live entrance.

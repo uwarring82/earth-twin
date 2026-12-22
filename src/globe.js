@@ -11,7 +11,10 @@ async function imagePixels(url){
   return {w,h,bytes};
 }
 function earthMaps(){
-  return decodedEarth ??= Promise.all([imagePixels(ASSETS.day), imagePixels(ASSETS.night)]);
+  return decodedEarth ??= Promise.all([imagePixels(ASSETS.day), imagePixels(ASSETS.night)]).catch(error=>{
+    decodedEarth=null;
+    throw error;
+  });
 }
 // Canvas 2D reference renderer. A camera change resamples the maps, while a
 // clock change needs just a dot product and lookup per visible pixel.

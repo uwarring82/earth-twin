@@ -52,6 +52,11 @@ async function check(browser){
   await waitUTC(start);
   assert.ok(await page.locator('#observatory').evaluate(el=>el.hidden));
   await zoom(1);
+  const hint=page.locator('#firstHint');
+  assert.ok(await hint.isVisible());
+  assert.equal(await hint.getAttribute('aria-hidden'),'true');
+  assert.equal(await hint.evaluate(el=>getComputedStyle(el).pointerEvents),'none');
+  assert.ok(await hint.evaluate(el=>el.getBoundingClientRect().top>document.querySelector('#liveTime').getBoundingClientRect().bottom));
   await page.waitForFunction(()=>document.querySelector('#cloudStamp').textContent.includes('21:00'));
   assert.deepEqual(maps,[Date.parse(scan)]);
   await page.clock.setFixedTime(new Date(midnight));
@@ -82,7 +87,9 @@ async function check(browser){
   const changes=()=>page.evaluate(()=>window.controlChanges);
   const firstTap=await page.evaluate(()=>performance.now());
   await reveal();
+  assert.ok(await hint.isHidden());
   await controls(false);
+  assert.ok(await hint.isHidden(),'hint must not return when controls hide');
   const [shown,hidden]=await changes();
   assert.ok(shown-firstTap>=300,'Opening controls must wait for a potential double tap');
   assert.ok(hidden-shown>=3950 && hidden-shown<5500,'Idle controls should last four seconds');
@@ -181,7 +188,7 @@ async function check(browser){
 
   await controls(false);
   await reveal();
-  await page.locator('.liveBottom a').tap();
+  await page.locator('.liveBottom a[href="#solar"]').tap();
   await page.locator('[data-layer="solar"][aria-pressed="true"]').waitFor();
   assert.ok(page.url().endsWith('#solar'));
   assert.ok(await page.locator('#entrance').isHidden());
@@ -215,6 +222,56 @@ async function check(browser){
   assert.match(await page.locator('#liveHeight').textContent(),/ m$/);
   await page.locator('#liveDetails .x').tap();
   await page.locator('#liveDetails').waitFor({state:'hidden'});
+  assert.deepEqual(errors,[]);
+  await page.goto(hosted?root:pathToFileURL(file).href);
+  await hint.waitFor({state:'visible'});
+  await page.emulateMedia({reducedMotion:'reduce'});
+  assert.equal(await hint.evaluate(el=>getComputedStyle(el).transitionDuration),'0s');
+  await hint.waitFor({state:'hidden',timeout:10000});
+  await page.goto(hosted?root:pathToFileURL(file).href);
+  await hint.waitFor({state:'visible'});
+  await page.keyboard.press('Shift');
+  assert.ok(await hint.isHidden(),'a key without a control action dismisses the hint');
+  // Fail the real decoder once, then hold the explicit retry in flight.
+  // This exercises both the entrance gate and the shared decodedEarth cache.
+  await page.addInitScript(()=>{
+    const decode=HTMLImageElement.prototype.decode;
+    window.mapAttempts=0;
+    HTMLImageElement.prototype.decode=function(){
+      if(this.src===ASSETS.day){
+        window.mapAttempts++;
+        if(window.mapAttempts===1)return Promise.reject(Error('Intentional map failure'));
+        if(window.mapAttempts===2)return new Promise((resolve,reject)=>{
+          window.finishMapRetry=()=>decode.call(this).then(resolve,reject);
+        });
+      }
+      return decode.call(this);
+    };
+  });
+  await page.goto(hosted?root:pathToFileURL(file).href);
+  const retry=page.locator('#liveRetry'),message=page.locator('#liveMessage');
+  await retry.waitFor({state:'visible'});
+  assert.ok(await message.isVisible());
+  assert.ok(await hint.isHidden());
+  assert.equal(await retry.textContent(),'Try again');
+  const box=await retry.boundingBox();
+  assert.ok(box.width>=44&&box.height>=44);
+  await page.evaluate(()=>window.dispatchEvent(new Event('pageshow')));
+  assert.equal(await page.evaluate(()=>window.mapAttempts),1,'no automatic retry on resume');
+  await page.keyboard.press('Escape');
+  await controls(false);
+  assert.ok(await retry.isVisible(),'recovery is independent of controls');
+  await retry.focus();
+  await page.keyboard.press('Enter');
+  await page.waitForFunction(()=>window.mapAttempts===2);
+  assert.ok(await message.isHidden());
+  assert.ok(await retry.isHidden());
+  assert.ok(await globe.isVisible());
+  await controls(false);
+  await page.evaluate(()=>window.finishMapRetry());
+  await page.waitForFunction(()=>document.querySelector('#earthNow').dataset.zoom==='1');
+  assert.equal(await page.evaluate(()=>window.mapAttempts),2);
+  assert.ok(await message.isHidden());
   assert.deepEqual(errors,[]);
   console.log('Live entrance, controls, UTC rollover, clouds, touch, keyboard, labels and archive routes passed.');
 }
