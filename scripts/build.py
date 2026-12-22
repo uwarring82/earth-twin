@@ -70,7 +70,7 @@ def render():
     source=source.replace('<!--REPLICATION-->',read('src/replication-view.html'))
     source=re.sub(r'\{\{([a-z-]+)\}\}',r'<svg class="icon" aria-hidden="true"><use href="#\1"/></svg>',source)
     script='const ASSETS='+json.dumps(maps)+', EVIDENCE='+json.dumps(evidence,ensure_ascii=False).replace('<','\\u003c')+';\n'
-    script+='\n'.join(read('src/'+s+'.js') for s in ['solar','closure','model','terrain','water','clouds','environment','projection','globe','charts','atlas','bay','valley','motion-view','spatial-view','replication-view','fields','point-nemo','app',
+    script+='\n'.join(read('src/'+s+'.js') for s in ['solar','closure','model','terrain','water','clouds','environment','projection','globe','charts','atlas','bay','valley','motion-view','spatial-view','replication-view','fields','point-nemo','links','app',
         'live-weather','live-gestures','live-earth','live-language','live-labels','entrance'])
     assert '</script' not in script.lower()
     return source.replace('/*STYLES*/', '\n'.join(read('src/'+s+'.css') for s in ['look','fields','valley','motion-view','spatial-view','replication-view','entrance'])).replace('/*BUNDLE*/',script)

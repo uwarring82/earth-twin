@@ -1,0 +1,64 @@
+{
+  "version": 1,
+  "about": "Shared way of writing links between Earth Twin and Moon Twin. moon-twin changes this file first; Earth Twin then copies it and updates the commit it names.",
+  "instant": {
+    "format": "YYYY-MM-DDTHH:MMZ",
+    "from": "2000-01-01T00:00Z",
+    "before": "2031-01-01T00:00Z",
+    "rounding": "seconds are dropped"
+  },
+  "topics": {
+    "day-night": {
+      "templates": {
+        "earth-twin": "https://uwarring82.github.io/earth-twin/#sun/{instant}",
+        "moon-twin": "https://uwarring82.github.io/moon-twin/surface.html?site=apollo11&mode=replay&time={instant}&target=Earth"
+      },
+      "places": [
+        "point-nemo"
+      ],
+      "examples": {
+        "earth-twin": [
+          {
+            "instant": "2026-12-22T11:00Z",
+            "url": "https://uwarring82.github.io/earth-twin/#sun/2026-12-22T11:00Z",
+            "subsolar": {
+              "lat": -23.43,
+              "lon": 14.63
+            }
+          },
+          {
+            "instant": "2027-03-20T20:25Z",
+            "url": "https://uwarring82.github.io/earth-twin/#sun/2027-03-20T20:25Z",
+            "subsolar": {
+              "lat": 0,
+              "lon": -124.39
+            }
+          },
+          {
+            "instant": "2000-01-01T00:00Z",
+            "url": "https://uwarring82.github.io/earth-twin/#sun/2000-01-01T00:00Z",
+            "subsolar": {
+              "lat": -23.07,
+              "lon": -179.24
+            }
+          }
+        ],
+        "moon-twin": [
+          {
+            "instant": "2026-12-22T11:00Z",
+            "url": "https://uwarring82.github.io/moon-twin/surface.html?site=apollo11&mode=replay&time=2026-12-22T11:00Z&target=Earth"
+          },
+          {
+            "instant": "2027-03-20T20:25Z",
+            "url": "https://uwarring82.github.io/moon-twin/surface.html?site=apollo11&mode=replay&time=2027-03-20T20:25Z&target=Earth",
+            "place": "point-nemo"
+          },
+          {
+            "instant": "2000-01-01T00:00Z",
+            "url": "https://uwarring82.github.io/moon-twin/surface.html?site=apollo11&mode=replay&time=2000-01-01T00:00Z&target=Earth"
+          }
+        ]
+      }
+    }
+  }
+}

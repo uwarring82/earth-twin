@@ -6,6 +6,35 @@ const {join}=require('node:path');
 const {pathToFileURL}=require('node:url');
 const {chromium}=require('playwright');
 
+async function checkSunLinks(browser){
+  const page=await browser.newPage({viewport:{width:320,height:640}});
+  try{
+    await page.route('https://**/*',route=>route.abort());
+    const base=pathToFileURL(join(__dirname,'../dist/index.html')).href;
+    await page.goto(base+'#sun/2026-12-22T11:00Z');
+    await page.locator('#viewer').waitFor();
+    assert.equal(await page.locator('#time').inputValue(),'11:00');
+    assert.match(await page.locator('#stamp').textContent(),/22 Dec 2026/);
+    await page.locator('#dateBtn').click();
+    assert.equal(await page.locator('#date').inputValue(),'2026-12-22');
+    await page.goto(base+'#sun/2026-02-30T11:00Z');
+    await page.locator('#entrance').waitFor();
+    const notice=page.locator('#sunError');
+    await notice.waitFor();
+    assert.equal(await notice.getAttribute('role'),'status');
+    assert.equal(await notice.textContent(),'The requested time could not be shown.');
+    await page.evaluate(()=>{location.hash='#live';});
+    await notice.waitFor({state:'hidden'});
+    await page.evaluate(()=>{location.hash='#place/point-nemo';});
+    await page.locator('#nemoView').waitFor();
+    await page.evaluate(()=>{location.hash='#sun/2027-03-20T20:25Z';});
+    await page.locator('#nemoView').waitFor({state:'hidden'});
+    assert.equal(await page.locator('#time').inputValue(),'20:25');
+    await page.locator('#scrub').evaluate(el=>{el.value='1226';el.dispatchEvent(new Event('input'));});
+    assert.ok(page.url().endsWith('#solar'));
+  }finally{await page.close();}
+}
+
 async function checkDayPlayback(browser){
   const page=await browser.newPage({reducedMotion:'no-preference'});
   try{
@@ -302,11 +331,13 @@ async function check(browser){
     };
   });
   await page.goto(hosted?root:pathToFileURL(file).href);
+  await page.evaluate(()=>{location.hash='#sun/bad';});
   const retry=page.locator('#liveRetry'),message=page.locator('#liveMessage');
   await retry.waitFor({state:'visible'});
   assert.ok(await message.isVisible());
   assert.ok(await hint.isHidden());
   assert.equal(await retry.textContent(),'Try again');
+  assert.ok(await page.locator('#sunError').isVisible(),'invalid time and map failure coexist');
   const box=await retry.boundingBox();
   assert.ok(box.width>=44&&box.height>=44);
   await page.evaluate(()=>window.dispatchEvent(new Event('pageshow')));
@@ -324,6 +355,7 @@ async function check(browser){
   await page.evaluate(()=>window.finishMapRetry());
   await page.waitForFunction(()=>document.querySelector('#earthNow').dataset.zoom==='1');
   assert.equal(await page.evaluate(()=>window.mapAttempts),2);
+  assert.ok(await page.locator('#sunError').isVisible(),'map recovery retains invalid-time notice');
   assert.ok(await message.isHidden());
   assert.deepEqual(errors,[]);
   console.log('Live entrance, controls, UTC rollover, clouds, touch, keyboard, labels and archive routes passed.');
@@ -332,5 +364,5 @@ async function check(browser){
 (async()=>{
   const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH,
     args:process.env.SOFTWARE==='1'?['--disable-webgl']:['--enable-unsafe-swiftshader']});
-  try{await checkDayPlayback(browser);await check(browser);}finally{await browser.close();}
+  try{await checkSunLinks(browser);await checkDayPlayback(browser);await check(browser);}finally{await browser.close();}
 })().catch(error=>{console.error(error);process.exitCode=1;});

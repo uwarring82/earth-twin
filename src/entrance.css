@@ -117,3 +117,5 @@ body.live{overflow:hidden;overscroll-behavior:none;background:#222223}
 #entrance.controls-visible #firstHint,body:has(dialog[open]) #firstHint,#entrance:has(#liveMessage:not([hidden])) #firstHint{display:none}
 #liveRetry[hidden]{display:none}
 #entrance #liveRetry{margin-top:14px;padding:0 22px;border:1px solid var(--blue);border-radius:28px;color:var(--blue)}
+
+#sunError{position:absolute;top:calc(env(safe-area-inset-top) + var(--air) + 52px);left:var(--edge);right:var(--edge);margin:0;text-align:center;font:13px/1.4 system-ui,sans-serif;color:var(--ink);pointer-events:none}

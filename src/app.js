@@ -25,7 +25,7 @@ const fields=fieldView(EVIDENCE,{save,icon,signed,coord});
 let fieldKey=null,previousStudy='chesapeake';
 function linkView(key){
   // A fragment identifies the study. Its changing time and map selection are exported separately.
-  if(location.protocol!=='file:'&&location.hash!=='#'+key)history.replaceState(null,'','#'+key);
+  if((location.protocol!=='file:'||Links.isSun(location.hash))&&location.hash!=='#'+key)history.replaceState(null,'','#'+key);
 }
 function setField(key){
   if(key)leaveNemo();
@@ -60,11 +60,16 @@ const jumpButtons=document.querySelectorAll('[data-jump]');
 const stamp=new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
 function update(){
   g=Model.geometry(date,minute,point);
+  const linked=Links.parse(location.hash);
+  if(linked!==null&&(g.t!==linked||mode!=='solar'||lab))history.replaceState(null,'','#'+mode);
   $('scrub').value=minute;
   $('scrub').style.setProperty('--at',(minute/1439*100)+'%');
   $('scrub').setAttribute('aria-valuetext',hm(minute)+' UTC');
   $('time').value=hm(minute);put('stamp',stamp.format(g.t));
-  $('moonLink').href='https://uwarring82.github.io/moon-twin/surface.html?site=apollo11&mode=replay&time='+new Date(g.t).toISOString().replace('.000Z','Z')+'&target=Earth';
+  const moon=Links.moon(g.t);
+  for(const id of ['moonLink','nemoMoon']){
+    $(id).hidden=!moon;$(id).href=moon||'';
+  }
   if(lab){updateLab();return;}
   globe.update(point,g.sun,mode);
   atlas(mode,point,date,minute);
@@ -267,7 +272,15 @@ $('leaveNemo').onclick=()=>{leaveNemo();$('openNemo').focus();};
 document.querySelectorAll('[name=nemoPosition]').forEach(r=>r.onchange=()=>setNemoPosition(r.value));
 
 function openStationHash(){
-  const key=location.hash.slice(1);
+  const hash=location.hash,key=hash.slice(1),linked=Links.parse(hash);
+  if(linked!==null){
+    leaveNemo();
+    history.replaceState(null,'',hash);
+    const iso=new Date(linked).toISOString();
+    mode='solar';date=iso.slice(0,10);minute=Number(iso.slice(11,13))*60+Number(iso.slice(14,16));
+    point=station;$('timeline').hidden=false;$('scaleBar').hidden=true;
+    globe.focus(point,true);explore();return true;
+  }
   if(key==='place/point-nemo'){openNemo();return true;}
   if(leaveNemo())return true;
   if(['chesapeake','valley','motion','spatial','replication','forecast'].includes(key)){setField(key);return true;}
