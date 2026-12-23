@@ -19,9 +19,19 @@ test('a pinned copy of the comparison list, renderer and scale travels with the 
     const bytes=read(row.local);
     assert.equal(createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex'),row.blob);
   }
-  assert.equal(data.version,1);
-  assert.deepEqual([...new Set(data.pairs.map(row=>row.layer))].sort(),['cultural','human-vision','technical']);
-  for(const {earth,moon,sources} of data.pairs){
+  assert.equal(data.version,2);
+  assert.equal(source.commit,require('../data/links.source.json').commit);
+  assert.deepEqual([...new Set(data.pairs.map(row=>row.theme))].sort(),['instruments','perception','stories']);
+  for(const {earth,moon,sources,review_status:review} of data.pairs){
+    if(review.state==='human-reviewed'){
+      assert.ok(review.reviewer.trim());
+      assert.equal(new Date(review.date).toISOString().slice(0,10),review.date);
+    }else{
+      assert.ok(['not-recorded','human-review-pending'].includes(review.state));
+      assert.equal(review.reviewer,null);
+      assert.equal(review.date,null);
+    }
+    assert.ok(earth.find.text && earth.find.selector.startsWith('#nmNote '));
     assert.equal(nemo.route(nemo.link(earth.record)).id,earth.record);
     assert.match(moon.site,/^[a-z0-9-]+$/);
     assert.match(moon.artifact,/^[a-z-]+$/);
@@ -35,6 +45,8 @@ test('both sides resolve each comparison at the pinned revision',{skip:!process.
   for(const {moon} of data.pairs){
     const catalog=JSON.parse(upstream('data/originals/'+moon.site+'-artifacts.json'));
     assert.equal(catalog.site,moon.site);
-    assert.ok(catalog.artifacts.some(item=>item.id===moon.artifact));
+    const record=catalog.artifacts.find(item=>item.id===moon.artifact);
+    assert.equal(moon.find.selector,'#record-text');
+    assert.ok(moon.find.text && record.story.includes(moon.find.text));
   }
 });

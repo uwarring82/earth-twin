@@ -21,17 +21,26 @@ let date=obs.date,minute=1140,point=station,lab=false,playing=null,full=false;
 let arcKey='',arcData=[],labKey='',g;
 const globe=globeView($('world'),p=>selectPoint({name:'Map point',lat:+p.lat.toFixed(3),lon:+p.lon.toFixed(3)},false),env);
 const atlas=atlasPanel(env,{jump,pick:selectPoint,save,coord,hm,signed});
-const fields=fieldView(EVIDENCE,{save,icon,signed,coord});
+let fields, nemoVisit;
 let fieldKey=null,previousStudy='chesapeake';
 function linkView(key){
   // A fragment identifies the study. Its changing time and map selection are exported separately.
   if((location.protocol!=='file:'||Links.isSun(location.hash))&&location.hash!=='#'+key)history.replaceState(null,'','#'+key);
 }
 function setField(key){
-  if(key)leaveNemo();
+  if(!key)return showField(null);
+  records.load(['fields',key],()=>showField(key),()=>{
+    if(location.hash==='#'+key)location.hash='solar';
+  });
+}
+function showField(key){
+  if(key){
+    fields??=fieldView(EVIDENCE,{save,icon,signed,coord});
+    leaveNemo();
+  }
   fieldKey=key;
   $('study').setAttribute('aria-pressed',String(!!key));
-  fields.show(key);
+  fields?.show(key);
   if(!key)return;
   linkView(key);stop();previousStudy=key;lab=false;
   $('lab').hidden=$('viewer').hidden=$('timeline').hidden=$('scaleBar').hidden=true;
@@ -200,7 +209,7 @@ $('manual').onsubmit=e=>{
   e.preventDefault();$('location').close();
   selectPoint({name:'Coordinates',lat:+$('latitude').value,lon:+$('longitude').value});
 };
-$('methods').onclick=()=>{stop();fields.stop();$('moonLink').parentElement.hidden=!!fieldKey;$('moonHeading').hidden=!!fieldKey;$('evidence').showModal();};
+$('methods').onclick=()=>{stop();fields?.stop();$('moonLink').parentElement.hidden=!!fieldKey;$('moonHeading').hidden=!!fieldKey;$('evidence').showModal();};
 document.querySelectorAll('#observatory dialog .x').forEach(b=>b.onclick=()=>b.closest('dialog').close());
 document.querySelectorAll('#observatory dialog').forEach(d=>d.addEventListener('click',e=>{
   if(e.target===d&&e.target.getBoundingClientRect){const r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close();}
@@ -218,7 +227,9 @@ function save(name,bytes,type='application/json'){
   a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),20000);
 }
 $('csv').onclick=()=>save('Alamosa-2016-01-01.csv',Model.csv(day),'text/csv;charset=utf-8');
-$('dataFile').onclick=()=>save('Earth-Twin-evidence.json',JSON.stringify(EVIDENCE,null,2));
+$('dataFile').onclick=()=>records.load(Object.keys(recordFiles),()=>{
+  save('Earth-Twin-evidence.json',JSON.stringify(EVIDENCE,null,2));
+});
 $('snapshot').onclick=()=>save('Earth-Twin-state.json',JSON.stringify(fieldKey?{version:EVIDENCE.catalogue.version,...fields.snapshot()}:{
   version:EVIDENCE.catalogue.version,view:lab?'irradiance':mode,environment:env.inspect(point,date,minute),
   clock_note:'The solar clock does not date the multi-epoch relief or the fixed March 2026 monthly cloud product.',
@@ -274,7 +285,9 @@ function leaveNemo(){
 $('leaveNemo').onclick=()=>{leaveNemo();$('openNemo').focus();};
 document.querySelectorAll('[name=nemoPosition]').forEach(r=>r.onchange=()=>setNemoPosition(r.value));
 
+let missingRecord;
 function openStationHash(){
+  missingRecord?.remove();missingRecord=null;
   const hash=location.hash,key=hash.slice(1),linked=Links.parse(hash);
   if(linked!==null){
     leaveNemo();
@@ -291,16 +304,27 @@ function openStationHash(){
       openNemo();
       if(point.id!==target.position)setNemoPosition(target.position);
       stop();
-      nemoVisit(target,Date.parse(date+'T'+hm(minute)+':00Z'));
+      records.load(['nemoRecords'],()=>{
+        nemoVisit??=createNemoVisit();
+        nemoVisit(target,Date.parse(date+'T'+hm(minute)+':00Z'));
+      },()=>history.replaceState(null,'','#place/point-nemo'));
       return true;
     }
+    history.replaceState(null,'','#place/point-nemo');
+    openNemo();
+    missingRecord=document.createElement('p');
+    missingRecord.id='nemoMissing';
+    missingRecord.setAttribute('role','status');
+    $('nemoTitle').after(missingRecord);
+    missingRecord.textContent='Point Nemo record not found. Choose an available record below.';
+    return true;
   }
-  if(leaveNemo())return true;
   if(['chesapeake','valley','motion','spatial','replication','forecast'].includes(key)){setField(key);return true;}
+  if(leaveNemo())return true;
   if(['water','relief','clouds','solar'].includes(key)){chooseLayer(key,true);return true;}
   const requested=Model.stationMinute(location.hash);
   if(requested===null)return false;
   date=obs.date;point=station;minute=requested;globe.focus(station,true);goLab();return true;
 }
-return {open:openStationHash,pause(){leaveNemo();stop();fields.stop();layerBox(false);}};
+return {open:openStationHash,pause(){leaveNemo();stop();fields?.stop();layerBox(false);}};
 }

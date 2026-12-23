@@ -1,0 +1,45 @@
+name: Check Moon Twin for changes
+on:
+  schedule:
+    - cron: '47 6 * * 2'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Read current Moon Twin records without executing upstream code
+        uses: actions/checkout@v6
+        with:
+          repository: uwarring82/moon-twin
+          ref: main
+          path: peer
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /docs/layers.json
+            /docs/links.json
+            /explorer/twin-layers.mjs
+            /explorer/display-scale.mjs
+            /data/originals/*-artifacts.json
+      - name: Compare shared bytes and check the lunar passages
+        run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          peer = Path('peer')
+          files = json.loads(Path('data/twin-layers.source.json').read_text())['files']
+          for row in [*files, {'local': 'data/links.json', 'path': 'docs/links.json'}]:
+              if Path(row['local']).read_bytes() != (peer/row['path']).read_bytes():
+                  raise SystemExit('Upstream changed ' + row['path'])
+          for pair in json.loads(Path('data/twin-layers.json').read_text())['pairs']:
+              moon = pair['moon']
+              data = json.loads((peer/'data/originals'/(moon['site']+'-artifacts.json')).read_text())
+              record = next(item for item in data['artifacts'] if item['id'] == moon['artifact'])
+              if moon['find']['text'] not in record['story']:
+                  raise SystemExit('Lunar record changed for ' + pair['id'])
+          PY

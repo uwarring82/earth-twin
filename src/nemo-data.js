@@ -24,14 +24,23 @@ const NemoData=(()=>{
     if(index<0||index>=g.width*g.height||!Number.isInteger(index))throw new RangeError('Invalid grid cell');
     return {lat:90-(g.first_row+y+.5)*g.step_arcsec/3600,lon:(g.first_col+x+.5)*g.step_arcsec/3600-180,depth:g.depth[y][x]};
   }
+  // Both renderers and the legend use the same local range. The brightest
+  // end of the colour ramp corresponds to the shallowest grid centre.
+  function depthScale(grid){
+    let min=Infinity,max=-Infinity;
+    for(const row of grid.depth)for(const d of row){
+      min=Math.min(min,d);max=Math.max(max,d);
+    }
+    return {min,max,fraction:d=>min===max ? .5 : (max-d)/(max-min)};
+  }
   // Spherical initial direction, consistent with the guide arcs on the globe.
   // Distances are independently computed on WGS 84 in point-nemo.json.
   function bearing(p,q){
     const r=Math.PI/180,a=p.lat*r,b=q.lat*r,d=(q.lon-p.lon)*r;
     return (Math.atan2(Math.sin(d)*Math.cos(b),Math.cos(a)*Math.sin(b)-Math.sin(a)*Math.cos(b)*Math.cos(d))/r+360)%360;
   }
-  // Find the Sun descending through 4 degrees, using the existing ephemeris.
-  // At this longitude one such crossing occurs in each UTC day.
+  // Pick the afternoon minute closest to 4° elevation. A crossing can
+  // shift across midnight UTC, so a UTC date can contain zero, one or two.
   function evening(t,p){
     const start=Math.floor(t/86400000)*86400000;
     let best=null,delta=Infinity;
@@ -41,5 +50,5 @@ const NemoData=(()=>{
     }
     return best??t;
   }
-  return {pages,photos,route,link,cell,nearest,bearing,evening};
+  return {pages,photos,route,link,cell,nearest,depthScale,bearing,evening};
 })();

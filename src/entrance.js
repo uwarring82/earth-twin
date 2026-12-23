@@ -254,6 +254,7 @@
   // The unfragmented URL always opens the clock-driven view. Research links
   // retain their own dates, including when returning from the live entrance.
   function route(){
+    records.stop();
     document.querySelectorAll('dialog[open]').forEach(d=>d.close());
     const bad=Links.isSun(location.hash)&&Links.parse(location.hash)===null;
     $('sunError').hidden=!bad;

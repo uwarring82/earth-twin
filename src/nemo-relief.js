@@ -2,7 +2,7 @@
 // Local tangent-plane display in kilometres. One surface vertex per original
 // grid centre. East = +x, south = +z. The 3550 m drawing datum places the
 // terrain about the origin. Readouts always come from the original grid.
-function nemoRelief(T,grid,onPick) {
+function nemoRelief(T,grid,onPick,scale) {
   const {width:w,height:h}=grid, depths=grid.depth.flat();
   const dx=1.219,dz=1.854,cx=(w-1)/2,cz=(h-1)/2;
   const object=new T.Group();
@@ -12,7 +12,7 @@ function nemoRelief(T,grid,onPick) {
   for(let i=0;i<depths.length;i++) {
     const row=Math.floor(i/w),col=i%w,d=depths[i];
     positions.push((col-cx)*dx,(3550-d)/1000,(row-cz)*dz);
-    const f=T.MathUtils.clamp((3920-d)/(3920-3228),0,1)*(palette.length-1);
+    const f=scale.fraction(d)*(palette.length-1);
     const k=Math.min(Math.floor(f),palette.length-2);
     const tint=palette[k].clone().lerp(palette[k+1],f-k);
     colors.push(tint.r,tint.g,tint.b);

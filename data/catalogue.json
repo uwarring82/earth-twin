@@ -1,6 +1,6 @@
 {
-  "id": "earth-twin-0.7.0",
-  "version": "0.7.0",
+  "id": "earth-twin-0.8.0",
+  "version": "0.8.0",
   "date": "2026-12-23",
   "status": "public research prototype",
   "frame": "Earth-fixed, geodetic latitude and east longitude in degrees. Projected on a sphere for display. Header datum and positional error unknown.",
@@ -941,7 +941,7 @@
       ],
       "units": "dbar, ITS-90 °C, practical salinity, estimated m",
       "url": "https://data-argo.ifremer.fr/dac/aoml/5903961/profiles/D5903961_125.nc",
-      "rights": "International Argo Program and contributing national programs, US Argo, S. Riser, NOAA AOML. DOI 10.17882/42182.",
+      "rights": "Freely available from the International Argo Program and contributing national programs. Credit US Argo, Stephen Riser, NOAA AOML and Argo GDAC / Ifremer. DOI 10.17882/42182.",
       "limits": "One primary ascending profile. ARGOS position applies to the cast. Depth is estimated.",
       "parents": [
         "point-nemo-guides"
@@ -973,7 +973,7 @@
         "data/places/fig-004.png"
       ],
       "units": "pixels",
-      "rights": "Jacques Grelet / Ifremer CC BY 4.0, NASA and ESA educational display with separate terms per record.",
+      "rights": "Jacques Grelet / Ifremer CC BY 4.0, NASA media guidelines and ©ESA educational, editorial or informational use. See credits and terms per image in data/places/point-nemo-media.json.",
       "limits": "The deck photograph shows a different float. Airborne observations and campaign diagrams describe a regional reentry.",
       "parents": []
     },
@@ -1011,6 +1011,24 @@
         "point-nemo-argo-5903961-125",
         "point-nemo-etopo-2022",
         "point-nemo-images"
+      ]
+    },
+    {
+      "id": "earth-twin-distribution",
+      "kind": "hosted website and offline research package",
+      "files": [
+        "src/records.js",
+        "scripts/build.py",
+        "scripts/release.py",
+        "scripts/check-hosted.cjs",
+        "docs/hosted.md",
+        "docs/release-history.md"
+      ],
+      "units": "bytes and SHA-256 digests",
+      "limits": "The website loads study and Point Nemo data on demand. The offline HTML embeds those records. Live weather and external sources require a connection.",
+      "parents": [
+        "entrance-gold-iii",
+        "point-nemo-explorer"
       ]
     }
   ]

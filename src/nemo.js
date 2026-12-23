@@ -1,5 +1,5 @@
 'use strict';
-const nemoVisit=(()=>{
+function createNemoVisit(){
   const $=id=>document.getElementById(id);
   const dialog=$('nemoDive'),note=$('nmNote'),stage=$('nmStage');
   const data=EVIDENCE.pointNemo,{argo,grid,media}=EVIDENCE.nemoRecords;
@@ -21,6 +21,7 @@ const nemoVisit=(()=>{
     const a=text('a',copy,parent);a.href=url;a.target='_blank';a.rel='noopener';return a;
   }
   function credits(links,copy){
+    text('p',twinReview(data.review_status[active]),note,'nmReview nmLimit');
     const details=document.createElement('details');note.append(details);
     text('summary','Sources & methods',details);
     for(const [label,url] of links)link(details,label+' ↗',url);
@@ -73,7 +74,7 @@ const nemoVisit=(()=>{
     for(const t of m.terms)links.push([t.includes('esa.int')?'ESA terms':t.includes('nasa.gov')?'NASA guidelines':'CC BY 4.0',t]);
     credits(links,m.credit+' · '+m.rights+' '+m.processing+'.');
   }
-  const geo=p=>Math.abs(p.lat).toFixed(4)+'°\u00a0S  '+Math.abs(p.lon).toFixed(4)+'°\u00a0W';
+  const geo=(p,places=4)=>Math.abs(p.lat).toFixed(places)+'°\u00a0S  '+Math.abs(p.lon).toFixed(places)+'°\u00a0W';
   // With a stacked layout a control can be below the fold. Show its result.
   function reveal(){if($('nmBody').scrollTop)$('nmBody').scrollTop=0;}
   function horizon(){
@@ -97,8 +98,8 @@ const nemoVisit=(()=>{
     const clock=text('span','',foot);
     intro('01   /   At sea','Beyond the horizon','Turn towards each coast. Even the nearest land is about 2,700 km away, far beyond sight from the surface.');
     const guides=text('div','',note,'nmGuides');
-    const directions=rays.map((q,i)=>{
-      const az=NemoData.bearing(position,q),name=['Ducie Atoll','Motu Nui','Maher Island'][i];
+    const directions=rays.map(q=>{
+      const az=NemoData.bearing(position,q),name=q.short_name||q.name;
       const b=button(guides,name,()=>{aim(az);reveal();});b.title=q.region;
       text('span',az.toFixed(1)+'°',b);
       text('b',data.coasts.distance_km[position.id][q.id].toFixed(1)+' km',b);
@@ -145,7 +146,12 @@ const nemoVisit=(()=>{
       'The opening view faces the Sun near 4° elevation in the evening on the globe’s UTC date. Globe UTC uses the minute selected on the globe. Sea state, stars, colours and clouds are illustrative. Bearings use a spherical Earth. Distances use WGS 84 and the same three coast points for both solutions. © OpenStreetMap contributors, ODbL.');
   }
   function station(){
-    return 'Float '+argo.wmo+' · cycle '+argo.cycle+' · '+argo.distance_km[position.id].toFixed(2)+' km from the '+position.id.slice(-4)+' point.';
+    return 'Float '+argo.wmo+' · cycle '+argo.cycle+' · about '+argo.distance_km[position.id].toFixed(1)+' km from the '+position.id.slice(-4)+' point.';
+  }
+  function floatTimes(){
+    const utc=iso=>iso.slice(0,19).replace('T',' ')+' UTC';
+    text('p','Profile time '+utc(argo.date_utc)+'. '+argo.positioning+' fix '+utc(argo.position_utc)+'.',note,'nmTiming');
+    text('p','The file gives one time and one position for all '+argo.samples.length+' levels. An ascent from about 2,000 dbar can take hours. The interval between these timestamps does not measure the ascent.',note,'nmLimit');
   }
   function model(kind){
     const float=kind==='float',m=media[float?0:1];
@@ -161,11 +167,13 @@ const nemoVisit=(()=>{
     }
     if(float){
       intro('02   /   Ocean instrument','An Argo float','A pump moves oil into an external bladder. As the float displaces more water, it rises. Sensors near the top measure pressure, temperature and conductivity on the way up.');
-      text('p',station()+' The profile is from 1 April 2016. The illustration shows the APEX family. The deck photograph shows a different instrument in the Atlantic.',note,'nmLimit');
+      text('p',station());
+      floatTimes();
+      text('p','The illustration shows the APEX family. The deck photograph shows a different instrument in the Atlantic.',note,'nmLimit');
       next('profile','Explore all 71 measurements');
       next('deck','Compare with a real APEX');
       link(note,'How Argo works ↗','https://argo.ucsd.edu/how-do-floats-work/');
-      credits([['Argo schematics','https://argo.ucsd.edu/outreach/media/schematics/'],['APEX photograph',m.source],['Original profile · NetCDF',argo.source.url]],'Illustrative dimensions, sensor fittings, colours and material finishes. '+argo.source.credit+'.');
+      credits([['Example ascent from 2,000 dbar · WHOI','https://bcodata.whoi.edu/CLIVAR_AEROSOL/CLIVAR_P02_2004ado.pdf#page=12'],['Argo schematics','https://argo.ucsd.edu/outreach/media/schematics/'],['APEX photograph',m.source],['Original profile · NetCDF',argo.source.url]],'Illustrative dimensions, sensor fittings, colours and material finishes. The file reports coordinates to 0.001°. It does not specify the Argos accuracy class. '+argo.source.credit+'.');
     }else{
       intro('05   /   Orbital hardware','Jules Verne','Turn ESA’s first Automated Transfer Vehicle around. The docking port faced the space station. Four main engines at the other end helped bring the freighter back into the atmosphere.');
       text('p','On 29 September 2008, two aircraft watched it break apart over the South Pacific. The model shows its orbital configuration. No debris is placed at Point Nemo.',note,'nmLimit');
@@ -180,15 +188,17 @@ const nemoVisit=(()=>{
     stop=nemoProfile(stage,note,argo);
     note.querySelector('.nmCastFind').addEventListener('click',reveal);
     text('p',station()+' The deepest sample reaches about 1,971 m. The data stop well above the seafloor.',note,'nmLimit');
+    floatTimes();
     next('relief','Find the float on the seafloor grid');
     download('Download 71 samples','Argo-5903961-125.csv',[argo.columns,...argo.samples].map(r=>r.join(',')).join('\r\n')+'\r\n','text/csv');
     link(note,'Argo source · NetCDF ↗',argo.source.url);
     credits([['Argo GDAC',argo.source.doi],['Quality flags',argo.source.qc_url],['Depth conversion',argo.depth_source],['Data acknowledgement',argo.source.rights_url]],
-      argo.source.credit+'. '+argo.source.rights+' Profile time '+argo.date_utc+', ARGOS fix '+argo.position_utc+' at '+geo(argo)+'. '+argo.scope+' '+argo.selection+' Delayed-mode adjusted values, QC 1. File error estimates are 2.4 dbar, 0.002 °C and 0.01 in practical salinity. '+argo.depth_method);
+      argo.source.credit+'. '+argo.source.rights+' ARGOS fix at '+geo(argo,3)+'. '+argo.scope+' '+argo.selection+' Delayed-mode adjusted values, QC 1. File error estimates are 2.4 dbar, 0.002 °C and 0.01 in practical salinity. '+argo.depth_method);
   }
   function relief(){
     const ix=nearest(grid,position),ai=nearest(grid,argo);
-    const options={grid,pick:select,label:'NOAA relief. Tap the terrain to sample a cell. Drag to turn, pinch to zoom. Arrow keys rotate. Home resets.',fallback:reload};
+    const depthScale=NemoData.depthScale(grid);
+    const options={grid,depthScale,pick:select,label:'NOAA relief. Tap the terrain to sample a cell. Drag to turn, pinch to zoom. Arrow keys rotate. Home resets.',fallback:reload};
     const view=nemoScene(stage,'relief',options);
     stop=()=>view?.stop();
     let flat;
@@ -204,14 +214,15 @@ const nemoVisit=(()=>{
     }
     const cap=text('div','',stage,'nmModelLabel');
     const scale=text('div','',stage,'nmScale');
-    text('span','3,228 m',scale);text('i','',scale);text('span','3,919 m',scale);
+    const metres=d=>d.toLocaleString('en-US')+' m';
+    text('span',metres(depthScale.min),scale);text('i','',scale);text('span',metres(depthScale.max),scale);
     intro('04   /   NOAA ETOPO 2022','The seafloor');
     const depth=text('div','',note,'nmBig'),coords=text('div','',note,'nmLimit');
     depth.setAttribute('aria-live','polite');
     const targets=row();
-    const jump=[...data.positions,argo].map((p,i)=>{
+    const jump=[...data.positions,argo].map(p=>{
       const index=nearest(grid,p);
-      const b=button(targets,['2022','2002','Float fix'][i],()=>{select(index);reveal();});
+      const b=button(targets,p===argo?'Float fix':p.id.slice(-4),()=>{select(index);reveal();});
       return {index,b};
     });
     if(view){
@@ -232,14 +243,14 @@ const nemoVisit=(()=>{
       else{
         const ctx=flat.getContext('2d');
         grid.depth.forEach((r,y)=>r.forEach((d,x)=>{
-          const f=(3920-d)/692;
+          const f=depthScale.fraction(d);
           ctx.fillStyle='rgb('+(15+115*f*f)+','+(40+196*f)+','+(75+138*f)+')';
           ctx.fillRect(x*4,y*6,4,6);
         }));
         ctx.beginPath();ctx.arc((index%grid.width)*4+2,Math.floor(index/grid.width)*6+3,6,0,Math.PI*2);
         ctx.fillStyle='#ffcb60';ctx.fill();ctx.stroke();
       }
-      depth.textContent=at.depth.toLocaleString('en-US')+' m';coords.textContent=geo(at)+' · cell centre';
+      depth.textContent=metres(at.depth);coords.textContent=geo(at)+' · cell centre';
       for(const item of jump)item.b.setAttribute('aria-pressed',String(index===item.index));
     }
     select(ix);
@@ -291,4 +302,4 @@ const nemoVisit=(()=>{
     if(!dialog.open)dialog.showModal();
     visit(target.id);
   };
-})();
+}

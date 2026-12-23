@@ -2,7 +2,8 @@
   "@context": "https://schema.org",
   "@type": "SoftwareSourceCode",
   "name": "Earth Twin",
-  "version": "0.7.0",
+  "version": "0.8.0",
+  "datePublished": "2026-12-23",
   "dateCreated": "2026-12-18",
   "description": "A multilingual globe with current UTC illumination, shaded relief and optional satellite clouds opens the Earth Twin Explorer. Solar geometry, station irradiance, land and seafloor relief, local water levels and monthly satellite cloud fraction with separate observation times and reference frames. Regional studies add SRTM terrain, GOES-16 cloud masks, a tide gauge network and a prospective NOAA baseline comparison. The ET-CM-2 historical holdout compares cloud translation with persistence at two leads. ET-CM-3 tests spatial motion against rigid translation and persistence on previously unused 2023 satellite dates. ET-CM-7 compares three unchanged forecast models at four UTC hours on disjoint 2023 dates. ET-CM-4 failed coverage, ET-CM-5 stopped on metadata and ET-CM-6 lacked fit overlap. All three are unscored. The Point Nemo explorer combines a simulated horizon, a measured Argo profile, an ETOPO 2022 window and records of the Jules Verne ATV.",
   "programmingLanguage": [

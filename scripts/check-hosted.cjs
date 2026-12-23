@@ -1,0 +1,99 @@
+'use strict';
+// Run after python3 scripts/build.py --hosted. Only the local HTTP server
+// serves test data, including deliberate integrity failures.
+const assert=require('node:assert/strict');
+const {readFileSync}=require('node:fs');
+const {createServer}=require('node:http');
+const {join,resolve}=require('node:path');
+const {chromium}=require('playwright');
+const dist=resolve(process.argv[2]||join(__dirname,'../dist'));
+const index=readFileSync(join(dist,'index.html'));
+const requests=[];
+let corrupt=false,holdStudy=false;
+const server=createServer((req,res)=>{
+  res.setHeader('Cache-Control','no-store');
+  if(req.url==='/earth-twin/'){
+    res.setHeader('Content-Type','text/html; charset=utf-8');
+    return res.end(index);
+  }
+  const file=req.url.match(/^\/earth-twin\/records\/([a-zA-Z]+)-[a-f0-9]{16}\.json$/);
+  if(!file)return res.writeHead(404).end();
+  requests.push(file[1]);
+  if(holdStudy&&file[1]==='motion')return; // Browser must abort this pending request.
+  res.setHeader('Content-Type','application/json');
+  res.end(corrupt?'{}':readFileSync(join(dist,'records',req.url.split('/').pop())));
+});
+
+async function run(){
+  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH,args:['--disable-webgl']});
+  try{
+    await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+    const base='http://127.0.0.1:'+server.address().port+'/earth-twin/';
+    const page=await browser.newPage({reducedMotion:'reduce'});
+    page.setDefaultTimeout(15000);
+    await page.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
+    const errors=[];
+    page.on('pageerror',err=>errors.push(err.message));
+    const el=s=>page.locator(s);
+    await page.goto(base);
+    await el('#entrance').waitFor();
+    assert.deepEqual(requests,[],'no study data on entry');
+    const manifest=await page.evaluate(()=>recordFiles);
+    await page.goto('about:blank');
+    await page.goto(base+'#place/point-nemo/profile');
+    await el('.nmCastPlot').waitFor();
+    assert.deepEqual(requests,['nemoRecords']);
+    await el('[data-view="archive"]').click();
+    await el('.nmPlate img').evaluate(img=>img.decode());
+    await el('#nmExit').click();
+    await page.goto(base+'#motion');
+    await el('#cmMeanMotion').waitFor();
+    assert.deepEqual(requests.slice(1).sort(),['fields','motion']);
+    await el('[data-field="valley"]').click();
+    await el('#vHeight').waitFor();
+    await el('[data-field="spatial"]').click();
+    await el('#spVsRigid').waitFor();
+    await el('[data-field="motion"]').click();
+    await el('#cmMeanMotion').waitFor();
+    assert.deepEqual(requests.slice(3),['spatial'],'no repeat request when returning to a study');
+    await el('#methods').click();
+    const [download]=await Promise.all([page.waitForEvent('download'),el('#dataFile').click()]);
+    assert.deepEqual(requests.slice(4),['replication'],'complete evidence export loads any remaining groups');
+    const all=JSON.parse(readFileSync(await download.path(),'utf8'));
+    for(const {url} of Object.values(manifest)){
+      const expected=JSON.parse(readFileSync(join(dist,url),'utf8'));
+      for(const [key,value] of Object.entries(expected))assert.deepEqual(all[key],value,key);
+    }
+    await page.keyboard.press('Escape');
+    await el('[data-field="replication"]').click();
+    await el('#rcMean').waitFor();
+    assert.equal(requests.length,5);
+
+    // Check both cancellation and recovery from stale or damaged data.
+    corrupt=true;
+    await page.reload();
+    await el('#recordRetry').waitFor();
+    await el('#recordCancel').click();
+    await page.waitForURL(base+'#solar');
+    await page.goto(base+'#place/point-nemo/horizon');
+    await el('#recordRetry').waitFor();
+    assert.equal(await el('#nemoDive').isVisible(),false);
+    corrupt=false;
+    await el('#recordRetry').click();
+    await el('#nemoDive').waitFor();
+    assert.equal(await el('#nmNote h2').innerText(),'Beyond the horizon');
+    // A slow study must not reopen after the visitor changes the route.
+    holdStudy=true;
+    const pending=page.waitForRequest('**/records/motion-*.json');
+    const aborted=page.waitForEvent('requestfailed',req=>req.url().includes('/records/motion-'));
+    await page.goto(base+'#motion');
+    await pending;
+    await page.goto(base+'#solar');
+    await aborted;
+    await el('#recordDialog').waitFor({state:'hidden'});
+    await el('#solarInfo').waitFor();
+    assert.deepEqual(errors,[]);
+    console.log('Hosted field studies, Point Nemo, evidence export, integrity rejection and retry passed.');
+  }finally{await browser.close();server.close();}
+}
+run().catch(error=>{console.error(error);process.exitCode=1;});

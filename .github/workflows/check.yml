@@ -17,8 +17,30 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
+      - name: Fetch pinned lunar records and solar links
+        run: |
+          pin=$(node -p "require('./data/twin-layers.source.json').commit")
+          [[ "$pin" =~ ^[0-9a-f]{40}$ ]]
+          peer="$RUNNER_TEMP/moon-twin"
+          git init -q "$peer"
+          git -C "$peer" remote add origin https://github.com/uwarring82/moon-twin.git
+          git -C "$peer" config remote.origin.promisor true
+          git -C "$peer" config remote.origin.partialCloneFilter blob:none
+          git -C "$peer" fetch -q --depth=1 --filter=blob:none origin "$pin"
+          echo "MOON_TWIN_DIR=$peer" >> "$GITHUB_ENV"
       - run: python3 scripts/check.py
       - run: python3 scripts/release.py
+      - name: Test the standalone archive and Pages build in Chrome
+        run: |
+          npm install --prefix "$RUNNER_TEMP/test-tools" --ignore-scripts --no-audit --no-fund playwright@1.62.1
+          export NODE_PATH="$RUNNER_TEMP/test-tools/node_modules"
+          CHROMIUM_PATH=$(command -v google-chrome)
+          export CHROMIUM_PATH
+          node scripts/check-entrance.cjs
+          node scripts/check-languages.cjs
+          node scripts/check-nemo.cjs
+          python3 scripts/build.py --hosted
+          node scripts/check-hosted.cjs
       - name: Retain the previous public research package
         uses: actions/checkout@v6
         with:
@@ -74,11 +96,22 @@ jobs:
           python3 replication-release/scripts/release.py
           echo "c56779b0ae3ff65c7562421418779e47aec14e4d7ef975aebfc0c70963319fb8  replication-release/dist/Earth-Twin-0.6.0.zip" | sha256sum -c -
           cp replication-release/dist/Earth-Twin-0.6.0.zip dist/
+      - name: Restore the original 19 December research snapshot
+        uses: actions/checkout@v6
+        with:
+          ref: 4163cecbb1636642b85232df7ceb96576dffe9a6
+          path: december-release
+          persist-credentials: false
+      - name: Verify the original 0.7.0 archive
+        run: |
+          python3 december-release/scripts/release.py
+          echo "62f078c6524e6b1f46c693120de8f8850e9c651a361ba348eaf7c377038b5943  december-release/dist/Earth-Twin-0.7.0.zip" | sha256sum -c -
+          cp december-release/dist/Earth-Twin-0.7.0.zip dist/
       - name: Record build revision and file hashes
         run: |
           echo "$GITHUB_SHA" > dist/revision.txt
           cd dist
-          sha256sum index.html *.zip > SHA256SUMS
+          sha256sum index.html records/*.json *.zip > SHA256SUMS
       - uses: actions/upload-pages-artifact@v4
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         with:

@@ -146,10 +146,12 @@ body:has(#nemoDive[open]){overflow:hidden}
 .twin-layers { text-align:left; overflow-wrap:anywhere; }
 .twin-layers summary { cursor:pointer; padding:10px 0; font-weight:600; }
 .twin-layers select { display:block; font:inherit; font-size:.94rem; box-sizing:border-box; width:100%; min-width:0; color:inherit; background:var(--twin-bg); border:1px solid currentColor; border-radius:5px; padding:9px 5px; margin:.3rem 0 1rem; }
-.twin-layers a,.twin-layers button { display:block; color:inherit; font:inherit; font-size:.9rem; text-decoration:underline; text-underline-offset:3px; margin:.75rem 0; padding:0; background:none; border:none; text-align:left; cursor:pointer; }
+.twin-layers a,.twin-layers button { display:block; color:inherit; font:inherit; font-size:.9rem; text-decoration:underline; text-underline-offset:3px; margin:.3rem 0; padding:.45rem 0; min-height:32px; box-sizing:border-box; background:none; border:none; text-align:left; cursor:pointer; }
 .twin-layers a.twin-cross { font-weight:650; }
 .twin-layers p { font-size:.92rem; line-height:1.55; margin:8px 0 14px; }
 .twin-scale { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; background:#172029; color:#f8f6ea; padding:12px; border-radius:4px; font-size:.81rem; font-variant-numeric:tabular-nums; }
+.twin-scale input[type="range"] { min-height:32px; cursor:pointer; }
+.twin-layers .twin-review { font-size:.84rem; line-height:1.55; }
 .twin-scale span { border-top:26px solid; padding-top:5px; }
 .twin-scale input,.twin-scale output,.twin-scale p { grid-column:1 / -1; margin:0; width:100%; }
 .twin-scale p { color:#c6d6e0; font-size:.83rem; margin-top:.4rem; }

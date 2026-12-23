@@ -19,7 +19,7 @@ const nemoScene=(()=>{
     const ocean=sea?nemoOcean(T):null;
     const scene=sea?ocean.scene:new T.Scene();
     const camera=sea?ocean.camera:new T.PerspectiveCamera(33,1,.05,1800);
-    const terrain=map?nemoRelief(T,options.grid,options.pick):null;
+    const terrain=map?nemoRelief(T,options.grid,options.pick,options.depthScale):null;
     let group,extent,anchor,hotspot;
     const project=new T.Vector3();
     function positionLink(w,h){

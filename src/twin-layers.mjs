@@ -1,5 +1,19 @@
 import {displayScale} from './display-scale.mjs';
 
+// Printed values stay scene-linear. CSS expects an encoded sRGB channel.
+export function swatchCode(linear) {
+  const x=Math.min(1,Math.max(0,linear));
+  return Math.round(255*(x<=0.0031308 ? 12.92*x : 1.055*Math.pow(x,1/2.4)-0.055));
+}
+
+export function twinReview(status) {
+  if(status?.state==='human-review-pending')
+    return 'Language models drafted this text. Independent human review is pending.';
+  if(status?.state==='human-reviewed' && status.reviewer?.trim() && status.date)
+    return 'Human review by '+status.reviewer+' on '+status.date+'.';
+  return 'Human review status was not recorded.';
+}
+
 // Shared by the two static builds. No remote content is requested here.
 export function twinLayers(data, side, site, record, visit) {
   const box=document.createElement('details');
@@ -24,10 +38,10 @@ export function twinLayers(data, side, site, record, visit) {
   add('summary',lunar?'Compare with Point Nemo · Earth Twin':'Compare with a landing site · Moon Twin');
   const select=add('select','');
   select.setAttribute('aria-label','Earth and Moon comparisons');
-  for(const [id,title] of Object.entries(data.layers)) {
+  for(const [id,title] of Object.entries(data.themes)) {
     const group=add('optgroup','',select);
     group.label=title;
-    for(const pair of data.pairs.filter(p=>p.layer===id)) {
+    for(const pair of data.pairs.filter(p=>p.theme===id)) {
       const option=add('option',pair.question,group);
       option.value=pair.id;
       option.selected=pair===preferred;
@@ -39,9 +53,10 @@ export function twinLayers(data, side, site, record, visit) {
     const pair=data.pairs.find(p=>p.id===select.value);
     const {moon,earth}=pair;
     panel.replaceChildren();
-    add('strong',data.layers[pair.layer],panel);
+    add('strong',data.themes[pair.theme],panel);
     add('p',pair.body,panel);
-    if(pair.layer==='human-vision') {
+    add('p',twinReview(pair.review_status),panel).className='twin-review';
+    if(pair.theme==='perception') {
       const demo=add('div','',panel);
       demo.className='twin-scale';
       const slider=add('input','',demo);
@@ -57,12 +72,13 @@ export function twinLayers(data, side, site, record, visit) {
         output.textContent='Input '+slider.value+'% of reference white';
         for(const [scale,node] of samples) {
           const value=displayScale(x,scale);
-          node.style.borderColor='rgb('+Math.round(255*value)+' '+Math.round(255*value)+' '+Math.round(255*value)+')';
+          const code=swatchCode(value);
+          node.style.borderColor='rgb('+code+' '+code+' '+code+')';
           node.textContent=(scale==='linear'?'Linear':'Logarithmic')+' '+value.toFixed(3);
         }
       };
       slider.oninput();
-      add('p','Move the slider to compare two mappings of the same signal. Only the swatches change. These display values do not predict how your eyes adapt.',demo);
+      add('p','The numbers show relative light after each curve. The swatches use sRGB display encoding. Only these samples change. This exercise cannot predict how your eyes adapt.',demo);
     }
     if(!matches(pair)) {
       const local=add('button','Open '+(lunar?moon.label:earth.label)+' here',panel);
