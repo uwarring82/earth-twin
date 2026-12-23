@@ -246,6 +246,9 @@ function setNemoPosition(id){
   const position=nemoData.positions.find(p=>p.id===id);
   point={...position,name:nemoData.name};mode='solar';
   document.querySelectorAll('[name=nemoPosition]').forEach(r=>r.checked=r.value===id);
+  const suffix=id==='dcw-2002'?'/2002':'';
+  $('visitNemo').href='#place/point-nemo/horizon'+suffix;
+  for(const a of document.querySelectorAll('[data-nemo-page]'))a.href='#place/point-nemo/'+a.dataset.nemoPage+suffix;
   renderNemo(position);globe.guides(nemoData.coasts.points);
   globe.focus(point);update();
 }
@@ -265,7 +268,7 @@ function leaveNemo(){
   const previous=nemo;nemo=null;
   ({mode,point,date,minute}=previous);
   globe.guides([]);nemoVisibility(false);globe.focus(point);
-  if(location.hash==='#place/point-nemo')history.replaceState(null,'',previous.hash);
+  if(/^#place\/point-nemo(?:\/|$)/.test(location.hash))history.replaceState(null,'',previous.hash);
   update();return true;
 }
 $('leaveNemo').onclick=()=>{leaveNemo();$('openNemo').focus();};
@@ -282,6 +285,16 @@ function openStationHash(){
     globe.focus(point,true);explore();return true;
   }
   if(key==='place/point-nemo'){openNemo();return true;}
+  if(key.startsWith('place/point-nemo/')){
+    const target=NemoData.route(hash);
+    if(target){
+      openNemo();
+      if(point.id!==target.position)setNemoPosition(target.position);
+      stop();
+      nemoVisit(target,Date.parse(date+'T'+hm(minute)+':00Z'));
+      return true;
+    }
+  }
   if(leaveNemo())return true;
   if(['chesapeake','valley','motion','spatial','replication','forecast'].includes(key)){setField(key);return true;}
   if(['water','relief','clouds','solar'].includes(key)){chooseLayer(key,true);return true;}

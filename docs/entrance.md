@@ -18,7 +18,7 @@ after the last control interaction. A drag or pinch clears them immediately.
 Tab or Enter on the globe reveals the same controls. They stay available
 while a keyboard user has focus on a button or link. Escape dismisses them.
 
-The revealed controls include a link to [Point Nemo](point-nemo.md), and its name is part of the label catalogue.
+The **Point Nemo** link opens the [sea-level explorer](point-nemo.md) in English. Its **Globe & UTC** button leads to the position comparison. Point Nemo also appears in the label catalogue.
 
 ### Browser language
 

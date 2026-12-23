@@ -1,0 +1,19 @@
+<dialog id="nemoDive" aria-label="Point Nemo explorer">
+  <div class="nmBar">
+    <button id="nmExit" autofocus aria-label="Back to the Point Nemo globe and UTC controls">← {{globe}} <span>Globe &amp; UTC</span></button>
+    <div><strong>Point Nemo</strong><span> / South Pacific</span></div>
+    <span id="nmCoords"></span>
+  </div>
+  <div id="nmBody">
+    <div id="nmStage"></div>
+    <article id="nmNote" aria-label="Field notes and primary sources"></article>
+  </div>
+  <div id="nmRail" role="group" aria-label="Explore Point Nemo">
+    <button data-view="horizon">{{ocean}}<span>Horizon</span></button>
+    <button data-view="float"><svg class="icon" viewBox="0 0 24 24"><path d="M12 1v6m-2-2H8v4h8V5h-2M9 9v12h6V9M9 18h6M3 11q2-2 4 0M17 11q2 2 4 0"/></svg><span>Float</span></button>
+    <button data-view="profile">{{chart}}<span>Profile</span></button>
+    <button data-view="relief">{{ridge}}<span>Seafloor</span></button>
+    <button data-view="atv" aria-label="Jules Verne ATV"><svg class="icon" viewBox="0 0 24 24"><path d="m3 7 4-4 5 5-4 4zM12 16l4-4 5 5-4 4zM3 16l13-13 5 5-13 13zM9 10l5 5M6 13l5 5M13 6l5 5"/></svg><span>ATV</span></button>
+    <button data-view="archive">{{book}}<span>Archive</span></button>
+  </div>
+</dialog>

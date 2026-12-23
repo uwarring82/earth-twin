@@ -1,0 +1,139 @@
+[
+  {
+    "title": "Déploiement de bouées PIRATA et d’un profileur Argo APEX",
+    "source": "https://commons.wikimedia.org/wiki/File:D%C3%A9ploiement_de_bou%C3%A9es_PIRATA_et_d%27un_profileur_Argo_APEX_(Ifremer_00651-76357).jpg",
+    "credit": "Jacques Grelet / Ifremer, PIRATA FR22",
+    "rights": "CC BY 4.0",
+    "terms": [
+      "https://creativecommons.org/licenses/by/4.0/"
+    ],
+    "alt": "A tall yellow APEX profiler with a black antenna stands on deck beside a red-and-white ATLAS buoy and a smaller black surface drifter.",
+    "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0e/D%C3%A9ploiement_de_bou%C3%A9es_PIRATA_et_d%27un_profileur_Argo_APEX_%28Ifremer_00651-76357%29.jpg/960px-D%C3%A9ploiement_de_bou%C3%A9es_PIRATA_et_d%27un_profileur_Argo_APEX_%28Ifremer_00651-76357%29.jpg",
+    "processing": "Unchanged Wikimedia Commons rendition, 960 × 1440",
+    "sha256": "cabeb7564069a829888746e56058e9c7e8df23bcb668c5a1f6d4d6b29d51a197",
+    "accessed_utc_date": "2026-12-23",
+    "path": "apex-deck.jpg",
+    "id": "PIRATA FR22",
+    "caption": "Tropical Atlantic deployment equipment on the PIRATA FR22 cruise. Different APEX float shown for comparison with the South Pacific profile.",
+    "bytes": 282013,
+    "key": "deck",
+    "name": "APEX on deck"
+  },
+  {
+    "path": "iss-atv.jpg",
+    "mission": "Jules Verne ATV-1",
+    "id": "ISS016-E-034177",
+    "date": "2008-03-31",
+    "credit": "NASA Johnson Space Center · ISS Expedition 16",
+    "alt": "Four panel wings form a shallow X around the bright cylindrical spacecraft, its docking port facing the viewer against black space.",
+    "source": "https://images-assets.nasa.gov/image/iss016e034177/metadata.json",
+    "download": "https://images-assets.nasa.gov/image/iss016e034177/iss016e034177~medium.jpg",
+    "original": "https://images-assets.nasa.gov/image/iss016e034177/iss016e034177~orig.jpg",
+    "terms": [
+      "https://www.nasa.gov/nasa-brand-center/images-and-media/"
+    ],
+    "rights": "NASA media guidelines for educational use. Credit NASA, no endorsement.",
+    "caption": "During the 31 March rehearsal Jules Verne approached to within 36 feet (about 11 m) of the station’s Zvezda module. Docking followed on 3 April.",
+    "context": "https://www.esa.int/articles/about-us/directorates/human-and-robotic-exploration/low-earth-orbit/international-space-station/atv/atv-1-jules-verne",
+    "sha256": "d5e0434dc65a689be0f4f418b7bf1db7be716046cefbeed769676620f35dc569",
+    "bytes": 57152,
+    "accessed_utc_date": "2026-12-23",
+    "processing": "Unchanged NASA website JPEG",
+    "key": "approach",
+    "name": "The approach"
+  },
+  {
+    "path": "atv-earth.jpg",
+    "mission": "Jules Verne ATV-1",
+    "id": "ISS016-E-034191",
+    "date": "2008-03-31",
+    "credit": "ISS Expedition 16 crew / NASA / ESA · ©ESA",
+    "alt": "The blue edge of Earth glows behind four outstretched solar arrays and the shaded docking face of Jules Verne.",
+    "source": "https://images-assets.nasa.gov/image/iss016e034191/metadata.json",
+    "download": "https://images-assets.nasa.gov/image/iss016e034191/iss016e034191~medium.jpg",
+    "original": "https://images-assets.nasa.gov/image/iss016e034191/iss016e034191~orig.jpg",
+    "terms": [
+      "https://www.nasa.gov/nasa-brand-center/images-and-media/",
+      "https://www.esa.int/terms-and-conditions/terms-and-conditions-for-images-and-videos"
+    ],
+    "rights": "NASA media guidelines for educational use. Credit NASA, no endorsement.",
+    "caption": "During the 31 March rehearsal Jules Verne approached to within 36 feet (about 11 m) of the station’s Zvezda module. Docking followed on 3 April.",
+    "context": "https://www.esa.int/articles/about-us/directorates/human-and-robotic-exploration/low-earth-orbit/international-space-station/atv/atv-1-jules-verne",
+    "article": "https://science.nasa.gov/image-article/apod-2008-april-5-jules-verne-in-orbit/",
+    "sha256": "2a51bdfb673b3704bca4dd1f6891c9c47d16fa6736a52659c6b6c19f9af5a732",
+    "bytes": 41178,
+    "accessed_utc_date": "2026-12-23",
+    "processing": "Unchanged NASA website JPEG",
+    "key": "orbit",
+    "name": "Over Earth"
+  },
+  {
+    "path": "fig-002.png",
+    "mission": "Jules Verne ATV-1",
+    "id": "ODQNv13i1 Fig. 3",
+    "date": "2008-09-29",
+    "credit": "©ESA · NASA Orbital Debris Quarterly News 13(1)",
+    "alt": "Two white arcs mark ascending and descending entry paths. Two green tracks connect Faa’a to Gulfstream and DC-8 aircraft positions.",
+    "source": "https://orbitaldebris.jsc.nasa.gov/quarterly-news/pdfs/ODQNv13i1.pdf#page=3",
+    "download": "https://orbitaldebris.jsc.nasa.gov/quarterly-news/pdfs/ODQNv13i1.pdf",
+    "terms": [
+      "https://www.nasa.gov/nasa-brand-center/images-and-media/",
+      "https://www.esa.int/terms-and-conditions/terms-and-conditions-for-images-and-videos"
+    ],
+    "rights": "Educational display with attribution. Source retains its own terms.",
+    "caption": "The Gulfstream V flew near the area where breakup was expected. NASA’s DC-8 observed from farther downrange. This campaign schematic includes two possible tracks. It does not mark seafloor debris.",
+    "processing": "Extracted the original PDF image at native resolution with CMYK to RGB conversion via pdfimages -png -f 3 -l 4 ODQNv13i1.pdf fig",
+    "source_sha256": "30c8ab69edb4e7e79491f08864b92f3d2b8da09ff0c1539f2803e1acaabda45c",
+    "sha256": "8622f20ad895a3bb1216088162ff53fa5239a6860fecf4762c7c14e5889d32e7",
+    "bytes": 55587,
+    "accessed_utc_date": "2026-12-23",
+    "key": "flight",
+    "name": "Two aircraft"
+  },
+  {
+    "path": "atv-reentry.jpg",
+    "mission": "Jules Verne ATV-1",
+    "id": "280802main_ATV_full",
+    "date": "2008-09-29",
+    "credit": "NASA/ESA/Bill Moede and Jesse Carpenter · ©ESA",
+    "alt": "A bright blue-white flare leads a fan of glowing, diverging trails against the dark sky.",
+    "source": "https://www.nasa.gov/image-article/re-entry-of-jules-verne/",
+    "download": "https://www.nasa.gov/wp-content/uploads/2023/03/280802main_ATV_full.jpg",
+    "terms": [
+      "https://www.nasa.gov/nasa-brand-center/images-and-media/",
+      "https://www.esa.int/terms-and-conditions/terms-and-conditions-for-images-and-videos"
+    ],
+    "rights": "Educational display, original credit retained under NASA and ESA media use terms. No endorsement. No blanket licence for commercial reuse.",
+    "caption": "An airborne video frame catches Jules Verne breaking apart southwest of Tahiti. ESA reports atmospheric entry at 120 km and breakup at about 75 km. The visible tracks follow glowing fragments in the air. They do not locate debris on the seabed at Point Nemo.",
+    "context": "https://www.esa.int/Newsroom/Press_Releases/Successful_re-entry_marks_bright_future_for_ATV",
+    "footage": "https://www.esa.int/media/atv-1-reentry-atv-1-reentry",
+    "sha256": "878e5da568e91509ea7ffd0b097624e5626ebfcc5586a4873223450c8b8eaa5b",
+    "bytes": 20946,
+    "accessed_utc_date": "2026-12-23",
+    "processing": "Unchanged NASA website JPEG",
+    "key": "breakup",
+    "name": "Breaking up"
+  },
+  {
+    "path": "fig-004.png",
+    "mission": "Jules Verne ATV-1",
+    "id": "ODQNv13i1 Fig. 5",
+    "date": "2008-09-29",
+    "credit": "Barker, Mulrooney & Maley · NASA Orbital Debris Quarterly News 13(1)",
+    "alt": "A white head and long bright tail cross a grainy field. Three fainter images appear below the head.",
+    "source": "https://orbitaldebris.jsc.nasa.gov/quarterly-news/pdfs/ODQNv13i1.pdf#page=4",
+    "download": "https://orbitaldebris.jsc.nasa.gov/quarterly-news/pdfs/ODQNv13i1.pdf",
+    "terms": [
+      "https://www.nasa.gov/nasa-brand-center/images-and-media/"
+    ],
+    "rights": "Educational display with attribution. Source retains its own terms.",
+    "caption": "Look at the three bright patches beneath the fireball. The observing team identified them as reflections in the aircraft window. Counting every bright spot as a fragment would overestimate the debris.",
+    "processing": "Extracted the original PDF image at native resolution with CMYK to RGB conversion via pdfimages -png -f 3 -l 4 ODQNv13i1.pdf fig",
+    "source_sha256": "30c8ab69edb4e7e79491f08864b92f3d2b8da09ff0c1539f2803e1acaabda45c",
+    "sha256": "4b405f75fd238553f895105f63fb1326689d7b6ae763cc271c426e640d4dd0b9",
+    "bytes": 112290,
+    "accessed_utc_date": "2026-12-23",
+    "key": "reflections",
+    "name": "Window reflections"
+  }
+]
