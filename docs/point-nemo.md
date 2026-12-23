@@ -85,3 +85,15 @@ cmp /tmp/relief.json data/places/point-nemo-relief.json
 Coastline data are uncertain, the Antarctic coast most. Depth, water temperature and current on the original globe card are gridded products. The separate Argo profile is a dated observation nearby. The current mean covers December 2011 to September 2014. No count of spacecraft brought down in the region is given.
 
 Built with AI assistance: data and checks by Claude Sonnet 5.6, view and tests drafted by Codex.
+
+## Paired observations with Moon Twin
+
+The comparison menu works in every field note and archive view. Choose a question to open the corresponding Earth record here or the lunar record in a second tab. The [six pairs](../data/twin-layers.json) keep the sources, dates, locations and units of both records separate. Only the existing solar link carries UTC.
+
+- **Human perception** compares captions and optical artefacts. A slider applies the lunar display functions to two isolated swatches. For relative input x from 0 to 1 they show x and log(1 + 100x) / log(101), respectively. The printed values are rounded to three decimal places. Each swatch uses 255 times that value before rounding to an integer CSS channel. Screen luminance, adaptation and pupil response are uncalibrated. No image, observation or simulation state is modified.
+- **Instruments and technique** compares the pressure-derived ocean profile with a soil probe, seafloor elevations with radar interpretation, and float positioning with a lunar laser return.
+- **Names and culture** follows attributed stories about Captain Nemo, Jules Verne and the Jade Rabbit. These are interpretive connections. None locates an impact at Point Nemo.
+
+The [source record](../data/twin-layers.source.json) pins the pair list and two Moon Twin modules by commit and Git blob. No code or project data load across sites. The [integrity check](../tests/twin-layers.test.cjs) verifies each local copy. With a full Moon Twin checkout, run `MOON_TWIN_DIR=../moon-twin node --test tests/twin-layers.test.cjs` to verify the remote records in that revision as well. When updating a pair, copy the three pinned inputs together and rerun the browser test.
+
+Run `python3 scripts/build.py --paired` to build a field copy named `Earth-Twin-Point-Nemo.html` in dist. Put it beside `Moon-Twin-Mission-Gallery.html` from the Moon Twin gallery builder with its `--paired` option. Only the six comparison links change to sibling file paths. The original source documents and Apollo 11 sunlight link still open online.

@@ -12,7 +12,7 @@ def release():
     files = ['.gitattributes','README.md','metadata.jsonld','.gitignore','.github/workflows/check.yml','.github/workflows/acquire.yml','dist/index.html']
     for folder in ['src','docs','scripts','tests','data']:
         for path in (root/folder).rglob('*'):
-            if path.is_file() and path.suffix in {'.js','.cjs','.css','.html','.py','.md','.dat','.json','.webp','.nc','.jpg','.png'}:
+            if path.is_file() and path.suffix in {'.js','.mjs','.cjs','.css','.html','.py','.md','.dat','.json','.webp','.nc','.jpg','.png'}:
                 files.append(path.relative_to(root).as_posix())
     content = {p:(root/p).read_bytes() for p in sorted(files)}
     content['SHA256SUMS'] = ''.join(f'{sha256(b).hexdigest()}  {p}\n' for p,b in content.items()).encode()

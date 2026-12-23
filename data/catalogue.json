@@ -995,6 +995,11 @@
         "src/vendor/three-license.md",
         "scripts/check-nemo.cjs",
         "tests/nemo-records.test.cjs",
+        "tests/twin-layers.test.cjs",
+        "data/twin-layers.json",
+        "data/twin-layers.source.json",
+        "src/twin-layers.mjs",
+        "src/display-scale.mjs",
         "docs/point-nemo.md"
       ],
       "units": "degrees, model UTC, profile readings and nearest-cell depth",

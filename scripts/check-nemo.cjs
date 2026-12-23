@@ -31,6 +31,21 @@ async function run(software){
     }
     await page.goto(base+'/horizon');
     await el('#nemoDive[open]').waitFor();
+    const twins=el('#nmNote .twin-layers');
+    await twins.locator('summary').click();
+    assert.equal(await twins.locator('select').inputValue(),'light');
+    assert.equal(await twins.locator('optgroup').count(),3);
+    await twins.locator('input').fill('50');
+    assert.deepEqual(await twins.locator('.twin-scale span').allTextContents(),['Linear 0.500','Logarithmic 0.852']);
+    await twins.locator('select').selectOption('names');
+    assert.equal(await twins.locator('.twin-cross').getAttribute('href'),
+      'https://uwarring82.github.io/moon-twin/surface.html?site=change-4&artifact=rover');
+    await twins.locator('button').click();
+    assert.ok(page.url().endsWith('/atv'));
+    await twins.locator('summary').click();
+    assert.equal(await twins.locator('select').inputValue(),'names');
+    await twins.locator('select').selectOption('light');
+    await twins.locator('button').click();
     assert.equal(await el('.nmGuides button').count(),3);
     await el('.nmGuides button').nth(1).tap();
     assert.match(await el('.nmLook').innerText(),/031°/);

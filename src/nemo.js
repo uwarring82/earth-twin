@@ -263,6 +263,8 @@ const nemoVisit=(()=>{
     else if(key==='relief')relief();
     else if(key==='profile')profile();
     else model(key);
+    const layers=twinLayers(EVIDENCE.twinLayers,'earth','point-nemo',id,earth=>visit(earth.record,true));
+    note.insertBefore(layers,note.querySelector(':scope > details'));
     if(key==='float'||key==='atv'||key==='relief'){
       const d=document.createElement('details');note.append(d);text('summary','Three.js licence',d);
       text('p',EVIDENCE.nemoRecords.license,d);

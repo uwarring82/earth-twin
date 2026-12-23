@@ -75,6 +75,7 @@ def render():
     evidence={k:data(k) for k in ['observations','solar-benchmarks','maps','terrain','water','clouds','coast','sky','gauges','forecast','dem']}
     evidence['catalogue']=data('catalogue')
     evidence['pointNemo']=data('places/point-nemo')
+    evidence['twinLayers']=data('twin-layers')
     evidence['nemoRecords']=nemo_records()
     evidence['liveStrings']=data('live-strings')
     evidence['liveNames']=[{k:v for k,v in entry.items() if k!='source'} for entry in data('live-names')]
@@ -92,6 +93,11 @@ def render():
     source=re.sub(r'\{\{([a-z-]+)\}\}',r'<svg class="icon" aria-hidden="true"><use href="#\1"/></svg>',source)
     script='const ASSETS='+json.dumps(maps)+', EVIDENCE='+json.dumps(evidence,ensure_ascii=False).replace('<','\\u003c')+';\n'
     script+=three()
+    # Bundle the pinned modules without fetching code or data at runtime.
+    scale=read("src/display-scale.mjs").split("const glsl=")[0].replace("export ", "")
+    layers=read("src/twin-layers.mjs").replace("import {displayScale} from './display-scale.mjs';","").replace("export function twinLayers","function twinLayers")
+    script+='const twinLayers=(()=>{\n'+scale+layers+'\nreturn twinLayers;})();\n'
+
     script+='\n'.join(read('src/'+s+'.js') for s in ['solar','closure','model','terrain','water','clouds','environment','projection','globe','charts','atlas','bay','valley','motion-view','spatial-view','replication-view','fields','point-nemo','nemo-data','nemo-hardware','nemo-relief','nemo-profile','nemo-ocean','nemo-scene','nemo','links','app',
         'live-weather','live-gestures','live-earth','live-language','live-labels','entrance'])
     assert '</script' not in script.lower()
@@ -100,12 +106,16 @@ if __name__ == '__main__':
     import argparse
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--point-nemo',action='store_true',help='Also build a field copy opening directly at Point Nemo')
+    parser.add_argument('--paired',action='store_true',help='Link the field copy to a sibling Moon-Twin-Mission-Gallery.html')
     args=parser.parse_args()
     (root/'dist').mkdir(exist_ok=True)
     html=render()
     (root/'dist/index.html').write_bytes(html.encode())
-    if args.point_nemo:
+    if args.point_nemo or args.paired:
         # Keep explicit fragments and all normal Earth Twin navigation.
         start="if(!location.hash)history.replaceState(null,'','#place/point-nemo/horizon');"
         field=html.replace('<script>', '<script>'+start+'\n', 1)
+        if args.paired:
+            field=field.replace("https://uwarring82.github.io/moon-twin/surface.html?site='+moon.site",
+                                "Moon-Twin-Mission-Gallery.html?site='+moon.site")
         (root/'dist/Earth-Twin-Point-Nemo.html').write_bytes(field.encode())
