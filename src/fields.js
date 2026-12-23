@@ -5,9 +5,7 @@ function fieldView(data,{save,icon,signed,coord}){
   const {sky,gauges,coast,forecast}=data, stations=gauges.stations;
   const bay=Bay.create(data);
   const valley=valleyView(data,save);
-  const replication=replicationView(data,{save,signed});
-  const spatial=spatialView(data,{save,signed,coord});
-  const motion=motionView(data,{save,icon,signed,coord});
+  let replication, spatial, motion;
   const fmt=h=>String(h).padStart(2,'0')+':00';
   const unit=v=>v==null?'—':signed(v,3)+' m';
   const classes=['Clear','Cloudy'];
@@ -158,6 +156,9 @@ function fieldView(data,{save,icon,signed,coord}){
   }
   function show(key){
     stop();view=key;
+    if(key==='motion')motion??=motionView(data,{save,icon,signed,coord});
+    if(key==='spatial')spatial??=spatialView(data,{save,signed,coord});
+    if(key==='replication')replication??=replicationView(data,{save,signed});
     $('fields').hidden=!view;
     document.querySelectorAll('[data-field]').forEach(btn=>{
       choice(btn,btn.dataset.field===view);$('field-'+btn.dataset.field).hidden=btn.dataset.field!==view;

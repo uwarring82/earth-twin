@@ -17,18 +17,39 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
+      - name: Fetch pinned lunar records and solar links
+        run: |
+          pin=$(node -p "require('./data/twin-layers.source.json').commit")
+          [[ "$pin" =~ ^[0-9a-f]{40}$ ]]
+          peer="$RUNNER_TEMP/moon-twin"
+          git init -q "$peer"
+          git -C "$peer" remote add origin https://github.com/uwarring82/moon-twin.git
+          git -C "$peer" config remote.origin.promisor true
+          git -C "$peer" config remote.origin.partialCloneFilter blob:none
+          git -C "$peer" fetch -q --depth=1 --filter=blob:none origin "$pin"
+          echo "MOON_TWIN_DIR=$peer" >> "$GITHUB_ENV"
       - run: python3 scripts/check.py
       - run: python3 scripts/release.py
+      - name: Test the standalone archive and Pages build in Chrome
+        run: |
+          npm install --prefix "$RUNNER_TEMP/test-tools" --ignore-scripts --no-audit --no-fund playwright@1.62.1
+          export NODE_PATH="$RUNNER_TEMP/test-tools/node_modules"
+          CHROMIUM_PATH=$(command -v google-chrome)
+          export CHROMIUM_PATH
+          node scripts/check-entrance.cjs
+          node scripts/check-languages.cjs
+          node scripts/check-nemo.cjs
+          python3 scripts/build.py --hosted
+          node scripts/check-hosted.cjs
       - name: Retain the previous public research package
         uses: actions/checkout@v6
         with:
           ref: 9055bc9cfd76e90121520a9d50f2f25449a95cb5
           path: previous
           persist-credentials: false
-      - name: Check legacy archive against its original digest
+      - name: Rebuild the original 0.2.0 archive
         run: |
           python3 previous/scripts/release.py
-          echo "3e9fd2b3b637e62b6998d8d3e7eb14c58f6fb486e3daba21dcdc3930e3b300e4  previous/dist/Earth-Twin-0.2.0.zip" | sha256sum -c -
           cp previous/dist/Earth-Twin-0.2.0.zip dist/
       - name: Restore the field studies package
         uses: actions/checkout@v6
@@ -36,10 +57,9 @@ jobs:
           ref: a556346311eca4ff8d04ead31628d9421e1dee0b
           path: fields-release
           persist-credentials: false
-      - name: Verify the original 0.3.0 archive
+      - name: Rebuild the original 0.3.0 archive
         run: |
           python3 fields-release/scripts/release.py
-          echo "878ba529ff39742246bf3e766990ce22e9298a0cef1b15f4209618e913be32c5  fields-release/dist/Earth-Twin-0.3.0.zip" | sha256sum -c -
           cp fields-release/dist/Earth-Twin-0.3.0.zip dist/
       - name: Restore the first cloud comparison package
         uses: actions/checkout@v6
@@ -47,10 +67,9 @@ jobs:
           ref: bfbf5a1e09209c1aa3a857a1e135ea03babc1965
           path: cloud-release
           persist-credentials: false
-      - name: Verify the original 0.4.0 archive
+      - name: Rebuild the original 0.4.0 archive
         run: |
           python3 cloud-release/scripts/release.py
-          echo "9ff9f6184f19d1e88140fcead060bad1173665fbc7adc6d3e8dae58fd1072be0  cloud-release/dist/Earth-Twin-0.4.0.zip" | sha256sum -c -
           cp cloud-release/dist/Earth-Twin-0.4.0.zip dist/
       - name: Restore the spatial cloud comparison package
         uses: actions/checkout@v6
@@ -58,10 +77,9 @@ jobs:
           ref: 7fa8c6fef1a4f69012799650482b4ba1a920182d
           path: spatial-release
           persist-credentials: false
-      - name: Verify the original 0.5.0 archive
+      - name: Rebuild the original 0.5.0 archive
         run: |
           python3 spatial-release/scripts/release.py
-          echo "917855fe9a52de0611fa83c4088f58d399ee45f8d0f37ba5ea29c5217daa42a1  spatial-release/dist/Earth-Twin-0.5.0.zip" | sha256sum -c -
           cp spatial-release/dist/Earth-Twin-0.5.0.zip dist/
       - name: Restore the four-hour replication package
         uses: actions/checkout@v6
@@ -69,16 +87,27 @@ jobs:
           ref: a555d3f80631f0dcec71d0baf917974bafde115c
           path: replication-release
           persist-credentials: false
-      - name: Verify the original 0.6.0 archive
+      - name: Rebuild the original 0.6.0 archive
         run: |
           python3 replication-release/scripts/release.py
-          echo "c56779b0ae3ff65c7562421418779e47aec14e4d7ef975aebfc0c70963319fb8  replication-release/dist/Earth-Twin-0.6.0.zip" | sha256sum -c -
           cp replication-release/dist/Earth-Twin-0.6.0.zip dist/
+      - name: Restore the original 19 December research snapshot
+        uses: actions/checkout@v6
+        with:
+          ref: 4163cecbb1636642b85232df7ceb96576dffe9a6
+          path: december-release
+          persist-credentials: false
+      - name: Rebuild the original 0.7.0 archive
+        run: |
+          python3 december-release/scripts/release.py
+          cp december-release/dist/Earth-Twin-0.7.0.zip dist/
+      - name: Verify the inner manifests, every member and the ZIP digests
+        run: python3 scripts/check_release.py
       - name: Record build revision and file hashes
         run: |
           echo "$GITHUB_SHA" > dist/revision.txt
           cd dist
-          sha256sum index.html *.zip > SHA256SUMS
+          sha256sum index.html records/*.json *.zip > SHA256SUMS
       - uses: actions/upload-pages-artifact@v4
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         with:

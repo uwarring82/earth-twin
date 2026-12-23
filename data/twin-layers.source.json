@@ -1,16 +1,16 @@
 {
   "repository": "https://github.com/uwarring82/moon-twin",
-  "commit": "954dd9c5b4aa4e478763b7b2e2171f29704aa23f",
+  "commit": "a1db50b43ad0d65cd18dbfe17e9b2a7402941b97",
   "files": [
     {
       "local": "data/twin-layers.json",
       "path": "docs/layers.json",
-      "blob": "8e30c90d1985228d35fe97c6ddc76b1f8c7fdd29"
+      "blob": "0419d0078323db7d897f5ca0404782410a1b72b7"
     },
     {
       "local": "src/twin-layers.mjs",
       "path": "explorer/twin-layers.mjs",
-      "blob": "44664687b186a61a00a98868c5e1a6642c863867"
+      "blob": "79ae1955a62f183dc82c0c0cfe424788ed8343e2"
     },
     {
       "local": "src/display-scale.mjs",

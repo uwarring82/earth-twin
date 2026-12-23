@@ -12,8 +12,9 @@ function pointNemoCard(el,data){
   }
   return position=>{
     const c=data.coasts,d=data.depth,t=data.water_temperature,v=data.surface_current,s=data.spacecraft;
-    el.innerHTML=p(data.definition)+section('Position',position,
-      p(position.label)+p(Math.abs(position.lat).toFixed(4)+'° S, '+Math.abs(position.lon).toFixed(4)+'° W')+p(position.published_distance_km+' km'))+
+    el.innerHTML=p(data.definition)+p(twinReview(data.review_status.position))+section('Position',position,
+      p(position.label)+p(Math.abs(position.lat).toFixed(4)+'° S, '+Math.abs(position.lon).toFixed(4)+'° W')+p(position.published_distance_km+' km')+
+      p(data.position_history.note)+source(data.position_history.source))+
       section('Coasts',c,c.points.map(coast=>p(coast.name+' · '+coast.region+' · '+c.distance_km[position.id][coast.id]+' km')).join('')+p(c.method)+p(c.note))+
       section('Drawn great-circle guides',{kind:'drawn',source:c.source},'')+
       section('Depth',d,p(d.depth_m[position.id]+' m')+p(d.sampling)+p(d.range_note)+p(d.note))+

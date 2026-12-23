@@ -6,11 +6,16 @@ import re
 import subprocess
 import sys
 from build import data, render, root
+from check_release import check_source
 
 def run(*cmd, **opts):
     return subprocess.run(cmd, check=True, cwd=root, **opts)
 
 def check():
+    cat = data('catalogue')
+    html = render()
+    check_source(cat['version'], html.encode())
+    run(sys.executable, 'tests/release_identity.py')
     run('node', '--test', *sorted(str(path) for path in (root/'tests').glob('*.test.cjs')))
     run(sys.executable, 'scripts/check_maps.py')
     run(sys.executable, 'tests/motion_slots.py')
@@ -33,9 +38,9 @@ def check():
     extracted = run('node', 'scripts/obs-import.cjs', str(raw), capture_output=True)
     assert extracted.stdout == (root/'data/observations.json').read_bytes()
     run(sys.executable,'scripts/freeze_tides.py','--verify')
-    cat = data('catalogue')
     meta = json.loads((root/'metadata.jsonld').read_text(encoding='utf-8'))
     assert meta['version'] == cat['version']
+    assert meta['datePublished'] == cat['date']
     ids = set()
     for item in cat['entities']:
         assert item['id'] not in ids and set(item['parents']) <= ids
@@ -50,7 +55,6 @@ def check():
         for link in re.findall(r'\]\(([^)]+)\)', path.read_text(encoding='utf-8')):
             if not link.startswith(('https://','http://','#')) and link != 'dist/index.html':
                 assert (path.parent/link).is_file(), (path,link)
-    html = render()
     assert '<script src' not in html and '<link rel="stylesheet"' not in html
     assert html.count('data:image/webp;base64,') == 3 and '/*BUNDLE*/' not in html
     assert 'Earth-Twin-'+cat['version']+'.zip' in html

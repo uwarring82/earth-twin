@@ -1,0 +1,30 @@
+{
+  "0.2.0": {
+    "manifest_sha256": "a7098dfbbd3b7f3c0d8f051093b948d612fdd110245bff9f564bd0a8b4a945c3",
+    "zip_sha256": "3e9fd2b3b637e62b6998d8d3e7eb14c58f6fb486e3daba21dcdc3930e3b300e4"
+  },
+  "0.3.0": {
+    "manifest_sha256": "52baa96452b2b038da3f38294befafb0fb6fb4d00bd92984e6a27466d0c04ed4",
+    "zip_sha256": "878ba529ff39742246bf3e766990ce22e9298a0cef1b15f4209618e913be32c5"
+  },
+  "0.4.0": {
+    "manifest_sha256": "007780fdf8f1cba681341bc29a2d29ada1699e89400bab290108c650c7567be5",
+    "zip_sha256": "9ff9f6184f19d1e88140fcead060bad1173665fbc7adc6d3e8dae58fd1072be0"
+  },
+  "0.5.0": {
+    "manifest_sha256": "9f3bdd249fe04e94e63a0d887c09468cf2c0385bbeae7f83f075c0aae45b4ddc",
+    "zip_sha256": "917855fe9a52de0611fa83c4088f58d399ee45f8d0f37ba5ea29c5217daa42a1"
+  },
+  "0.6.0": {
+    "manifest_sha256": "04e63a6edba2a7b078c6044598c34d02d88b42f8a037e228b2fac66fd5375005",
+    "zip_sha256": "c56779b0ae3ff65c7562421418779e47aec14e4d7ef975aebfc0c70963319fb8"
+  },
+  "0.7.0": {
+    "manifest_sha256": "d9f7da7431a36b637ee2876fc55b4ef03f8f98a1d3b2008be9ece0df0ce2cdb4",
+    "zip_sha256": "62f078c6524e6b1f46c693120de8f8850e9c651a361ba348eaf7c377038b5943"
+  },
+  "0.8.0": {
+    "manifest_sha256": "c1c60177e9058acbef4805c371f6d952e24af9536c31605d048d9b9d3b6c10ef",
+    "zip_sha256": "c438217f269a381f78c474227ade5edd5b45b368f2e91a33bfe229f76726f189"
+  }
+}

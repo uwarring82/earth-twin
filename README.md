@@ -1,6 +1,6 @@
-# Earth Twin 0.7.0
+# Earth Twin 0.8.0 · Point Nemo
 
-**[Live globe](https://uwarring82.github.io/earth-twin/)** · **[Earth Twin Explorer](https://uwarring82.github.io/earth-twin/#solar)** · **[Four-hour replication](https://uwarring82.github.io/earth-twin/#replication)** · **[Compare three cloud forecasts](https://uwarring82.github.io/earth-twin/#spatial)** · [Research package](https://uwarring82.github.io/earth-twin/Earth-Twin-0.7.0.zip) · [Build revision](https://uwarring82.github.io/earth-twin/revision.txt) · [File checksums](https://uwarring82.github.io/earth-twin/SHA256SUMS)
+**[Live globe](https://uwarring82.github.io/earth-twin/)** · **[Point Nemo](https://uwarring82.github.io/earth-twin/#place/point-nemo/horizon)** · **[Earth Twin Explorer](https://uwarring82.github.io/earth-twin/#solar)** · **[Four-hour replication](https://uwarring82.github.io/earth-twin/#replication)** · **[Compare three cloud forecasts](https://uwarring82.github.io/earth-twin/#spatial)** · [Research package](https://uwarring82.github.io/earth-twin/Earth-Twin-0.8.0.zip) · [Build revision](https://uwarring82.github.io/earth-twin/revision.txt) · [File checksums](https://uwarring82.github.io/earth-twin/SHA256SUMS)
 
 ## Live globe
 
@@ -24,7 +24,9 @@ Choose **Point Nemo** on the globe to stand above a simulated ocean. Turn toward
 
 In the Point Nemo notes, choose **Compare with a landing site**. Six questions connect individual records to Moon Twin. Try the brightness control, compare the Argo profile with a probe in lunar soil, or follow the stories behind Jules Verne and Yutu-2. The [pair list](data/twin-layers.json) and [source pins](data/twin-layers.source.json) are local.
 
-Build with `python3 scripts/build.py --point-nemo` for a self-contained `dist/Earth-Twin-Point-Nemo.html` that starts at sea level. The normal `dist/index.html` still opens on the live globe. See [field guide, direct routes, sources and checks](docs/point-nemo.md).
+**Review status.** Language models helped draft the Point Nemo notes and all six comparison texts. Independent human review is pending. Each record and comparison shows its own status.
+
+The [hosted site](docs/hosted.md) loads the Point Nemo records and field study data on demand. For offline use, open `dist/index.html` in the extracted research package. It includes the globe, studies and exhibits. Build with `python3 scripts/build.py --point-nemo` for a self-contained `dist/Earth-Twin-Point-Nemo.html` that starts at sea level. The [field guide](docs/point-nemo.md) covers direct routes, sources, checks and paired offline visits to Moon Twin.
 
 ## Research explorer
 
@@ -95,7 +97,7 @@ Earth Twin follows [Moon Twin’s roadmap](https://github.com/uwarring82/moon-tw
 - Drag the sphere or use the arrow keys to rotate. Select a point by tapping it or pressing Enter at the centre. Home centres the selected point. Zoom with the buttons or the plus and minus keys. The menu beside the place name accepts coordinates. Freiburg and four other city presets use approximate city positions.
 - Choose a date between 2000 and 2030, set UTC as HH:MM or HHMM, scrub the day or press play. A full loop takes 24 seconds. Now reads the device clock once. The sun symbol marks the subsolar point on the visible hemisphere.
 - Only the archived station coordinates and date show observed irradiance. Irradiance lab restores that record. Its charts allow minute selection. The daylight detail window spans 15–23 UTC. The residual summary always covers the complete quality mask. Append `#station/16:35` or `#station/21:40` to the explorer URL to open an example directly. This initial link does not track later edits.
-- Methods & sources links the selected instant to the Apollo 11 viewpoint in Moon Twin. This is the same clock label at a different observer. The external links require a connection. Calculations, maps, exports and measurements run offline.
+- Methods & sources links the selected instant to the Apollo 11 viewpoint in Moon Twin. This is the same clock label at a different observer. The external links require a connection. Calculations, maps, exports and measurements run offline in the research package.
 - Links between Earth Twin and Moon Twin follow [`data/links.json`](data/links.json), a copy of Moon Twin’s `docs/links.json` at the commit named in [`data/links.source.json`](data/links.source.json); Moon Twin changes the file first. An address ending `#sun/YYYY-MM-DDTHH:MMZ` opens day and night at that instant.
 
 ## Evidence and findings
@@ -123,13 +125,23 @@ The check replays the cloud forecasts and scores in JavaScript and Python, repro
 
 [Evidence catalogue](data/catalogue.json) · [Raw mirrored instrument file](data/raw/slv16001.dat) · [Machine-readable metadata](metadata.jsonld) · [Research handoff](docs/handoff.md)
 
-The [regional handoff](docs/field-handoff.md) links the acquisition runs, remaining source checks and replay commands. The [manual acquisition workflow](.github/workflows/acquire.yml) downloads fresh copies of the 2024 records, static terrain and reference coast. It checks them against the frozen data before offering an artifact. It never issues a new prediction or requests target measurements. The research views and routine tests require no network data access.
+The [regional handoff](docs/field-handoff.md) links the acquisition runs, remaining source checks and replay commands. The [manual acquisition workflow](.github/workflows/acquire.yml) downloads fresh copies of the 2024 records, static terrain and reference coast. It checks them against the frozen data before offering an artifact. It never issues a new prediction or requests target measurements. The packaged research views and routine tests require no network data access.
 
-The earlier [0.5.0 spatial motion](https://uwarring82.github.io/earth-twin/Earth-Twin-0.5.0.zip) and [0.6.0 four-hour replication](https://uwarring82.github.io/earth-twin/Earth-Twin-0.6.0.zip) packages remain available with their original checksums.
+The earlier [0.5.0 spatial motion](https://uwarring82.github.io/earth-twin/Earth-Twin-0.5.0.zip), [0.6.0 four-hour replication](https://uwarring82.github.io/earth-twin/Earth-Twin-0.6.0.zip) and [0.7.0 live globe](https://uwarring82.github.io/earth-twin/Earth-Twin-0.7.0.zip) packages remain available. The [release history](docs/release-history.md) identifies the original 0.7.0 snapshot and two later builds that shared its filename.
 
 ## Reuse and citation
 
-For an internal reference use **Earth Twin contributors (2026), Earth Twin 0.7.0, Earth observatory, research snapshot, 19 December 2026**. Cite the source data separately. NOAA GML SURFRAD data are CC0 1.0. The [observation guide](docs/observations.md) lists both network publications and usage guidance. Solar System Scope / INOVE Earth Day and Earth Night maps are [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), NASA-based, downsampled and converted by Earth Phases, projected and relit here. See [attribution](docs/map.md) for reproduction. No endorsement is implied. No public licence for original code or notes has been assigned. No DOI has been minted.
+For an internal reference use **Earth Twin contributors (2026), Earth Twin 0.8.0, Point Nemo, research snapshot, 23 December 2026**. Cite the source data separately. No public licence for original code or notes has been assigned. No project DOI has been minted. No endorsement is implied.
+
+### Point Nemo
+
+- The [media register](data/places/point-nemo-media.json) lists the credits, processing and terms for each image. Retain the ©ESA credit and named creators for educational, editorial or informational use under [ESA’s terms](https://www.esa.int/terms-and-conditions/terms-and-conditions-for-images-and-videos). Other uses require separate permission. Credit NASA and the named contributors under [NASA’s media guidelines](https://www.nasa.gov/nasa-brand-center/images-and-media/). The deck photograph is by Jacques Grelet / Ifremer, PIRATA FR22, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+- The International Argo Program and contributing national programs make the data freely available. Argo is part of the Global Ocean Observing System. Cite [Argo GDAC](https://doi.org/10.17882/42182), float 5903961, cycle 125. Credit US Argo, Stephen Riser, NOAA AOML and Ifremer. See [Argo’s acknowledgement guidance](https://argo.ucsd.edu/data/acknowledging-argo/).
+- Credit NOAA NCEI for [ETOPO 2022](https://doi.org/10.25921/fd45-gt74) and © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) for the coastline data under ODbL 1.0. The 3D views use Three.js r170 under the [MIT licence](src/vendor/three-license.md).
+
+### Globe and research studies
+
+NOAA GML SURFRAD data are CC0 1.0. The [observation guide](docs/observations.md) lists both network publications and usage guidance. Solar System Scope / INOVE Earth Day and Earth Night maps are [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), NASA-based, downsampled and converted by Earth Phases, projected and relit here. See [attribution](docs/map.md) for reproduction.
 
 [Live globe sources](docs/entrance.md) include NOAA ETOPO 2022, Natural Earth and the IHO-IOC GEBCO Gazetteer of Undersea Feature Names, www.gebco.net. [EUMETSAT infrared imagery](docs/live-weather.md) is retrieved separately when available.
 

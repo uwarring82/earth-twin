@@ -1,4 +1,4 @@
-"""Produce a single offline HTML instrument from the reviewable sources."""
+"""Build the single-file instrument or the Pages version with on-demand records."""
 from pathlib import Path
 import base64, json, re
 from hashlib import sha256
@@ -70,7 +70,30 @@ def nemo_records():
         item['bytes64']=base64.b64encode(raw).decode('ascii')
     return dict(license=read('src/vendor/three-license.md'),media=media,argo=data('places/point-nemo-argo'),grid=data('places/point-nemo-relief'))
 
-def render():
+def split_records(evidence, folder):
+    """JSON with content-specific URLs so an old index cannot silently load newer records."""
+    folder.mkdir(exist_ok=True)
+    groups = {
+        'fields': ['coast', 'sky', 'gauges', 'forecast', 'dem'],
+        'motion': ['motion'], 'spatial': ['spatial'], 'replication': ['replication'],
+        'nemoRecords': ['nemoRecords'],
+    }
+    manifest = {}
+    for group, keys in groups.items():
+        raw = json.dumps({key: evidence[key] for key in keys}, ensure_ascii=False,
+                         allow_nan=False, separators=(',', ':')).encode('utf-8')
+        digest = sha256(raw)
+        name = f'{group}-{digest.hexdigest()[:16]}.json'
+        (folder / name).write_bytes(raw)
+        manifest[group] = {'url': f'records/{name}',
+                           'integrity': 'sha256-' + base64.b64encode(digest.digest()).decode()}
+        # Keep the original key order for a complete Evidence JSON download.
+        for key in keys:
+            evidence[key] = None
+    return manifest
+
+
+def render(records_dir=None):
     maps={k:'data:image/webp;base64,'+base64.b64encode((root/f'data/map-{k}.webp').read_bytes()).decode() for k in ['day','night','relief']}
     evidence={k:data(k) for k in ['observations','solar-benchmarks','maps','terrain','water','clouds','coast','sky','gauges','forecast','dem']}
     evidence['catalogue']=data('catalogue')
@@ -91,12 +114,14 @@ def render():
     source=source.replace('<!--SPATIAL-->',read('src/spatial-view.html'))
     source=source.replace('<!--REPLICATION-->',read('src/replication-view.html'))
     source=re.sub(r'\{\{([a-z-]+)\}\}',r'<svg class="icon" aria-hidden="true"><use href="#\1"/></svg>',source)
+    manifest=split_records(evidence, records_dir) if records_dir is not None else {}
     script='const ASSETS='+json.dumps(maps)+', EVIDENCE='+json.dumps(evidence,ensure_ascii=False).replace('<','\\u003c')+';\n'
+    script+='const recordFiles='+json.dumps(manifest)+';\n'+read('src/records.js')+'\n'
     script+=three()
     # Bundle the pinned modules without fetching code or data at runtime.
     scale=read("src/display-scale.mjs").split("const glsl=")[0].replace("export ", "")
-    layers=read("src/twin-layers.mjs").replace("import {displayScale} from './display-scale.mjs';","").replace("export function twinLayers","function twinLayers")
-    script+='const twinLayers=(()=>{\n'+scale+layers+'\nreturn twinLayers;})();\n'
+    layers=read("src/twin-layers.mjs").replace("import {displayScale} from './display-scale.mjs';","").replace("export function ","function ")
+    script+='const {twinLayers,twinReview}=(()=>{\n'+scale+layers+'\nreturn {twinLayers,twinReview};})();\n'
 
     script+='\n'.join(read('src/'+s+'.js') for s in ['solar','closure','model','terrain','water','clouds','environment','projection','globe','charts','atlas','bay','valley','motion-view','spatial-view','replication-view','fields','point-nemo','nemo-data','nemo-hardware','nemo-relief','nemo-profile','nemo-ocean','nemo-scene','nemo','links','app',
         'live-weather','live-gestures','live-earth','live-language','live-labels','entrance'])
@@ -107,11 +132,15 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--point-nemo',action='store_true',help='Also build a field copy opening directly at Point Nemo')
     parser.add_argument('--paired',action='store_true',help='Link the field copy to a sibling Moon-Twin-Mission-Gallery.html')
+    parser.add_argument('--hosted',action='store_true',help='Write the Pages index and separate study and Point Nemo JSON files')
     args=parser.parse_args()
     (root/'dist').mkdir(exist_ok=True)
-    html=render()
+    hosted=root/'dist/records' if args.hosted else None
+    html=render(hosted)
     (root/'dist/index.html').write_bytes(html.encode())
     if args.point_nemo or args.paired:
+        if args.hosted:
+            html=render()  # The field copy must still work entirely offline.
         # Keep explicit fragments and all normal Earth Twin navigation.
         start="if(!location.hash)history.replaceState(null,'','#place/point-nemo/horizon');"
         field=html.replace('<script>', '<script>'+start+'\n', 1)

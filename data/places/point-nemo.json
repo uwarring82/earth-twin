@@ -3,6 +3,20 @@
   "name": "Point Nemo",
   "definition": "Oceanic pole of inaccessibility: the point in the ocean farthest from any coast.",
   "accessed_utc_date": "2026-12-22",
+  "review_status": {
+    "position": {"state": "human-review-pending", "reviewer": null, "date": null},
+    "horizon": {"state": "human-review-pending", "reviewer": null, "date": null},
+    "float": {"state": "human-review-pending", "reviewer": null, "date": null},
+    "profile": {"state": "human-review-pending", "reviewer": null, "date": null},
+    "relief": {"state": "human-review-pending", "reviewer": null, "date": null},
+    "atv": {"state": "human-review-pending", "reviewer": null, "date": null},
+    "deck": {"state": "human-review-pending", "reviewer": null, "date": null},
+    "approach": {"state": "human-review-pending", "reviewer": null, "date": null},
+    "orbit": {"state": "human-review-pending", "reviewer": null, "date": null},
+    "flight": {"state": "human-review-pending", "reviewer": null, "date": null},
+    "breakup": {"state": "human-review-pending", "reviewer": null, "date": null},
+    "reflections": {"state": "human-review-pending", "reviewer": null, "date": null}
+  },
   "kinds": {
     "computed": "Worked out from coastline data. It changes when the coastline data change.",
     "modelled": "A gridded product or climatology, not a measurement made at this point.",
@@ -29,12 +43,17 @@
       "source": "lukatela-revisited"
     }
   ],
+  "position_history": {
+    "kind": "published",
+    "note": "The date 2002 follows Lukatela’s own account of his Digital Chart of the World calculation. Guinness World Records gives the widely quoted year 1992 for the first identification of Point Nemo.",
+    "source": "guinness-nemo"
+  },
   "coasts": {
     "kind": "computed",
     "source": "osm-coastlines",
     "method": "WGS 84 geodesic from the position to the closest coastline segment. All 79,474,524 vertices of the OpenStreetMap coastline file were read; segments within 2900 km were compared. A search for the point farthest from all of them ended at the 2022 position (2701.066 km).",
     "points": [
-      {"id": "ducie", "name": "Ducie Atoll, southern rim", "region": "Pitcairn Islands", "lat": -24.68895, "lon": -124.78681},
+      {"id": "ducie", "name": "Ducie Atoll, southern rim", "short_name": "Ducie Atoll", "region": "Pitcairn Islands", "lat": -24.68895, "lon": -124.78681},
       {"id": "motu-nui", "name": "Motu Nui", "region": "beside Rapa Nui (Easter Island), Chile", "lat": -27.20221, "lon": -109.45354},
       {"id": "maher", "name": "Maher Island", "region": "off Siple Island, Antarctica", "lat": -73.19049, "lon": -127.03948}
     ],
@@ -77,6 +96,7 @@
     "missing": "No count of spacecraft brought down in this area is given: no primary count has been checked. The area is a large region, not one spot on the sea floor."
   },
   "sources": {
+    "guinness-nemo": {"title": "Guinness World Records, Remotest spot from land", "url": "https://www.guinnessworldrecords.com/world-records/66641-remotest-spot-from-land", "rights": "Cited for the alternative year of identification."},
     "lukatela-revisited": {"title": "H. Lukatela, Point Nemo, revisited", "url": "https://www.lukatela.com/pointNemoRevisited/", "rights": "Cited for facts; page not redistributed."},
     "osm-coastlines": {"title": "OpenStreetMap coastlines, coastlines-split-4326.zip of 16 December 2026", "url": "https://osmdata.openstreetmap.de/data/coastlines.html", "rights": "© OpenStreetMap contributors, Open Database License 1.0. The three coast points above are an extract under that licence.", "rights_url": "https://www.openstreetmap.org/copyright", "sha256": "e7f0a675f35299cd7aeef6a4f8a5f127721433e5da8cacf34bcb2e361e5ded32"},
     "etopo-2022": {"title": "NOAA NCEI, ETOPO 2022 60 arc-second global relief", "url": "https://doi.org/10.25921/fd45-gt74", "rights": "NOAA product; credit NOAA NCEI."},

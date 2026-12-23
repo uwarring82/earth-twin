@@ -60,7 +60,7 @@ test('every evidence section has a known kind and every source reference resolve
   const kinds=['computed','modelled','published','drawn'];
   assert.deepEqual(Object.keys(data.kinds).sort(),kinds.slice().sort());
   for(const k of kinds)assert.ok(data.kinds[k].length);
-  const metadata=new Set(['id','name','definition','accessed_utc_date','kinds','sources']);
+  const metadata=new Set(['id','name','definition','accessed_utc_date','kinds','sources','review_status']);
   for(const [key,value] of Object.entries(data)){
     if(metadata.has(key))continue;
     for(const section of Array.isArray(value)?value:[value])assert.ok(kinds.includes(section.kind),key);
@@ -101,6 +101,7 @@ test('place routing restores selection and layer, keeps UTC controls, and hides 
     location,history:{replaceState(a,b,hash){location.hash=hash;}},window:{scrollTo(){}},
     matchMedia:()=>({matches:true,addEventListener(){}}),cancelAnimationFrame(){},
     Intl,Date,console,URL,Blob,setTimeout,
+    twinReview:status=>'Review state '+status.state,
     EVIDENCE:{pointNemo:data,observations:{station:{name:'Station',lat:37,lon:-105},date:'2016-01-01',rows:[0]}},
     Model:{record:()=>({}),stats:()=>({n:1,mean:0,rms:0}),matches:()=>false,
       geometry:(date,minute)=>({t:Date.parse(date+'T00:00Z')+minute*60000,alt:10,az:20,sun:{lat:1,lon:2}}),
@@ -121,6 +122,8 @@ test('place routing restores selection and layer, keeps UTC controls, and hides 
   assert.equal(guidePoints.length,3);assert.equal(node('nemoTitle').focused,true);
   assert.equal(node('readings').hidden,true);assert.equal(node('elsewhere').hidden,true);
   assert.ok(focused.length&&focused.every(overview=>!overview),'the globe centres on the point, not the overview');
+  assert.ok(node('nemoCard').innerHTML.includes('Review state '+data.review_status.position.state));
+  assert.match(node('nemoCard').innerHTML,/2002 follows Lukatela.*Guinness World Records.*1992/);
   radios[1].onchange();assert.equal(last.point.id,'dcw-2002');
   assert.match(node('nemoCard').innerHTML,/3524 m/);assert.match(node('nemoCard').innerHTML,/2686.95 km/);
   node('time').onchange({target:{value:'12:34'}});

@@ -60,6 +60,33 @@ test('all pages and media round-trip for both coastlines, without intercepting o
   }
 });
 
+test('the position card and all 11 exhibits have individual human review records',()=>{
+  const keys=['position',...nemo.pages.filter(id=>id!=='archive'),...nemo.photos];
+  assert.deepEqual(Object.keys(place.review_status).sort(),keys.sort());
+  for(const entry of Object.values(place.review_status)){
+    if(entry.state==='human-reviewed'){
+      assert.ok(entry.reviewer.trim());
+      assert.equal(new Date(entry.date).toISOString().slice(0,10),entry.date);
+    }else{
+      assert.ok(['human-review-pending','not-recorded'].includes(entry.state));
+      assert.equal(entry.reviewer,null);
+      assert.equal(entry.date,null);
+    }
+  }
+});
+
+test('both depth renderers and the legend scale to the supplied grid',()=>{
+  for(const depth of [grid.depth,[[23,33,43],[3,7,9]],[[5,5],[5,5]]]){
+    const all=depth.flat(),scale=nemo.depthScale({depth});
+    assert.equal(scale.min,Math.min(...all));assert.equal(scale.max,Math.max(...all));
+    assert.equal(scale.fraction((scale.min+scale.max)/2),.5);
+    if(scale.min!==scale.max){
+      assert.equal(scale.fraction(scale.min),1);
+      assert.equal(scale.fraction(scale.max),0);
+    }
+  }
+});
+
 test('ETOPO window retains the NOAA tile, datum, pixel centres, orientation and all depths',()=>{
   assert.equal(grid.doi,place.sources['etopo-2022'].url);
   assert.equal(grid.tile_sha256,'cc672b5db32a57dadf89a10936117dc2e4dcac94394292902135d492b3ac99fb');
@@ -103,6 +130,19 @@ test('the before-sunset preset selects a descending Sun near 4° on the chosen U
   }
 });
 
+test('the evening clock handles UTC dates with two descending crossings or none',()=>{
+  const p=place.positions.find(x=>x.id==='osm-2022');
+  const sun=t=>Solar.local(Solar.at(t),p.lat,p.lon);
+  for(const [date,count] of [[Date.UTC(2026,4,21),2],[Date.UTC(2026,6,14),0]]){
+    const crossings=Array.from({length:1441},(_,i)=>sun(date+60000*i).alt)
+      .filter((alt,i,series)=>i>0&&alt<=4&&series[i-1]>4);
+    assert.equal(crossings.length,count);
+    const chosen=nemo.evening(date,p);
+    assert.ok(date<=chosen&&chosen<date+86400000);
+    assert.ok(sun(chosen).az>180&&Math.abs(sun(chosen).alt-4)<.1);
+  }
+});
+
 const raw=read('data/raw/D5903961_125.nc');
 // CDF-1 variable begin offsets from this specific pinned file's header. Read
 // the first profile directly so the JS checks do not need scipy or a download.
@@ -119,6 +159,7 @@ test('the archived cast is the primary delayed-mode ascent, with a separate Argo
   const timestamp=offset=>Date.UTC(1950,0,1)+1000*Math.round(raw.readDoubleBE(offset)*86400);
   assert.equal(Date.parse(argo.date_utc),timestamp(14756));
   assert.equal(Date.parse(argo.position_utc),timestamp(14776));
+  assert.equal(timestamp(14776)-timestamp(14756),478000);
   assert.deepEqual(argo.flags,{DATA_MODE:'D',DIRECTION:'A',JULD_QC:'1',POSITION_QC:'1',
     PRES_ADJUSTED_QC:'1',TEMP_ADJUSTED_QC:'1',PSAL_ADJUSTED_QC:'1'});
   for(const [name,offset] of Object.entries({DATA_MODE:14552,DIRECTION:14472,JULD_QC:14772,POSITION_QC:14824})){
@@ -159,9 +200,10 @@ test('the measured 109.8–140.2 dbar temperature inversion survives alongside i
   assert.ok(Math.abs(band.at(-1)[1]-band[0][1]-.165)<1e-10);
 });
 
-test('the single position fix lies 4.01 and 13.03 km from the two definitions',()=>{
+test('geodesic computations use the supplied coordinates before rounding for display',()=>{
   // Independent short-path check with WGS 84 radii of curvature at mean
-  // latitude. Only compare at 10 m precision for these paths under 14 km.
+  // latitude. Compare arithmetic at 10 m resolution for these short paths.
+  // The actual Argos position uncertainty is unknown.
   const rad=Math.PI/180,a=6378.137,f=1/298.257223563,e2=2*f-f*f;
   assert.deepEqual(argo.distance_km,{'osm-2022':4.01,'dcw-2002':13.03});
   for(const p of place.positions){
