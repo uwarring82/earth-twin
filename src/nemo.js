@@ -172,7 +172,7 @@ const nemoVisit=(()=>{
       next('approach','Compare the docking face');
       next('breakup','See the reentry');
       link(note,'ESA vehicle design ↗','https://www.esa.int/Science_Exploration/Human_and_Robotic_Exploration/ATV/ATV_configuration');
-      credits([['ATV mission',m.context],['Engines','https://www.esa.int/content/view/full/153253'],['Airborne observation',media[5].source],['NASA station transition report, 2022',data.sources['nasa-transition-2022'].url+'#page=11'],['NASA deorbit analysis, 2024',data.sources['nasa-deorbit-2024'].url+'#page=6']],
+      credits([['ATV mission',m.context],['Engines','https://www.esa.int/articles/about-us/directorates/human-and-robotic-exploration/low-earth-orbit/international-space-station/atv/atv-service-module'],['Airborne observation',media[5].source],['NASA station transition report, 2022',data.sources['nasa-transition-2022'].url+'#page=11'],['NASA deorbit analysis, 2024',data.sources['nasa-deorbit-2024'].url+'#page=6']],
         'Materials and dimensions are illustrative. The 2022 ISS transition report mentions the area around Point Nemo. The 2024 analysis describes an uninhabited ocean region. Neither supplies a local wreck position.');
     }
   }
