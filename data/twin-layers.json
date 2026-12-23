@@ -1,0 +1,165 @@
+{
+  "version": 1,
+  "scope": "Editorial comparisons of independent records. Each side retains its own date, observer, units and uncertainty. No shared location, time or calibration is implied.",
+  "layers": {
+    "human-vision": "Human perception",
+    "technical": "Instruments & technique",
+    "cultural": "Names & culture"
+  },
+  "pairs": [
+    {
+      "id": "bright-spots",
+      "layer": "human-vision",
+      "question": "What made that bright spot?",
+      "body": "Find the lander between the arrows in the orbital photograph. Now count the bright spots in the reentry photograph. NASA identifies reflections in the aircraft window. What would you have counted as debris without the caption? Zoom enlarges the pixels already there.",
+      "moon": {
+        "site": "change-4",
+        "artifact": "orbit",
+        "label": "Chang’e 4 from orbit"
+      },
+      "earth": {
+        "record": "reflections",
+        "label": "Window reflections"
+      },
+      "sources": [
+        {
+          "label": "NASA · LROC image",
+          "url": "https://science.nasa.gov/resource/first-look-change-4/"
+        },
+        {
+          "label": "NASA · Figure 5",
+          "url": "https://orbitaldebris.jsc.nasa.gov/quarterly-news/pdfs/ODQNv13i1.pdf#page=4"
+        }
+      ]
+    },
+    {
+      "id": "light",
+      "layer": "human-vision",
+      "question": "Can you trust a shadow?",
+      "body": "Look for Vikram’s shadow inside the bright patch of soil. Turn towards the Sun at Point Nemo, then away. One view records light at the landing site. The other draws a sea under a model Sun. Try changing the display scale below. Which features become easier to see?",
+      "moon": {
+        "site": "chandrayaan-3",
+        "artifact": "orbit",
+        "label": "Vikram’s shadow"
+      },
+      "earth": {
+        "record": "horizon",
+        "label": "The evening horizon"
+      },
+      "sources": [
+        {
+          "label": "LROC · Vikram image",
+          "url": "https://lroc.im-ldi.com/images/1314"
+        },
+        {
+          "label": "Human Vision Model · separate research prototype",
+          "url": "https://github.com/uwarring82/human-vision-model"
+        }
+      ]
+    },
+    {
+      "id": "temperature",
+      "layer": "technical",
+      "question": "Where is zero depth?",
+      "body": "Find the two ChaSTE points above the local surface. On the ascending Argo profile, select the shallowest sample and read its pressure. The probe records temperature along a shaft. The float’s depth is inferred from pressure. Neither curve can tell us the temperature below its last sample.",
+      "moon": {
+        "site": "chandrayaan-3",
+        "artifact": "chaste",
+        "label": "ChaSTE soil temperatures"
+      },
+      "earth": {
+        "record": "profile",
+        "label": "Argo temperature profile"
+      },
+      "sources": [
+        {
+          "label": "ISRO · ChaSTE plot",
+          "url": "https://www.isro.gov.in/Ch3_first_observation_ChaSTE_Vikram_Lander.html"
+        },
+        {
+          "label": "Argo · cycle 125 (NetCDF)",
+          "url": "https://data-argo.ifremer.fr/dac/aoml/5903961/profiles/D5903961_125.nc"
+        }
+      ]
+    },
+    {
+      "id": "depth",
+      "layer": "technical",
+      "question": "What lies under the surface?",
+      "body": "Pick a cell on the seafloor map and read its elevation relative to the reference surface. Then follow a radar echo beneath the rover. The relief grid describes a boundary. The bands in the lunar diagram are an interpretation of material below a boundary.",
+      "moon": {
+        "site": "change-4",
+        "artifact": "radar",
+        "label": "Yutu-2 radar echoes"
+      },
+      "earth": {
+        "record": "relief",
+        "label": "ETOPO seafloor grid"
+      },
+      "sources": [
+        {
+          "label": "Li et al. · radar",
+          "url": "https://doi.org/10.1126/sciadv.aay6898"
+        },
+        {
+          "label": "NOAA · ETOPO 2022",
+          "url": "https://doi.org/10.25921/fd45-gt74"
+        }
+      ]
+    },
+    {
+      "id": "position",
+      "layer": "technical",
+      "question": "How do we locate a distant instrument?",
+      "body": "Find the delay between the predicted and detected laser echo from Lunokhod. A single range constrains distance along the line of sight. At sea, compare the float’s position fix with the profile time. The same fix is attached to many measurements taken while the float moved.",
+      "moon": {
+        "site": "luna-17",
+        "artifact": "reflector",
+        "label": "Lunokhod’s laser return"
+      },
+      "earth": {
+        "record": "float",
+        "label": "The drifting APEX float"
+      },
+      "sources": [
+        {
+          "label": "Murphy et al. · laser ranging",
+          "url": "https://arxiv.org/abs/1009.5720"
+        },
+        {
+          "label": "Argo · ocean observations",
+          "url": "https://doi.org/10.17882/42182"
+        }
+      ]
+    },
+    {
+      "id": "names",
+      "layer": "cultural",
+      "question": "Who travels in a name?",
+      "body": "Point Nemo takes its name from Captain Nemo, Jules Verne’s fictional submariner. ESA named its first cargo vehicle after the author, who also wrote From the Earth to the Moon. In Chinese tradition the Jade Rabbit keeps the Moon goddess Chang’e company. Which companion travels beside the lander in the panorama?",
+      "moon": {
+        "site": "change-4",
+        "artifact": "rover",
+        "label": "Yutu-2, the Jade Rabbit"
+      },
+      "earth": {
+        "record": "atv",
+        "label": "Jules Verne ATV"
+      },
+      "sources": [
+        {
+          "label": "NOAA · Captain Nemo",
+          "url": "https://oceanservice.noaa.gov/facts/nemo.html"
+        },
+        {
+          "label": "ESA · Jules Verne",
+          "url": "https://www.esa.int/articles/about-us/directorates/human-and-robotic-exploration/low-earth-orbit/international-space-station/atv/atv-1-jules-verne"
+        },
+        {
+          "label": "CNSA · Yutu-2",
+          "url": "https://www.cnsa.gov.cn/english/n6465652/n6465653/c6805105/content.html"
+        }
+      ]
+    }
+  ]
+}

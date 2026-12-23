@@ -305,12 +305,18 @@ async function check(browser){
   await page.locator('#liveDetails .x').tap();
   await page.locator('#liveDetails').waitFor({state:'hidden'});
   assert.deepEqual(errors,[]);
-  await page.goto(hosted?root:pathToFileURL(file).href);
+  // Clearing #live on file: can be a same-document navigation. A fresh
+  // document is required to exercise the one-shot hint and decoder init.
+  async function freshVisit(){
+    await page.goto('about:blank');
+    await page.goto(hosted?root:pathToFileURL(file).href);
+  }
+  await freshVisit();
   await hint.waitFor({state:'visible'});
   await page.emulateMedia({reducedMotion:'reduce'});
   assert.equal(await hint.evaluate(el=>getComputedStyle(el).transitionDuration),'0s');
   await hint.waitFor({state:'hidden',timeout:10000});
-  await page.goto(hosted?root:pathToFileURL(file).href);
+  await freshVisit();
   await hint.waitFor({state:'visible'});
   await page.keyboard.press('Shift');
   assert.ok(await hint.isHidden(),'a key without a control action dismisses the hint');
@@ -330,7 +336,7 @@ async function check(browser){
       return decode.call(this);
     };
   });
-  await page.goto(hosted?root:pathToFileURL(file).href);
+  await freshVisit();
   await page.evaluate(()=>{location.hash='#sun/bad';});
   const retry=page.locator('#liveRetry'),message=page.locator('#liveMessage');
   await retry.waitFor({state:'visible'});

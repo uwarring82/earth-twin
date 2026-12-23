@@ -16,7 +16,15 @@ Illumination follows the device UTC each second, including on return from the ba
 
 ## Point Nemo
 
-[Go to the oceanic pole of inaccessibility](https://uwarring82.github.io/earth-twin/#place/point-nemo): the nearest coasts, depth, water and what is known about spacecraft brought down there, each with its source. [How the figures were obtained](docs/point-nemo.md).
+Choose **Point Nemo** on the globe to stand above a simulated ocean. Turn towards the three nearest coasts. The **Globe & UTC** button returns to the [position comparison](https://uwarring82.github.io/earth-twin/#place/point-nemo) and its time controls.
+
+- **Float** opens an APEX illustration. Select its sensor to follow 71 measured temperature and salinity pairs near the point. Look for a temperature reversal in the upper 200 dbar.
+- **Seafloor** lets you sample the NOAA relief grid beneath either published position and the float fix. Compare true vertical scale with 45× exaggeration.
+- **ATV** links the docking port of Jules Verne to a photograph taken from the space station. The **Archive** includes an aircraft view of the breakup and a frame with three window reflections. The reentry was a regional event. No wreck is placed at Point Nemo.
+
+In the Point Nemo notes, choose **Compare with a landing site**. Six questions connect individual records to Moon Twin. Try the brightness control, compare the Argo profile with a probe in lunar soil, or follow the stories behind Jules Verne and Yutu-2. The [pair list](data/twin-layers.json) and [source pins](data/twin-layers.source.json) are local.
+
+Build with `python3 scripts/build.py --point-nemo` for a self-contained `dist/Earth-Twin-Point-Nemo.html` that starts at sea level. The normal `dist/index.html` still opens on the live globe. See [field guide, direct routes, sources and checks](docs/point-nemo.md).
 
 ## Research explorer
 

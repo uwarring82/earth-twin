@@ -1,10 +1,10 @@
 {
   "id": "earth-twin-0.7.0",
   "version": "0.7.0",
-  "date": "2026-12-19",
+  "date": "2026-12-23",
   "status": "public research prototype",
   "frame": "Earth-fixed, geodetic latitude and east longitude in degrees. Projected on a sphere for display. Header datum and positional error unknown.",
-  "clock": "UTC minute labels without leap second labels. The radiometer means end on the label, solar projection uses their midpoints. The gauge uses hourly labels. Neither clock dates the global map layers. The regional studies preserve the UTC gauge label and actual scan window separately. The prospective predictions have their own issue and target dates. ET-CM-2 uses two separate scan windows for inputs, then two nominal lead times with exact start differences. ET-CM-3 has its own 2023 calendar, scan times and lead intervals. ET-CM-4 through ET-CM-7 use four UTC origins on separate calendars in 2022, 2021, 2024 and 2023. Only ET-CM-7 produced scores. The entrance uses device UTC each second for solar geometry. EUMETSAT infrared imagery retains an independent nominal UTC and expires after six hours.",
+  "clock": "UTC minute labels without leap second labels. The radiometer means end on the label, solar projection uses their midpoints. The gauge uses hourly labels. Neither clock dates the global map layers. The regional studies preserve the UTC gauge label and actual scan window separately. The prospective predictions have their own issue and target dates. ET-CM-2 uses two separate scan windows for inputs, then two nominal lead times with exact start differences. ET-CM-3 has its own 2023 calendar, scan times and lead intervals. ET-CM-4 through ET-CM-7 use four UTC origins on separate calendars in 2022, 2021, 2024 and 2023. Only ET-CM-7 produced scores. The entrance uses device UTC each second for solar geometry. EUMETSAT infrared imagery retains an independent nominal UTC and expires after six hours. The Point Nemo horizon uses a selected solar minute. Its archived float and spacecraft observations retain their own times.",
   "reuse": "Original software and notes have no public licence assigned. Individual sources retain their respective terms.",
   "entities": [
     {
@@ -914,6 +914,103 @@
         "etopo-2022-entrance",
         "eumetview-ir108-entrance",
         "entrance-geological-names"
+      ]
+    },
+    {
+      "id": "point-nemo-guides",
+      "kind": "published positions and calculated coast distances",
+      "files": [
+        "data/places/point-nemo.json",
+        "src/point-nemo.js",
+        "scripts/point_nemo_coasts.py",
+        "tests/point-nemo.test.cjs"
+      ],
+      "units": "degrees, km, m, °C, m/s",
+      "url": "https://www.lukatela.com/pointNemoRevisited/",
+      "rights": "© OpenStreetMap contributors, ODbL 1.0. Other providers listed in the place record.",
+      "limits": "The two coastline products differ. Grid summaries retain their own epochs.",
+      "parents": []
+    },
+    {
+      "id": "point-nemo-argo-5903961-125",
+      "kind": "observation",
+      "files": [
+        "data/raw/D5903961_125.nc",
+        "data/places/point-nemo-argo.json",
+        "scripts/point_nemo_argo.py"
+      ],
+      "units": "dbar, ITS-90 °C, practical salinity, estimated m",
+      "url": "https://data-argo.ifremer.fr/dac/aoml/5903961/profiles/D5903961_125.nc",
+      "rights": "International Argo Program and contributing national programs, US Argo, S. Riser, NOAA AOML. DOI 10.17882/42182.",
+      "limits": "One primary ascending profile. ARGOS position applies to the cast. Depth is estimated.",
+      "parents": [
+        "point-nemo-guides"
+      ]
+    },
+    {
+      "id": "point-nemo-etopo-2022",
+      "kind": "gridded bathymetry",
+      "files": [
+        "data/places/point-nemo-relief.json",
+        "scripts/point_nemo_relief.py"
+      ],
+      "units": "m below EGM2008",
+      "url": "https://doi.org/10.25921/fd45-gt74",
+      "rights": "NOAA NCEI ETOPO 2022",
+      "limits": "One arc-minute model, nearest cell rounded to a metre. Not a sounding or a wreck survey.",
+      "parents": []
+    },
+    {
+      "id": "point-nemo-images",
+      "kind": "archive",
+      "files": [
+        "data/places/point-nemo-media.json",
+        "data/places/apex-deck.jpg",
+        "data/places/iss-atv.jpg",
+        "data/places/atv-earth.jpg",
+        "data/places/fig-002.png",
+        "data/places/atv-reentry.jpg",
+        "data/places/fig-004.png"
+      ],
+      "units": "pixels",
+      "rights": "Jacques Grelet / Ifremer CC BY 4.0, NASA and ESA educational display with separate terms per record.",
+      "limits": "The deck photograph shows a different float. Airborne observations and campaign diagrams describe a regional reentry.",
+      "parents": []
+    },
+    {
+      "id": "point-nemo-explorer",
+      "kind": "visualization",
+      "files": [
+        "src/nemo.html",
+        "src/nemo.css",
+        "src/nemo.js",
+        "src/nemo-data.js",
+        "src/nemo-hardware.js",
+        "src/nemo-profile.js",
+        "src/nemo-profile.css",
+        "src/nemo-relief.js",
+        "src/nemo-ocean.js",
+        "src/nemo-scene.js",
+        "src/vendor/three.module.min.js",
+        "src/vendor/three-license.md",
+        "scripts/check-nemo.cjs",
+        "tests/nemo-records.test.cjs",
+        "tests/twin-layers.test.cjs",
+        "data/twin-layers.json",
+        "data/twin-layers.source.json",
+        "src/twin-layers.mjs",
+        "src/display-scale.mjs",
+        "docs/point-nemo.md"
+      ],
+      "units": "degrees, model UTC, profile readings and nearest-cell depth",
+      "rights": "Three.js r170 MIT. Images and data retain their individual terms.",
+      "limits": "Illustrative waves and hardware. Relief starts at 45× vertical scale. No debris is located at Point Nemo.",
+      "parents": [
+        "solar-usno-1",
+        "point-nemo-guides",
+        "point-nemo-argo-5903961-125",
+        "point-nemo-etopo-2022",
+        "point-nemo-images"
       ]
     }
   ]

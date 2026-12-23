@@ -35,7 +35,7 @@ async function copy(page){
     const label=selector=>document.querySelector(selector).getAttribute('aria-label')?.trim();
     return {title:text('#liveTitle'),globe:label('#earthNow'),help:label('#liveInfo'),
       closer:label('#liveDetails .x'),clouds:label('#liveCloud'),reset:label('#liveReset'),
-      zoomIn:label('#liveIn'),zoomOut:label('#liveOut'),explore:label('.liveBottom a')};
+      zoomIn:label('#liveIn'),zoomOut:label('#liveOut'),explore:label('.liveBottom a[href="#solar"]')};
   });
   for(const [key,value] of Object.entries(strings))assert.ok(value,'Missing '+key);
   return strings;
@@ -158,7 +158,7 @@ async function check(page,lang,expected){
   await globe.press('Home');
   await localized(page,lang,1);
   await controls();
-  await page.locator('.liveBottom a').tap();
+  await page.locator('.liveBottom a[href="#solar"]').tap();
   await page.locator('#viewer').waitFor();
   assert.equal(await page.evaluate(()=>document.documentElement.lang),'en');
   assert.equal(await page.locator('#viewer').evaluate(el=>el.closest('[lang]').lang),'en');
