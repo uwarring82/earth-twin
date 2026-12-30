@@ -122,6 +122,16 @@ jobs:
         run: |
           python3 regional-release/scripts/release.py
           cp regional-release/dist/Earth-Twin-0.9.0.zip dist/
+      - name: Restore the Ibiza terrain release
+        uses: actions/checkout@v6
+        with:
+          ref: 5da39c8355d34c81d53f88c69d1c4af492444727
+          path: ibiza-release
+          persist-credentials: false
+      - name: Rebuild the 0.10.0 archive
+        run: |
+          python3 ibiza-release/scripts/release.py
+          cp ibiza-release/dist/Earth-Twin-0.10.0.zip dist/
       - name: Verify the inner manifests, every member and the ZIP digests
         run: python3 scripts/check_release.py
       - name: Record build revision and file hashes

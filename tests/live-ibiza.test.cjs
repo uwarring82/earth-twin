@@ -74,7 +74,7 @@ test('full zoom uses the local terrain without Mapzen and distinguishes coast fr
   assert.equal(centre(null,view),false);
   for(const v of [{...view,zoom:64},{...view,lon:-1.27},{...view,lat:-38.91}]){
     const global=plan(v,184,390,844);
-    assert.ok(!global.local && global.z<=12);
+    assert.ok(!global.local && global.z<=14);
   }
 });
 

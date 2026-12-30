@@ -1,5 +1,6 @@
 <main id="entrance" hidden data-label="entrance">
   <canvas id="earthNow" tabindex="0" data-label="gestures"></canvas>
+  <canvas id="liveLines" aria-hidden="true" hidden></canvas>
   <p id="sunError" role="status" data-copy="sunError" hidden></p>
   <p id="firstHint" data-copy="hint" aria-hidden="true" hidden></p>
   <div id="reliefNames" aria-hidden="true"></div>
@@ -14,6 +15,7 @@
       </button>
     </div>
   </div>
+  <a id="tileCredit" href="https://mapterhorn.com/attribution/" target="_blank" rel="noopener" hidden>© Mapterhorn</a>
   <aside id="ibizaCredit" hidden>IGN · MDT05 · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a> · ODbL</aside>
   <div class="liveBottom">
     <button id="liveCloud" data-label="clouds" aria-pressed="true" aria-describedby="cloudNote">
@@ -39,6 +41,10 @@
       <dt data-copy="grid"></dt><dd id="liveRelief"></dd>
       <dt id="liveHeightLabel" data-copy="height"></dt><dd id="liveHeight"></dd>
     </dl>
+    <p id="fineNote" data-copy="fineNote" hidden></p>
+    <label class="contourOption"><input type="checkbox" id="contourToggle" checked><span data-copy="contours"></span><small id="contourStep"></small></label>
+    <p data-copy="contourNote"></p>
+    <p><a href="#live/47.99/7.85/3072">Freiburg</a> · <a href="#live/47.265/11.38/1536">Innsbruck</a> · <a href="#live/35.36/138.727/3072">Fuji</a></p>
     <p><a href="#live/38.97/1.417/270">Ibiza · 270×</a> · <a href="#live/38.911/1.27366/3072">sa Talaia · 3072×</a> · <a href="#live/38.866533/1.200208/3072">Es Vedrà · 3072×</a></p>
     <p data-copy="ibiza"><a data-link="ibiza" href="ibiza/">Ibiza · Skyline ↗</a></p>
     <p lang="es"><small>Obra derivada de <a href="https://www.idee.es/csw-codsi-idee/srv/api/records/spaignMDT05" target="_blank" rel="noopener">MDT05-cob1 2008-2015</a> <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC-BY 4.0</a> scne.es · © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> · ODbL 1.0</small></p>
@@ -50,6 +56,8 @@
     <h3 data-copy="gold"></h3>
     <p data-copy="scheme"><a data-link="phases" href="https://uwarring82.github.io/earth-phases/live.html" target="_blank" rel="noopener">Earth Phases</a></p>
     <p data-copy="terrain"><a data-link="relief" href="https://doi.org/10.25921/fd45-gt74" target="_blank" rel="noopener">NOAA ETOPO 2022</a></p>
+    <p data-copy="global"><a data-link="global" href="https://mapterhorn.com/attribution/" target="_blank" rel="noopener">© Mapterhorn</a></p>
+    <p lang="en"><small>Relief produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.</small></p>
     <p data-copy="detail"><a data-link="tiles" href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">Mapzen Terrain Tiles</a> <a data-link="land" href="https://github.com/topojson/world-atlas" target="_blank" rel="noopener">Natural Earth · World Atlas</a></p>
     <details lang="en"><summary>Mapzen · <a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md" target="_blank" rel="noopener">Terrain credits</a></summary>
       <p>ArcticDEM terrain data DEMs were created from DigitalGlobe, Inc., imagery and funded under National Science Foundation awards 1043681, 1559691, and 1542736.</p>

@@ -5,7 +5,10 @@
   const door=$('entrance'), details=$('liveDetails');
   let canvas=$('earthNow');
   const weather=LiveWeather.create(request);
-  const terrain=LiveTerrain.create(request);
+  const index=LiveTiles.coverage(terrainIndex);
+  const terrain=LiveTerrain.create(request,undefined,undefined,index);
+  const contours=LiveContours.create($('liveLines'));
+  $('contourToggle').onchange=request;
   const names=LiveLabels.create($('reliefNames'),EVIDENCE.liveNames);
   const archiveTitle=document.title;
   let language, text, coords, precise;
@@ -167,7 +170,9 @@
       updateCloud(null,1);
       $('liveDate').textContent=format($('liveTime').dateTime);
       for(const id of ['liveSun','liveCentre','liveHeight','liveRelief'])$(id).textContent='—';
-      $('liveScale').hidden=$('ibizaCredit').hidden=true;
+      $('liveScale').hidden=$('ibizaCredit').hidden=$('tileCredit').hidden=true;
+      contours(null);
+      $('contourStep').textContent='';
       message(text.range);
       return;
     }
@@ -178,9 +183,11 @@
     updateCloud(field,weight);
     const base=radius();
     const patch=draw && terrain.update(view,base,canvas.clientWidth,canvas.clientHeight,moving);
-    const source=view.zoom>4 && LiveTerrain.centre(patch,view);
+    const sample=view.zoom>4 && LiveTerrain.inspect(patch,view,index);
+    const source=sample?.source;
     const local=source==='ign' || source==='osm';
-    $('ibizaCredit').hidden=!local;
+    $('ibizaCredit').hidden=!patch?.parts || view.zoom<=4;
+    $('tileCredit').hidden=!patch?.levels.size || view.zoom<=4;
     const scale=$('liveScale');
     scale.hidden=view.zoom<4;
     if(!scale.hidden){
@@ -193,22 +200,28 @@
       $('liveDate').textContent=format($('liveTime').dateTime);
       $('liveSun').textContent=coords(sun);
       $('liveCentre').textContent=(view.zoom>=256?precise:coords)(view);
-      const z=local ? LiveIbiza.sample(patch.parts,view) : env.terrain.sample(view.lat,view.lon);
-      $('liveHeightLabel').textContent=local?text.ground:text.height;
-      $('liveHeight').textContent=local?(z===null?'—':'≈'+Math.round(z).toLocaleString(language)+' m')
+      const z=sample?sample.height:env.terrain.sample(view.lat,view.lon);
+      $('liveHeightLabel').textContent=local?text.ground:sample?text.tileHeight:text.height;
+      $('liveHeight').textContent=sample?(z===null?'—':'≈'+Math.round(z).toLocaleString(language)+' m')
         : z===null?text.polar:z.toLocaleString(language)+' m';
-      const spacing=source && Math.round(LiveTerrain.spacing(patch.z,view.lat));
+      const provider=source==='mapterhorn'?'Mapterhorn':'Mapzen';
+      const spacing=sample?' · ≈'+Math.round(sample.step)+' m':'';
       $('liveRelief').textContent=!source ? 'ETOPO 2022'+(terrain.loading()?' …':'')
-        : local ? (source==='ign'?'IGN · MDT05':'OSM · '+text.sea)+' · ≈'+Math.max(10,spacing)+' m'
-        : 'Mapzen · z'+patch.z+' · ≈'+spacing+' m';
+        : local ? (source==='ign'?'IGN · MDT05':'OSM · '+text.sea)+spacing
+        : provider+' · z'+sample.level+spacing;
+      const hint=source==='mapterhorn' && sample.category>=2;
+      $('fineNote').hidden=!hint;
     }
     if(!draw)return;
     if(!$('liveMessage').hidden)message('');
     draw(view,base,sun,field,moving,patch);
     showHint();
     names(view,radius(),sun,language);
+    const step=contours(patch,view,base,sun,moving,$('contourToggle').checked,language);
+    $('contourStep').textContent=step?text.interval+' '+step.toLocaleString(language)+' m':'';
     Object.assign(canvas.dataset,{lat:view.lat,lon:view.lon,zoom:view.zoom,cloudWeight:field?weight:0,
-      relief:source||'base',terrainLevel:source?patch.z:''});
+      relief:source||'base',terrainLevel:sample?sample.level??patch.z:'',
+      terrainSpacing:sample?Math.round(sample.step):'',coverage:sample?.category??''});
   }
 
   function tick(){
