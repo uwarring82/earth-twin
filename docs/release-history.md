@@ -1,5 +1,13 @@
 # Earth Twin release history
 
+## 0.10.0 · Ibiza at 10 m · 30 December 2026
+
+[Earth-Twin-0.10.0.zip](https://uwarring82.github.io/earth-twin/Earth-Twin-0.10.0.zip)
+includes four islands of Spanish terrain, the [comparison with Skyline](ibiza.md)
+and an independent zoom fade for night lights. The globe reaches 3,072×.
+The workflow rebuilds the [0.9.0 snapshot](https://github.com/uwarring82/earth-twin/tree/eeb56a54718774b84a90ff59e8fbf84bfa1f2bc4)
+alongside all earlier public packages.
+
 ## 0.9.0 · Regional relief · 30 December 2026
 
 [Earth-Twin-0.9.0.zip](https://uwarring82.github.io/earth-twin/Earth-Twin-0.9.0.zip)

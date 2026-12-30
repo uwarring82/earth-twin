@@ -13,7 +13,7 @@ def package_inputs(html):
     files = ['.gitattributes','README.md','metadata.jsonld','.gitignore','.github/workflows/check.yml','.github/workflows/twin-drift.yml','.github/workflows/acquire.yml']
     for folder in ['src','docs','scripts','tests','data']:
         for path in (root/folder).rglob('*'):
-            if path.is_file() and path.suffix in {'.js','.mjs','.cjs','.css','.html','.py','.md','.dat','.json','.webp','.nc','.jpg','.png'}:
+            if path.is_file() and path.suffix in {'.js','.mjs','.cjs','.css','.html','.py','.md','.dat','.json','.webp','.bin','.nc','.jpg','.png'}:
                 files.append(path.relative_to(root).as_posix())
     content = {p:(root/p).read_bytes() for p in files}
     content['dist/index.html'] = html

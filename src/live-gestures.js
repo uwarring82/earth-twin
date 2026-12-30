@@ -2,7 +2,7 @@
 (function(){
   'use strict';
   const rad=Math.PI/180, clamp=(n,lo,hi)=>Math.max(lo,Math.min(hi,n));
-  const maxZoom=128;
+  const maxZoom=3072;
   const magnify=n=>clamp(n,1,maxZoom);
   function parseView(hash){
     if(!/^#live\/-?\d+(?:\.\d+)?\/-?\d+(?:\.\d+)?\/\d+(?:\.\d+)?$/.test(hash))return null;

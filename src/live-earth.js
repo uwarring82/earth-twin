@@ -3,6 +3,10 @@
 (function(){
   'use strict';
   const unit = t => Math.max(0, Math.min(1,t));
+  function smooth(x){
+    const t=unit(x);
+    return t*t*(3-2*t);
+  }
 
   function opening(sun){
     // Leave room for both city lights and daylight. Prefer land crossings
@@ -14,8 +18,13 @@
   }
 
   function cloudWeight(zoom){
-    const t=unit((zoom-1.3)/1.7);
-    return 1-t*t*(3-2*t);
+    return 1-smooth((zoom-1.3)/1.7);
+  }
+
+  // Four zoom doublings give the city lights a gradual, reversible fade.
+  // Apply it after the threshold and tone curve so faint lights also persist.
+  function cityWeight(zoom){
+    return 1-smooth(Math.log2(zoom/4)/4);
   }
 
   // Preserve the night map's red channel for the original explorer. Reuse
@@ -38,11 +47,11 @@
     precision highp float;
     uniform sampler2D ground, weather, terrain;
     uniform vec4 patchBox;
-    uniform float detail;
+    uniform float detail, patchV;
     uniform bool coast;
     uniform vec3 light, camera;
     uniform vec2 centre;
-    uniform float radius, opacity;
+    uniform float radius, opacity, lights;
     out vec4 pixel;
     void main(){
       vec2 p=(gl_FragCoord.xy-centre)/radius;
@@ -50,18 +59,26 @@
       if(r>1.+.5/radius){pixel=vec4(0.);return;}
       float z=sqrt(max(0.,1.-dot(p,p)));
       float s=clamp(camera.x*p.y+camera.y*z,-1.,1.);
-      vec2 uv=vec2(camera.z+atan(p.x,camera.x*z-camera.y*p.y)/6.28318530718,
-                   .5-asin(s)/3.14159265359);
+      float dlon=atan(p.x,camera.x*z-camera.y*p.y)/6.28318530718;
+      vec2 uv=vec2(camera.z+dlon,.5-asin(s)/3.14159265359);
       vec4 texel=texture(ground,uv);
       float blend=0.;
       if(detail>0. && abs(s)<.99627208){
-        float du=uv.x-patchBox.x;
-        vec2 local=.5+vec2(du-floor(du+.5),.5-atanh(s)/6.28318530718-patchBox.y)*patchBox.zw;
+        // Absolute float UVs round away metres at deep zoom. Work relative
+        // to the centre using z-1 = -dot(p,p)/(1+z) and the atanh difference.
+        float du=patchBox.x+dlon, dv;
+        float ds=camera.x*p.y-camera.y*dot(p,p)/(1.+z);
+        float denom=camera.x*camera.x-camera.y*ds;
+        if(camera.x>.08 && abs(ds)<.02*denom){
+          float t=ds/denom;
+          // Avoid cancellation in log-based implementations of atanh.
+          dv=patchBox.y-t*(1.+t*t/3.)/6.28318530718;
+        }else dv=.5-atanh(s)/6.28318530718-patchV;
+        vec2 local=.5+vec2(du-floor(du+.5),dv)*patchBox.zw;
         vec4 high=texture(terrain,local);
         if(!coast)high.g=texel.g;
         blend=high.r*detail;
         texel.gba=mix(texel.gba,high.gba,blend);
-        texel.r*=1.-blend;
       }
       float cloud=texture(weather,uv).r*opacity;
       float mu=dot(light,vec3(p,z));
@@ -75,7 +92,7 @@
       float sea=(1.-cloud)*ocean*lit*gain;
       float night=(1.-day)*(1.+rim*.8)*mix(.68+.32*gain,(.45+1.4*gain)*(1.-.4*ocean),blend);
       float mist=(1.-day)*cloud;
-      float city=pow(clamp((texel.r*255.-12.)/185.,0.,1.),.76)*(1.-day)*(1.-.75*cloud);
+      float city=pow(clamp((texel.r*255.-12.)/185.,0.,1.),.76)*(1.-day)*(1.-.75*cloud)*lights;
       vec3 rgb=tone*(vec3(221,231,249)+foil*vec3(40,-38,-153))
              +sea*vec3(2,28,70)+night*vec3(3,17,34)
              +mist*vec3(24,37,51)+city*vec3(340,246,122);
@@ -118,9 +135,9 @@
     if(gl.getError()!==gl.NO_ERROR)throw Error('WebGL map upload failed');
     const loc=name=>gl.getUniformLocation(program,name);
     const centre=loc('centre'), camera=loc('camera'), sun=loc('light'), radius=loc('radius'), opacity=loc('opacity');
-    const box=loc('patchBox'), detail=loc('detail'), coast=loc('coast');
+    const box=loc('patchBox'), patchV=loc('patchV'), detail=loc('detail'), coast=loc('coast'), lights=loc('lights');
     let previous=null, patch=null;
-    return (w,h,R,view,light,weather,weight,terrain,amount)=>{
+    return (w,h,R,view,light,weather,weight,terrain,amount,cityOpacity)=>{
       if(weather && weather!==previous){
         gl.activeTexture(gl.TEXTURE1);
         gl.texImage2D(gl.TEXTURE_2D,0,gl.R8,weather.width,weather.height,0,gl.RED,gl.UNSIGNED_BYTE,weather.data);
@@ -129,9 +146,16 @@
       if(terrain && terrain!==patch){
         gl.activeTexture(gl.TEXTURE2);
         gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,terrain.w,terrain.h,0,gl.RGBA,gl.UNSIGNED_BYTE,terrain.bytes);
-        gl.uniform4f(box,terrain.u,terrain.v,terrain.sx,terrain.sy);
+        gl.uniform1f(patchV,terrain.v);
         gl.uniform1i(coast,terrain.coast?1:0);
         patch=terrain;
+      }
+      if(terrain){
+        // Subtract the patch centre in double precision before upload,
+        // including the world wrap when a drag crosses the date line.
+        const du=.5+view.lon/360-terrain.u;
+        const dv=Math.abs(view.s)<1 ? .5-Math.atanh(view.s)/(2*Math.PI)-terrain.v : 0;
+        gl.uniform4f(box,du-Math.round(du),dv,terrain.sx,terrain.sy);
       }
       gl.uniform1f(detail,terrain?amount:0);
       gl.viewport(0,0,w,h);
@@ -140,6 +164,7 @@
       gl.uniform3f(camera,view.c,view.s,.5+view.lon/360);
       gl.uniform3f(sun,light.x,light.y,light.z);
       gl.uniform1f(opacity,weather ? weight : 0);
+      gl.uniform1f(lights,cityOpacity);
       gl.drawArrays(gl.TRIANGLES,0,3);
     };
   }
@@ -162,7 +187,7 @@
   function software(ctx,map){
     const {w:W,h:H,bytes}=map;
     const texel=new Float64Array(4), high=new Float64Array(4), local=new Float64Array(2);
-    return (w,h,R,view,light,weather,weight,terrain,amount)=>{
+    return (w,h,R,view,light,weather,weight,terrain,amount,cityOpacity=1)=>{
       const image=ctx.createImageData(w,h), out=image.data;
       for(let j=0;j<h;j++){
         const y=(h/2-j-.5)/R, half=R*Math.sqrt(Math.max(0,1-y*y));
@@ -177,7 +202,6 @@
             sample(terrain.bytes,terrain.w,terrain.h,local[0],local[1],high);
             if(!terrain.coast)high[1]=texel[1];
             blend=amount*high[0]/255;
-            texel[0]*=1-blend;
             for(let k=1;k<4;k++)texel[k]+=(high[k]-texel[k])*blend;
           }
           const p=(j*w+i)*4;
@@ -189,7 +213,8 @@
           const tone=lit*((1-cloud)*ink+1.14*cloud+.24*rim), sea=(1-cloud)*ocean*lit*gain;
           const night=(1-day)*(1+.8*rim)*((1-blend)*(.68+.32*gain)+blend*(.45+1.4*gain)*(1-.4*ocean));
           const mist=(1-day)*cloud;
-          const city=unit((texel[0]-12)/185)**.76*(1-day)*(1-.75*cloud);
+          const city=cityOpacity && day<1 && texel[0]>12
+            ? unit((texel[0]-12)/185)**.76*(1-day)*(1-.75*cloud)*cityOpacity : 0;
           out[p]=tone*(221+40*foil)+sea*2+night*3+mist*24+city*340;
           out[p+1]=tone*(231-38*foil)+sea*28+night*17+mist*37+city*246;
           out[p+2]=tone*(249-153*foil)+sea*70+night*34+mist*51+city*122;
@@ -203,21 +228,36 @@
   function renderer(canvas,map,redraw,forceSoftware=false){
     const gl=forceSoftware ? null : canvas.getContext('webgl2',{alpha:true,premultipliedAlpha:false,antialias:false,depth:false});
     let draw=gl ? gpu(gl,map) : software(canvas.getContext('2d'),map);
+    const reduced=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)');
+    let arrival=null;
     canvas.addEventListener('webglcontextlost',event=>event.preventDefault());
     canvas.addEventListener('webglcontextrestored',()=>{draw=gpu(gl,map);redraw();});
     return (view,radius,sun,weather,moving,terrain)=>{
       const width=canvas.clientWidth,height=canvas.clientHeight;
       if(!width||!height||gl?.isContextLost())return;
       const maxPixels=gl ? 4600000 : moving ? 140000 : 1150000;
-      const scale=Math.min(devicePixelRatio||1,Math.sqrt(maxPixels/(width*height)),4096/Math.max(width,height));
+      const scale=Math.min(globalThis.devicePixelRatio||1,Math.sqrt(maxPixels/(width*height)),4096/Math.max(width,height));
       const w=Math.round(width*scale), h=Math.round(height*scale);
       if(canvas.width!==w)canvas.width=w;
       if(canvas.height!==h)canvas.height=h;
-      const camera=Projection.basis(view.lat,view.lon);
-      draw(w,h,radius*scale*view.zoom,camera,camera.project(sun),weather,cloudWeight(view.zoom),
-        terrain,unit((view.zoom-3)/5));
+      const camera=Projection.basis(view.lat,view.lon), light=camera.project(sun);
+      const R=radius*scale*view.zoom;
+      let amount=smooth((view.zoom-4)/4);
+      // Ease in the brighter night shading on first coverage. Keep the
+      // same ramp through refinements, pans and shoreline updates.
+      if(!terrain)arrival=null;
+      else{
+        const now=performance.now();
+        if(arrival===null)arrival=light.z<Math.hypot(w,h)/(2*R)+1/48 && !reduced?.matches ? now : -Infinity;
+        if(amount && now-arrival<360){
+          amount*=smooth((now-arrival)/360);
+          redraw();
+        }
+      }
+      draw(w,h,R,camera,light,weather,cloudWeight(view.zoom),
+        amount?terrain:null,amount,cityWeight(view.zoom));
     };
   }
   globalThis.LiveEarth={opening,cloudWeight,material,renderer};
-  if(typeof module!=='undefined')module.exports={opening,cloudWeight,material,software};
+  if(typeof module!=='undefined')module.exports={opening,cloudWeight,cityWeight,material,software,renderer};
 })();

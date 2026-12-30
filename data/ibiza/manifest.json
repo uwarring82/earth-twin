@@ -1,0 +1,100 @@
+{
+  "tiles": {
+    "r0c0.bin": "6cbef7213f478e9cd9980fc1b683478cc45ad0d9cd6d2d54f4e10eda5863d8c5",
+    "r0c1.bin": "dc020030e683b93fb0d04f4528e742927a99701b9e616e5dae37a463b3887b29",
+    "r0c2.bin": "ea5a6fb5f3e48ecfa1a91e5e933b751db0702369b1092145b78b1aa97770ea56",
+    "r0c3.bin": "5cdfcc4db2ed9dd9af380536fd38b883ec0ef2b81e5659d9bbbddc7dcadb291f",
+    "r1c0.bin": "04f3b942ddcc1ad4340b44cc12ad24aabc8fb4319c42387315ee2c0b920f0931",
+    "r1c1.bin": "60da9d49746797681d3c1e126f70285217aadd4fb5bfbad1cc9b4035f2be976d",
+    "r1c2.bin": "c371bfd90cc7adad0323a915ccf617e43bd766ea67d780757b236f3b4375802c",
+    "r1c3.bin": "fb31bf036960a29f69d05638fa6735eeca5409caffd99d491935c5490c286926",
+    "r2c0.bin": "0791a463f9dd1d40669f4a75020a1ae5183d8bda75dcbc0180b59716b1646bf5",
+    "r2c1.bin": "212a937aec5fd1e7d53c352340c78530da7b23276ea936eda632cd1755497add",
+    "r2c2.bin": "4a5ef3d06173abd549eb38b1f4f4cd9c3a58083d79ece6779daa4fc9ef417ff9",
+    "r2c3.bin": "6cbef7213f478e9cd9980fc1b683478cc45ad0d9cd6d2d54f4e10eda5863d8c5",
+    "r3c0.bin": "cff2d4d1a5782a773c3a294812b9554c5d4deea16fd98eafb8a9fcf83d1e34aa",
+    "r3c1.bin": "0f2c23dc0734f52a5d7369a1ec06d8c61ec91f86f8de9d2e735b7a08d0c95c7f",
+    "r3c2.bin": "6cbef7213f478e9cd9980fc1b683478cc45ad0d9cd6d2d54f4e10eda5863d8c5",
+    "r3c3.bin": "6cbef7213f478e9cd9980fc1b683478cc45ad0d9cd6d2d54f4e10eda5863d8c5"
+  },
+  "comparisonSHA256": "0244a7dea1e93c89ab5877a84942d44f5fa4c693b8f22d61beacf62b80e32711",
+  "grid": {
+    "crs": "EPSG:32631",
+    "west": 340450,
+    "north": 4332500,
+    "step": 10,
+    "width": 4480,
+    "height": 3520,
+    "tileWidth": 1120,
+    "tileHeight": 880,
+    "units": "m",
+    "pixelOrigin": "upper left edge"
+  },
+  "encoding": "zlib stream. Row-major uint16 horizontal differences modulo 65536, first value of each row literal. All low bytes then all high bytes. Code 0 outside four islands, otherwise elevation in metres = (code - 200)/2.",
+  "ground": {
+    "credit": "Obra derivada de MDT05-cob1 2008-2015 CC-BY 4.0 scne.es",
+    "license": "https://creativecommons.org/licenses/by/4.0/",
+    "product": "https://www.idee.es/csw-codsi-idee/srv/api/records/spaignMDT05",
+    "service": "https://www.idee.es/csw-codsi-idee/srv/api/records/spaignwcs_mdt",
+    "coverage": "Elevacion25830_5",
+    "accessed": "2026-12-30",
+    "sources": "sources.json",
+    "sourcesSHA256": "22671027cfc106abe1cdb97ab20b9f574eed1fb2c29e3d549c3862c3fce610ca",
+    "method": "IGN WCS 2.0.1. Orthometric heights in whole metres from the PNOA-LiDAR 5 m DTM, EPSG:25830. GDAL average to 10 m in EPSG:32631 before applying the OSM centre mask. Water and shoreline heights are unreliable."
+  },
+  "skyline": {
+    "credit": "Eivissa · Open Brick Atlas / uwarring82 · CC BY 4.0 for model contributions",
+    "repository": "https://github.com/open-brick-atlas/ibiza-skyline/tree/2e28aeb967c5eed8ea95ee5ba8654bae76360a0b",
+    "inputs": {
+      "osm.json": {
+        "url": "https://raw.githubusercontent.com/open-brick-atlas/ibiza-skyline/2e28aeb967c5eed8ea95ee5ba8654bae76360a0b/insel/daten/osm.json",
+        "sha256": "bc1cee21dfb9f8dc6f9ec1657d1e6bbaafedd7b0a90477fd1b95ee200b0af135"
+      },
+      "dsm.json": {
+        "url": "https://raw.githubusercontent.com/open-brick-atlas/ibiza-skyline/2e28aeb967c5eed8ea95ee5ba8654bae76360a0b/insel/daten/dsm.json",
+        "sha256": "cbaaf5f825801a26418998800cbdb0762d0a0ca9ed580652bc50640945fd1ab1"
+      },
+      "gipfel.json": {
+        "url": "https://raw.githubusercontent.com/open-brick-atlas/ibiza-skyline/2e28aeb967c5eed8ea95ee5ba8654bae76360a0b/insel/daten/gipfel.json",
+        "sha256": "e205a0435c009e2f176ffc0a88819b3f24c265acd5644ac5229634a3b460b120"
+      },
+      "eivissa-261228.wkb.xz": {
+        "url": "https://raw.githubusercontent.com/open-brick-atlas/ibiza-skyline/2e28aeb967c5eed8ea95ee5ba8654bae76360a0b/insel/daten/eivissa-261228.wkb.xz",
+        "sha256": "9d3f0b4beded457825873778d8b24edbad2af657f13a034e5bfbd44aac74082f"
+      }
+    },
+    "coast": "© OpenStreetMap contributors via Geofabrik 2026-12-28. Derived coastline data under ODbL 1.0, https://www.openstreetmap.org/copyright",
+    "surface": "produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.",
+    "peaks": [
+      {
+        "name": "sa Talaia",
+        "insel": "Eivissa",
+        "zelle": [
+          24,
+          60
+        ],
+        "meter": 475,
+        "quelle": "https://www.santjosep.net/de/sehen/besuche/sa-talaia/"
+      },
+      {
+        "name": "Es Vedrà",
+        "insel": "Es Vedrà",
+        "zelle": [
+          8,
+          72
+        ],
+        "meter": 382,
+        "quelle": "https://caib.es/sites/espaisnaturalsprotegits/ca/reserves_naturals_des_vedra_es_vedranell_i_els_illots_de_ponent/",
+        "alternative_meter": 388,
+        "alternative_quelle": "https://caib.es/sites/xarxanatura/es/es0000078_es_vedra_-_es_vedranell_lic_zepa/"
+      }
+    ]
+  },
+  "previous": {
+    "url": "https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/land-10m.json",
+    "sha256": "9b9f584709c119d63fbadf484ce425260497697b7166be7a2fe360e8c0b171a8",
+    "credit": "Natural Earth, public domain via World Atlas 2.0.2",
+    "license": "https://github.com/topojson/world-atlas/blob/master/LICENSE"
+  },
+  "method": "Coast areas and intersection over union use main-island polygon geometry. This checks rasterization against the same OSM geometry, not independent survey accuracy. Elevation statistics use equal-weight matched 400 m cells across four islands. Difference is Skyline DSM minus DTM, both in metres rounded to 0.1 m. Model plate MAE includes peak overrides and half-up rounding."
+}

@@ -3,7 +3,8 @@ const test=require('node:test');
 const assert=require('node:assert/strict');
 const Solar=require('../src/solar.js');
 const Projection=require('../src/projection.js');
-const {opening,cloudWeight,material,software}=require('../src/live-earth.js');
+require('../src/live-terrain.js');
+const {opening,cloudWeight,cityWeight,material,software,renderer}=require('../src/live-earth.js');
 
 test('the opening disc shows day and night throughout the year, including both UTC midnight labels',()=>{
   for(let m=0;m<12;m++)for(let h=0;h<=24;h++){
@@ -28,6 +29,58 @@ test('the transition below clouds is continuous, reversible and reaches zero at 
 });
 
 function map(data){return {w:data.length/4,h:1,bytes:Uint8ClampedArray.from(data)};}
+
+test('city intensity falls smoothly over four zoom doublings, even without terrain',()=>{
+  assert.deepEqual([1,4,8,16,32,64,128].map(cityWeight),[1,1,.84375,.5,.15625,0,0]);
+  for(let i=1;i<=700;i++){
+    const change=cityWeight(2**((i-1)/100))-cityWeight(2**(i/100));
+    assert.ok(change>=0 && change<=.00375);
+  }
+});
+
+// One pixel on the dark side. Run the same frame-level controls as the globe.
+function nightPixel(light,redraw=()=>{}){
+  let pixel;
+  const ctx={createImageData:()=>({data:new Uint8ClampedArray(4)}),
+    putImageData:im=>{pixel=im.data.slice(0,3);}};
+  const canvas={clientWidth:1,clientHeight:1,getContext:()=>ctx,addEventListener(){}};
+  const paint=renderer(canvas,map([light,0,128,128]),redraw,true);
+  return (zoom,terrain)=>{
+    paint({lat:0,lon:0,zoom},10,{lat:0,lon:180},null,false,terrain);
+    return pixel;
+  };
+}
+const patch=coverage=>({...map([coverage,0,128,128]),coast:true,u:.5,v:.5,sx:1,sy:1});
+
+test('warm city contribution is independent of delayed, partial and failed relief, in both zoom directions',t=>{
+  let now=0;
+  t.mock.method(performance,'now',()=>now);
+  const dark=nightPixel(0), lit=nightPixel(64);
+  for(const zoom of [4,8,16,32,64,128,32,16,8,4]){
+    const intensity=((64-12)/185)**.76*cityWeight(zoom);
+    for(const terrain of [null,patch(255),patch(128),patch(255),patch(0),null]){
+      const base=dark(zoom,terrain), city=lit(zoom,terrain);
+      for(const [k,colour] of [340,246,122].entries()){
+        assert.ok(Math.abs(city[k]-base[k]-colour*intensity)<=1,'zoom '+zoom+' channel '+k);
+      }
+      now+=400;
+    }
+  }
+});
+
+test('night relief eases in once and returns smoothly to the bundled surface near 4×',t=>{
+  let now=0, frames=0;
+  t.mock.method(performance,'now',()=>now);
+  const dark=nightPixel(0,()=>frames++);
+  assert.equal(dark(16,null)[2],34);
+  // Successive replacements of the patch must never restart the fade.
+  const blues=[0,90,180,270,360,600].map(ms=>{now=ms;return dark(16,patch(255))[2];});
+  assert.deepEqual(blues,[34,39,48,58,63,63]);
+  assert.equal(frames,4);
+  assert.deepEqual([8,6,4.01,4].map(zoom=>dark(zoom,patch(255))[2]),[63,48,34,34]);
+  assert.equal(frames,4);
+});
+
 test('packed surface preserves original map RGB and research night-light values',()=>{
   const day=map([11,45,91,255,140,110,30,255]);
   const night=map([9,0,0,255,123,0,0,255]);

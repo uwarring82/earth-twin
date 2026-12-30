@@ -1,0 +1,418 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1e1e1f">
+<title>Ibiza · Ground and skyline · Earth Twin</title>
+<style>
+  :root{
+    color-scheme:dark;--paper:#f0ede7;--ash:#c3bfb9;--gold:#edca86;
+    --line:#474645;--blue:#77e1ee;--pink:#ff9799;
+    --mono:ui-monospace,SFMono-Regular,Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:#1e1e1f;color:var(--paper);font:15px/1.5 system-ui,sans-serif}
+  main{width:min(94%,1260px);margin:0 auto;padding-bottom:38px}
+  a{color:var(--gold);text-underline-offset:.2em}
+  a:hover{color:white}
+  header,.row,nav,.key,.tag{display:flex;align-items:center;justify-content:space-between;gap:12px}
+  header{padding:18px 0;border-bottom:1px solid var(--line)}
+  .brand,h1{font:normal 30px/1.05 Georgia,serif;letter-spacing:-.04em}
+  .brand{color:inherit;text-decoration:none}
+  em{color:var(--gold)}
+  nav{font-size:14px;gap:22px}
+  nav a{text-decoration:none}
+  nav a::after{content:"";display:inline-block;width:6px;height:6px;margin-left:5px;border-top:1.5px solid;border-right:1.5px solid;transform:rotate(45deg) translateY(-2px)}
+  h1{font-size:clamp(38px,4vw,60px);margin:0}
+  h1 em{font-size:.77em;margin-left:.16em}
+  .intro{margin:22px 0 18px;display:flex;align-items:baseline;gap:24px;flex-wrap:wrap}
+  p{color:var(--ash);margin:0}
+  .workspace{display:grid;grid-template-columns:minmax(0,1fr) clamp(315px,29%,374px);gap:clamp(22px,3vw,46px)}
+  figure{margin:0;min-width:0}
+  #map{
+    --position:50%;position:relative;isolation:isolate;aspect-ratio:112/88;overflow:hidden;
+    background:radial-gradient(ellipse at 42% 42%,#19405a,#0d2337 70%,#0a1a2c);
+    border-radius:9px;user-select:none;-webkit-user-select:none;cursor:crosshair;touch-action:pan-y;
+  }
+  #map::before{
+    content:"";position:absolute;inset:0;
+    background-image:linear-gradient(to right,#afdef10b 1px,transparent 1px),linear-gradient(to bottom,#afdef10b 1px,transparent 1px);
+    background-size:calc(100% / 14) calc(100% / 11);
+  }
+  canvas,.tag,#scale,#target,#north{position:absolute;pointer-events:none}
+  canvas{inset:0;width:100%;height:100%}
+  #surface{clip-path:inset(0 0 0 var(--position))}
+  #ground{clip-path:inset(0 calc(100% - var(--position)) 0 0)}
+  .tag,#scale,#north{font:13px/1.3 var(--mono);color:#e3edf3;text-shadow:0 1px 3px #000b}
+  .tag{top:3%;left:3%;right:3%}
+  .tag #mode{margin-left:auto}
+  .tag span{background:#0b1c2ed9;border-radius:4px;padding:4px 7px}
+  #north{bottom:4%;right:4%;text-align:center}
+  #north::after{content:"";display:block;width:12px;height:20px;margin:3px auto 0;background:#dce7ea;clip-path:polygon(50% 0,100% 100%,50% 76%,0 100%)}
+  #scale{bottom:4%;left:4%;width:11.160714%;text-align:center;white-space:nowrap}
+  #scale::after{content:"";display:block;height:5px;border:solid currentColor;border-width:0 1px 2px;margin-top:3px}
+  #map:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+  #target{width:calc(100% / 112);height:calc(100% / 88);outline:2px solid white;box-shadow:0 0 0 4px #071727}
+  #target::after{content:"";position:absolute;inset:-9px;border-radius:50%;border:1px solid white;box-shadow:0 0 3px #0008}
+  #split{
+    position:absolute;top:0;bottom:0;left:var(--position);width:46px;transform:translateX(-50%);
+    touch-action:none;cursor:ew-resize;outline:0;
+  }
+  #split::before{content:"";position:absolute;inset:0 calc(50% - 1px);background:#f9f4e7;box-shadow:0 0 4px #11233777}
+  #split span{
+    display:grid;place-items:center;position:absolute;left:50%;top:81%;transform:translate(-50%,-50%);
+    border-radius:50%;width:40px;height:40px;background:#fff9eb;color:#173047;box-shadow:0 1px 8px #0004;
+  }
+  #split:focus-visible span{outline:3px solid var(--blue);outline-offset:3px}
+  #loading{position:absolute;inset:0;display:grid;place-content:center;background:#0d2337;text-align:center;padding:15px}
+  [hidden]{display:none!important}
+  figcaption,.small{font-size:13px;color:var(--ash)}
+  figcaption{padding:12px 0}
+  .key{white-space:nowrap;gap:7px;font:12px var(--mono)}
+  .key i{width:clamp(48px,7vw,104px);height:7px;border-radius:1px;background:linear-gradient(to right,#806046,#daac60,#fff3ca)}
+  h2{font:normal 24px/1.25 Georgia,serif;letter-spacing:-.02em;margin:0}
+  .eyebrow{font:12px/1.4 var(--mono);color:var(--gold);letter-spacing:.09em;text-transform:uppercase}
+  aside{display:flex;flex-direction:column;gap:19px}
+  section+section{padding-top:17px;border-top:1px solid var(--line)}
+  .group{display:flex;gap:5px;margin:9px 0}
+  button{
+    font:inherit;font-weight:500;cursor:pointer;background:#2c2c2d;border:1px solid #52514f;
+    color:var(--paper);border-radius:7px;min-height:44px;padding:4px 8px;touch-action:manipulation;
+  }
+  button:hover{border-color:var(--gold)}
+  .group button{flex:auto}
+  button[aria-pressed=true]{color:#252222;background:var(--gold);border-color:var(--gold)}
+  #coasts button{font-size:14px;display:flex;align-items:center;justify-content:center;gap:8px}
+  #coasts button::before{content:"";width:19px;border-top:2px solid var(--color)}
+  #coasts #previous::before{border-top-style:dashed}
+  #coasts button[aria-pressed=true]{color:var(--color);border-color:currentColor;background:#132434}
+  #osm{--color:var(--blue)}
+  #previous{--color:var(--pink)}
+  #cell{font:13px/1.4 var(--mono);color:var(--gold)}
+  dl{margin:10px 0}
+  dl div{display:flex;justify-content:space-between;gap:12px;padding:5px 0}
+  dt{color:var(--ash);font-size:14px}
+  dd{margin:0;text-align:right;font:14px/1.5 var(--mono)}
+  #built{color:var(--gold)}
+  .sites{display:flex;align-items:center;gap:6px;margin-top:8px;flex-wrap:wrap}
+  .sites button{color:var(--gold);background:none;border:0;text-decoration:underline;text-underline-offset:.25em;font-size:14px}
+  footer{margin-top:22px;padding-top:21px;border-top:1px solid var(--line);font-size:14px}
+  .notes{display:grid;grid-template-columns:repeat(3,1fr);gap:32px;margin-bottom:20px}
+  .notes h2{font-size:20px;margin-bottom:7px}
+  .metric{color:var(--gold)}
+  footer p+p{margin-top:.6em}
+  @media(min-width:881px){
+    figure{max-width:min(100%,max(620px,96vh));justify-self:center;width:100%}
+  }
+  @media(max-width:880px){
+    main{max-width:680px}
+    .intro{gap:7px;display:grid}
+    .workspace,.notes{grid-template-columns:1fr;gap:14px}
+    aside{gap:14px}
+    section+section{padding-top:14px}
+    section:first-child{order:1;border-top:1px solid var(--line);padding-top:14px}
+    section:nth-child(2){order:2}
+    section:last-child{padding-top:0;border:0}
+    dl{display:grid;grid-template-columns:1fr 1fr;column-gap:12px}
+    dl div{display:block}
+    dd{text-align:left}
+    .sites{margin-top:0}
+  }
+  @media(max-width:560px){
+    main{width:92%}
+    header{padding:15px 0}
+    .intro{margin:15px 0}
+    .intro p{font-size:14px}
+    .brand{font-size:25px}
+    nav{font-size:13px;gap:11px}
+    .tag,#scale,#north{font-size:10px}
+    .tag span{padding:3px 4px}
+    .tag #mode{position:absolute;right:0;top:calc(54vw - 3px)}
+    #split span{width:33px;height:33px}
+    figcaption.row{display:grid;gap:8px}
+    .key{justify-content:start}
+    .key i{width:82px}
+    #target::after{inset:-7px}
+    h2{font-size:21px}
+    #cell{font-size:12px}
+  }
+</style>
+</head>
+<body>
+<main>
+<header>
+  <a class="brand" href="../">Earth <em>Twin</em></a>
+  <nav aria-label="Related views">
+    <a href="../#live/38.911/1.27366/3072">Globe view</a>
+    <a href="https://open-brick-atlas.github.io/ibiza-skyline/">Ibiza Skyline</a>
+  </nav>
+</header>
+<div class="intro">
+  <h1>Ibiza <em>Eivissa</em></h1>
+  <p>What happens to Ibiza’s coastline and peaks when one stud spans 400 metres?</p>
+</div>
+<div class="workspace">
+  <figure>
+    <div id="map" role="group" tabindex="0" aria-label="Ibiza, grid north up. Earth Twin ground on the left and Open Brick Atlas relief on the right. Move between cells with arrow keys.">
+      <canvas id="ground" width="2240" height="1760"></canvas>
+      <canvas id="surface" width="1792" height="1408"></canvas>
+      <canvas id="lines" width="1792" height="1408"></canvas>
+      <div class="tag"><span>Earth Twin · 10 m</span><span id="mode">Skyline · 400 m</span></div>
+      <div id="scale">5 km</div><div id="north" title="Grid north">N</div>
+      <div id="target"></div>
+      <div id="split" role="slider" tabindex="0" aria-label="Share of Earth Twin shown" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">
+        <span><svg width="26" height="16" viewBox="0 0 26 16" aria-hidden="true"><path d="M8 3 3 8l5 5m10-10 5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></span>
+      </div>
+      <div id="loading" role="status">Loading Ibiza’s relief…</div>
+    </div>
+    <figcaption class="row">
+      <span>Drag the divider. Point to compare heights or tap to keep a cell.</span>
+      <span class="key">0 m <i></i>480 m</span>
+    </figcaption>
+    <p class="small">© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> · ODbL 1.0</p>
+  </figure>
+  <aside>
+    <section>
+      <div class="eyebrow" id="reliefTitle">Skyline relief</div>
+      <div class="group" role="group" aria-labelledby="reliefTitle">
+        <button data-step="0" aria-pressed="true">Raw DSM</button>
+        <button data-step="160" aria-pressed="false">1×</button>
+        <button data-step="64" aria-pressed="false">2.5×</button>
+        <button data-step="32" aria-pressed="false">5×</button>
+      </div>
+      <p class="small" id="explain">Mean surface height, including trees and buildings. Choose a height factor to see whole plates.</p>
+    </section>
+    <section>
+      <div class="eyebrow" id="coastTitle">Coastlines</div>
+      <div id="coasts" class="group" role="group" aria-labelledby="coastTitle">
+        <button id="osm" aria-pressed="false">OpenStreetMap</button>
+        <button id="previous" aria-pressed="false">Natural Earth</button>
+      </div>
+      <p class="small">Trace the detailed shore or the earlier Natural Earth outline of the main island.</p>
+    </section>
+    <section>
+      <div class="row"><h2 id="site">sa Talaia</h2><span id="cell"></span></div>
+      <dl>
+        <div><dt>Ground mean</dt><dd id="mean">—</dd></div>
+        <div><dt>Surface mean</dt><dd id="dsm">—</dd></div>
+        <div><dt>Model input</dt><dd id="input">—</dd></div>
+        <div><dt id="factor">Built at 1×</dt><dd id="built">—</dd></div>
+      </dl>
+      <p id="adjustment" class="small"></p>
+      <div class="sites">
+        <span class="small">Find a peak</span>
+        <button id="talaia">sa Talaia</button>
+        <button id="vedra">Es Vedrà</button>
+      </div>
+    </section>
+  </aside>
+</div>
+<footer>
+  <div class="notes">
+    <div>
+      <h2>One square</h2>
+      <p class="metric" id="overlap"></p>
+      <p>Each 400 m cell spans 40 × 40 ground samples. Earth Twin averages land samples only. The map uses northwest shading to show slopes. Colours indicate height, with added light and shadow on the left.</p>
+    </div>
+    <div>
+      <h2>Two measurements</h2>
+      <p class="metric" id="error"></p>
+      <p>Spain’s MDT05 describes the ground. Skyline averages Copernicus surface heights on land. Trees, buildings, survey dates and sampling can all affect the difference.</p>
+    </div>
+    <div>
+      <h2>Three builds</h2>
+      <p class="metric" id="builds"></p>
+      <p>At 1:50,000 a plate represents 160 m. Increasing the vertical scale to 2.5× or 5× gives finer steps at the same footprint. The view omits foundations and buildings.</p>
+    </div>
+  </div>
+  <details>
+    <summary>Grid, methods and sources</summary>
+    <p>The map spans 44.8 × 35.2 km in WGS 84 / UTM 31N. Columns run east and rows south from the northwest corner, starting at 1. Skyline includes four islands and counts a cell as land at 50% coverage. A dash means no land value in that dataset. The ground map is downsampled for display. Heights near the shore are uncertain. Ground means are computed before compressing the terrain to half-metre steps.</p>
+    <p>Overlap means intersection divided by union. All three grids derive from the same OSM coast, so overlap measures how much shape each grid retains. Height comparisons use absolute differences with equal weight per matched cell.</p>
+    <p>Skyline sets negative means to zero and uses published summit heights in two cells. It rounds the resulting input to the nearest plate, with half steps rounded up. <a href="https://github.com/open-brick-atlas/ibiza-skyline/blob/2e28aeb967c5eed8ea95ee5ba8654bae76360a0b/insel/daten/gipfel.json">Peak references</a> · <a href="comparison.json" download>Comparison data</a> · <a href="manifest.json">Source manifest</a>.</p>
+    <p>Obra derivada de MDT05-cob1 2008-2015 CC-BY 4.0 scne.es · <a href="https://centrodedescargas.cnig.es/">CNIG</a>. Coastlines from <a href="https://www.naturalearthdata.com/">Natural Earth</a> and © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> via Geofabrik. The adapted OSM data remain under <a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL 1.0</a>.</p>
+    <p>Adapted from Eivissa · <a href="https://github.com/open-brick-atlas/ibiza-skyline">Open Brick Atlas</a> / uwarring82 · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. <a href="https://github.com/open-brick-atlas/ibiza-skyline/blob/2e28aeb967c5eed8ea95ee5ba8654bae76360a0b/LICENSES.md">Data sources and licences</a>.</p>
+    <p>Skyline surface heights produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.</p>
+  </details>
+</footer>
+</main>
+<script src="live-ibiza.js"></script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const map=$('map'), split=$('split');
+let data, step=0, x=24, y=60, position=50;
+const clamp=(v,lo,hi)=>Math.max(lo,Math.min(v,hi));
+const stops=[[128,96,70],[218,172,96],[255,243,202]];
+function colour(height){
+  const t=clamp(height/240,0,2), i=t<1?0:1;
+  return stops[i].map((v,c)=>Math.round(v+(stops[i+1][c]-v)*(t-i)));
+}
+
+// Average 2 × 2 land samples per display pixel. Skip sea when computing
+// differences so a cliff at the boundary never uses a false zero height.
+function drawGround(codes){
+  const canvas=$('ground'), ctx=canvas.getContext('2d'), w=canvas.width, h=canvas.height;
+  const z=new Float32Array(w*h), image=ctx.createImageData(w,h);
+  const palette=Array.from({length:481},(_,i)=>colour(i));
+  for(let j=0;j<h;j++)for(let i=0;i<w;i++){
+    const a=2*(j*4480+i), b=a+4480;
+    const count=!!codes[a]+!!codes[a+1]+!!codes[b]+!!codes[b+1];
+    if(!count)continue;
+    const k=j*w+i;
+    z[k]=((codes[a]+codes[a+1]+codes[b]+codes[b+1])/count-200)/2;
+    image.data[k*4+3]=255*count/4;
+  }
+  const pixels=image.data;
+  for(let k=0;k<z.length;k++){
+    const p=k*4;
+    if(!pixels[p+3])continue;
+    const v=z[k];
+    const dx=(pixels[p+7]?z[k+1]:v)-(pixels[p-1]?z[k-1]:v);
+    const dy=(pixels[p+4*w+3]?z[k+w]:v)-(pixels[p-4*w+3]?z[k-w]:v);
+    const light=1+.44*Math.tanh((dx+dy)/18);
+    const rgb=palette[clamp(Math.round(v),0,480)];
+    for(let c=0;c<3;c++)pixels[p+c]=rgb[c]*light;
+  }
+  ctx.putImageData(image,0,0);
+}
+
+function drawSurface(){
+  const ctx=$('surface').getContext('2d');
+  ctx.clearRect(0,0,1792,1408);
+  for(let row=0;row<88;row++)for(let col=0;col<112;col++){
+    if(!data.land[row][col])continue;
+    const v=step?Math.round(data.model[row][col]/step)*step:data.skyline[row][col];
+    ctx.fillStyle='rgb('+colour(v).join(',')+')';
+    ctx.fillRect(col*16,row*16,16,16);
+    ctx.strokeStyle='#271d161f';
+    ctx.strokeRect(col*16+.5,row*16+.5,15,15);
+  }
+}
+function drawLines(){
+  const ctx=$('lines').getContext('2d'), width=1792/map.clientWidth;
+  ctx.clearRect(0,0,1792,1408);
+  for(const [id,rings,colour] of [['previous',data.previous,'#ff9799'],['osm',data.outline,'#77e1ee']]){
+    if($(id).getAttribute('aria-pressed')!=='true')continue;
+    ctx.beginPath();
+    for(const ring of rings){
+      ring.forEach(([a,b],i)=>i?ctx.lineTo(16*a,16*b):ctx.moveTo(16*a,16*b));
+      ctx.closePath();
+    }
+    ctx.lineJoin='round';
+    ctx.setLineDash(id==='osm'?[]:[6*width,4*width]);
+    ctx.strokeStyle='#101926b5';ctx.lineWidth=2.8*width;ctx.stroke();
+    ctx.strokeStyle=colour;ctx.lineWidth=1.5*width;ctx.stroke();
+  }
+}
+function inspect(col,row){
+  x=col;y=row;
+  const target=$('target');
+  target.style.left=x/112*100+'%';target.style.top=y/88*100+'%';
+  const base=data.model[y][x], mean=data.ground[y][x], dsm=data.skyline[y][x];
+  const metres=v=>v==null?'—':v.toFixed(1)+' m';
+  const unit=step||160, n=Math.round(base/unit);
+  const peak=x===24&&y===60?'sa Talaia':x===8&&y===72?'Es Vedrà':'';
+  $('site').textContent=peak||(mean==null&&dsm==null?'Sea':'Selected cell');
+  $('cell').textContent='Col '+(x+1)+' · Row '+(y+1);
+  $('mean').textContent=metres(mean);
+  $('dsm').textContent=metres(dsm);
+  $('input').textContent=metres(base);
+  $('factor').textContent='Built at '+(160/unit)+'×';
+  $('built').textContent=base==null?'—':n+(n===1?' plate':' plates')+' · '+(n*unit)+' m';
+  $('adjustment').textContent=peak?'The highest 10 m sample is '+metres(data.stats.peaks.find(p=>p.name===peak).max10)+'. Skyline uses a published peak height instead of the cell mean.':
+    base==null?'This cell falls outside the Skyline land mask.':
+    dsm<0?'Skyline raises negative surface means to sea level.':'The model rounds the input to the nearest whole plate above sea level.';
+}
+
+function move(v){
+  position=clamp(v,0,100);
+  map.style.setProperty('--position',position+'%');
+  $('mode').hidden=position>85;
+  map.querySelector('.tag span').hidden=position<15;
+  split.setAttribute('aria-valuenow',Math.round(position));
+  split.setAttribute('aria-valuetext',Math.round(position)+'% Earth Twin');
+}
+function bind(){
+  const at=e=>{const r=map.getBoundingClientRect();return [(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height];};
+  split.onpointerdown=e=>{
+    split.setPointerCapture(e.pointerId);
+    move(100*at(e)[0]);
+  };
+  split.onpointermove=e=>{if(split.hasPointerCapture(e.pointerId))move(100*at(e)[0]);};
+  split.onkeydown=e=>{
+    const next={ArrowLeft:position-2,ArrowRight:position+2,ArrowDown:position-2,ArrowUp:position+2,Home:0,End:100}[e.key];
+    if(next!==undefined){e.preventDefault();move(next);}
+  };
+  function pick(e){
+    if(e.target!==map)return;
+    const [u,v]=at(e);
+    inspect(clamp(Math.floor(112*u),0,111),clamp(Math.floor(88*v),0,87));
+  }
+  let saved=[x,y];
+  function select(col,row){
+    saved=[col,row];
+    inspect(col,row);
+  }
+  map.onclick=e=>{
+    if(e.target!==map)return;
+    pick(e);saved=[x,y];
+  };
+  map.onkeydown=e=>{
+    if(e.target!==map)return;
+    const delta={ArrowDown:[0,1],ArrowUp:[0,-1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key];
+    if(delta){
+      e.preventDefault();
+      select(clamp(x+delta[0],0,111),clamp(y+delta[1],0,87));
+    }
+  };
+  map.onpointerleave=e=>{if(e.pointerType==='mouse')inspect(...saved);};
+  map.onpointermove=e=>{if(e.pointerType==='mouse'&&!e.buttons)pick(e);};
+  $('talaia').onclick=()=>select(24,60);
+  $('vedra').onclick=()=>select(8,72);
+  for(const button of document.querySelectorAll('[data-step]')){
+    button.onclick=()=>{
+      step=Number(button.dataset.step);
+      for(const b of document.querySelectorAll('[data-step]'))b.setAttribute('aria-pressed',String(b===button));
+      $('explain').textContent=step?'One plate represents '+step+' m. The model rounds each land cell to the nearest plate.':
+        'Mean surface height, including trees and buildings. Choose a height factor to see whole plates.';
+      $('mode').textContent='Skyline · '+(step?button.textContent:'400 m');
+      drawSurface();inspect(x,y);
+    };
+  }
+  for(const button of document.querySelectorAll('#coasts button')){
+    button.onclick=()=>{
+      button.setAttribute('aria-pressed',String(button.getAttribute('aria-pressed')!=='true'));
+      drawLines();
+    };
+  }
+  new ResizeObserver(drawLines).observe(map);
+}
+
+async function start(){
+  const [codes,grid]=await Promise.all([
+    LiveIbiza.load('./'),
+    fetch('comparison.json',{integrity:ibizaPack.hashes['comparison.json']}).then(r=>{if(!r.ok)throw Error('Missing reference');return r.json();})
+  ]);
+  if(codes.length!==4480*3520)throw Error('Unexpected relief size');
+  data=grid;
+  const s=data.stats, pct=v=>(v*100).toFixed(2)+'%';
+  $('overlap').textContent='Overlap with the main island’s OSM polygon is '+pct(s.iou10)+' at 10 m, '+pct(s.iou30)+' at 30 m, '+pct(s.iou400)+' at 400 m and '+pct(s.iouPrevious)+' for Natural Earth.';
+  $('error').textContent='Across '+s.count.toLocaleString('en')+' land cells the mean absolute difference between ground and surface means is '+s.mae.toFixed(1)+' m.';
+  const differences=['1','2.5','5'].map(f=>s.roundingMae[f].toFixed(1)+'\u00a0m');
+  $('builds').textContent='Compared with the ground means, the 1×, 2.5× and 5× builds differ by an average of '+differences[0]+', '+differences[1]+' and '+differences[2]+'.';
+  drawGround(codes);drawSurface();inspect(x,y);bind();
+  $('loading').hidden=true;
+  map.dataset.ready='true';
+}
+start().catch(error=>{
+  console.error(error);
+  $('loading').textContent='The Ibiza maps could not load. Check your connection and reload.';
+  const retry=document.createElement('button');
+  retry.textContent='Try again';retry.onclick=()=>location.reload();
+  $('loading').append(retry);
+});
+</script>
+</body>
+</html>

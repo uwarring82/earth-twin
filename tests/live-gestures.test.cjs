@@ -62,10 +62,10 @@ test('drag through the date line, pinch and pan, then lift one finger and contin
   assert.equal(c.moving,false);
 });
 
-test('a second pinch reaches the 128× limit without losing the point under its midpoint',()=>{
-  assert.equal(maxZoom,128);
+test('a close pinch reaches the 3072× limit without losing the point under its midpoint',()=>{
+  assert.equal(maxZoom,3072);
   const c=camera(), {send,under}=c;
-  c.zoom(15);
+  c.zoom(384);
   const anchor=under(30,18);
   send('pointerdown',1,20,18);
   send('pointerdown',2,40,18);
@@ -76,6 +76,19 @@ test('a second pinch reaches the 128× limit without losing the point under its 
   send('pointerup',1,-90,18);
   send('pointerup',2,150,18);
   assert.equal(c.moving,false);
+});
+
+test('wheel zoom and one-finger panning preserve an anchor across the date line at full zoom',()=>{
+  const c=camera({lat:39,lon:179.999,zoom:2048}), {send,under}=c;
+  const anchor=under(60,-40);
+  send('wheel',0,60,-40,{deltaMode:0,deltaY:-400});
+  assert.equal(c.view.zoom,maxZoom);
+  samePoint(anchor,under(60,-40));
+  send('pointerdown',1,60,-40);
+  send('pointermove',1,-100,80);
+  assert.ok(c.view.lon<0);
+  samePoint(anchor,under(-100,80));
+  send('pointerup',1,-100,80);
 });
 
 test('pinching out, extra contacts, pointer cancellation and external reset are stable',()=>{

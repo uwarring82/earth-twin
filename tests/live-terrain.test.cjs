@@ -8,7 +8,7 @@ const {decode,spacing,plan,locate,shade,atCentre,create}=require('../src/live-te
 test('close-up links accept signed degrees and bounded zoom only',()=>{
   assert.deepEqual(parseView('#live/-10.25/180/128'),{lat:-10.25,lon:-180,zoom:128});
   for(const s of ['#live','#live/0/0/Infinity','#live/90.1/1/1','#live/0/-181/1',
-    '#live/1/1/129','#live/1/2/0.8','#live/1/2/3/4','#solar'])assert.equal(parseView(s),null);
+    '#live/1/1/3073','#live/1/2/0.8','#live/1/2/3/4','#solar'])assert.equal(parseView(s),null);
 });
 
 test('Terrarium uses all three channels and rejects invalid tiles',()=>{

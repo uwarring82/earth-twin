@@ -8,13 +8,14 @@
   const terrain=LiveTerrain.create(request);
   const names=LiveLabels.create($('reliefNames'),EVIDENCE.liveNames);
   const archiveTitle=document.title;
-  let language, text, coords;
+  let language, text, coords, precise;
   function localize(){
     const lang=LiveLanguage.choose(navigator.languages?.length ? navigator.languages : [navigator.language]);
     if(lang!==language){
       language=lang;
       text=EVIDENCE.liveStrings[lang];
       coords=LiveLanguage.coordinates(lang);
+      precise=LiveLanguage.coordinates(lang,4);
       LiveLanguage.apply(door,lang,text);
       if(!$('liveMessage').hidden)message(sun?text.loadError:text.range);
     }
@@ -166,7 +167,7 @@
       updateCloud(null,1);
       $('liveDate').textContent=format($('liveTime').dateTime);
       for(const id of ['liveSun','liveCentre','liveHeight','liveRelief'])$(id).textContent='—';
-      $('liveScale').hidden=true;
+      $('liveScale').hidden=$('ibizaCredit').hidden=true;
       message(text.range);
       return;
     }
@@ -177,24 +178,29 @@
     updateCloud(field,weight);
     const base=radius();
     const patch=draw && terrain.update(view,base,canvas.clientWidth,canvas.clientHeight,moving);
-    const detailed=LiveTerrain.atCentre(patch,view);
+    const source=view.zoom>4 && LiveTerrain.centre(patch,view);
+    const local=source==='ign' || source==='osm';
+    $('ibizaCredit').hidden=!local;
     const scale=$('liveScale');
     scale.hidden=view.zoom<4;
     if(!scale.hidden){
       const R=base*view.zoom;
-      const km=[1000,500,200,100,50,20,10,5,2,1].find(d=>2*R*Math.sin(d/12742)<=108) || 1;
+      const km=[1000,500,200,100,50,20,10,5,2,1,.5,.2,.1,.05].find(d=>2*R*Math.sin(d/12742)<=108) || .05;
       scale.style.setProperty('--span',2*R*Math.sin(km/12742)+'px');
-      scale.textContent=(terrain.loading()?'… ':'')+view.zoom.toLocaleString(language,{maximumFractionDigits:1})+'× · '+km+' km';
+      scale.textContent=(terrain.loading()?'… ':'')+view.zoom.toLocaleString(language,{maximumFractionDigits:1})+'× · '+(km<1?Math.round(km*1000)+' m':km+' km');
     }
     if(details.open){
       $('liveDate').textContent=format($('liveTime').dateTime);
       $('liveSun').textContent=coords(sun);
-      $('liveCentre').textContent=coords(view);
-      const z=env.terrain.sample(view.lat,view.lon);
-      $('liveHeight').textContent=z===null?text.polar:z.toLocaleString(language)+' m';
-      $('liveRelief').textContent=detailed
-        ? 'Mapzen · z'+patch.z+' · ≈'+Math.round(LiveTerrain.spacing(patch.z,view.lat))+' m'
-        : 'ETOPO 2022'+(terrain.loading()?' …':'');
+      $('liveCentre').textContent=(view.zoom>=256?precise:coords)(view);
+      const z=local ? LiveIbiza.sample(patch.parts,view) : env.terrain.sample(view.lat,view.lon);
+      $('liveHeightLabel').textContent=local?text.ground:text.height;
+      $('liveHeight').textContent=local?(z===null?'—':'≈'+Math.round(z).toLocaleString(language)+' m')
+        : z===null?text.polar:z.toLocaleString(language)+' m';
+      const spacing=source && Math.round(LiveTerrain.spacing(patch.z,view.lat));
+      $('liveRelief').textContent=!source ? 'ETOPO 2022'+(terrain.loading()?' …':'')
+        : local ? (source==='ign'?'IGN · MDT05':'OSM · '+text.sea)+' · ≈'+Math.max(10,spacing)+' m'
+        : 'Mapzen · z'+patch.z+' · ≈'+spacing+' m';
     }
     if(!draw)return;
     if(!$('liveMessage').hidden)message('');
@@ -202,7 +208,7 @@
     showHint();
     names(view,radius(),sun,language);
     Object.assign(canvas.dataset,{lat:view.lat,lon:view.lon,zoom:view.zoom,cloudWeight:field?weight:0,
-      relief:detailed?'mapzen':'base',terrainLevel:detailed?patch.z:''});
+      relief:source||'base',terrainLevel:source?patch.z:''});
   }
 
   function tick(){
