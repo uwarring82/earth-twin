@@ -77,3 +77,19 @@ test('full zoom uses the local terrain without Mapzen and distinguishes coast fr
     assert.ok(!global.local && global.z<=12);
   }
 });
+
+test('zero-valued offshore tiles stay blue across the survey boundary while outlines load',()=>{
+  const view={lat:38.97,lon:1.417,zoom:320},box=plan(view,360,1280,800);
+  const ocean=new Float32Array(65536);
+  const result=shade(box,new Map(box.tiles.map(t=>[t.key,ocean])),parts);
+  assert.ok(result.needLand && !box.local.full);
+  const rgba=lon=>{
+    const xy=[];
+    require('../src/live-terrain.js').locate(box,.5+lon/360,Math.sin(view.lat*Math.PI/180),xy);
+    const k=4*(Math.floor(xy[0]*box.w)+Math.floor(xy[1]*box.h)*box.w);
+    return [...result.bytes.slice(k,k+4)];
+  };
+  assert.deepEqual(rgba(1.13),rgba(1.18));
+  assert.equal(rgba(1.13)[1],255);
+  assert.equal(rgba(view.lon)[1],0);
+});

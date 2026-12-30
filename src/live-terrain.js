@@ -160,14 +160,18 @@
         // The zero contour controls relief contrast only. Low elevations
         // on land must not be interpreted as a flooded coastal plain.
         low=Math.min(low,m);high=Math.max(high,m);
-        const local=survey?.[k],sea=local ? Number(local>1) : clamp((1-m)/2);
+        // The surrounding EU-DEM tiles can encode the open Mediterranean
+        // as a flat zero. Before the regional coast vector arrives, match
+        // this water to the inset. The four OSM masks always take priority.
+        const local=survey?.[k], flatSea=!!parts && !local && m===0;
+        const sea=local ? Number(local>1) : flatSea?1:clamp((1-m)/2);
         const level=clamp(m/(local?700:3600)), depth=clamp(-m/5800);
         const soften=local ? 2 : 36;
         const slope=(dx+dy)/Math.sqrt((.36*metres+soften)**2+2*(dx*dx+dy*dy));
         const gain=(.91+.25*level+sea*(.25-.48*depth))*(1+(.53-.13*sea)*slope);
         const edge=local>2 ? (local-3)/250 : 1;
         bytes[4*k]=255*edge*edge*(3-2*edge)*clamp(Math.min(i,j,w-1-i,h-1-j)/4);
-        bytes[4*k+1]=(local?local>1:m<0)?255:0;
+        bytes[4*k+1]=(local?local>1:flatSea || m<0)?255:0;
         bytes[4*k+2]=99+20*level-46*sea;
         bytes[4*k+3]=128*gain;
       }
