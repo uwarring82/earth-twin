@@ -5,6 +5,7 @@
   const door=$('entrance'), details=$('liveDetails');
   let canvas=$('earthNow');
   const weather=LiveWeather.create(request);
+  const terrain=LiveTerrain.create(request);
   const names=LiveLabels.create($('reliefNames'),EVIDENCE.liveNames);
   const archiveTitle=document.title;
   let language, text, coords;
@@ -159,11 +160,13 @@
     if(!visible())return;
     $('liveCloud').disabled=!sun;
     if(!sun){
+      terrain.cancel();
       names(view,radius(),null,language);
       showControls();
       updateCloud(null,1);
       $('liveDate').textContent=format($('liveTime').dateTime);
-      for(const id of ['liveSun','liveCentre','liveHeight'])$(id).textContent='—';
+      for(const id of ['liveSun','liveCentre','liveHeight','liveRelief'])$(id).textContent='—';
+      $('liveScale').hidden=true;
       message(text.range);
       return;
     }
@@ -172,19 +175,34 @@
     $('liveIn').disabled=view.zoom>=LiveGestures.maxZoom;
     $('liveOut').disabled=view.zoom<=1;
     updateCloud(field,weight);
+    const base=radius();
+    const patch=draw && terrain.update(view,base,canvas.clientWidth,canvas.clientHeight,moving);
+    const detailed=LiveTerrain.atCentre(patch,view);
+    const scale=$('liveScale');
+    scale.hidden=view.zoom<4;
+    if(!scale.hidden){
+      const R=base*view.zoom;
+      const km=[1000,500,200,100,50,20,10,5,2,1].find(d=>2*R*Math.sin(d/12742)<=108) || 1;
+      scale.style.setProperty('--span',2*R*Math.sin(km/12742)+'px');
+      scale.textContent=(terrain.loading()?'… ':'')+view.zoom.toLocaleString(language,{maximumFractionDigits:1})+'× · '+km+' km';
+    }
     if(details.open){
       $('liveDate').textContent=format($('liveTime').dateTime);
       $('liveSun').textContent=coords(sun);
       $('liveCentre').textContent=coords(view);
       const z=env.terrain.sample(view.lat,view.lon);
       $('liveHeight').textContent=z===null?text.polar:z.toLocaleString(language)+' m';
+      $('liveRelief').textContent=detailed
+        ? 'Mapzen · z'+patch.z+' · ≈'+Math.round(LiveTerrain.spacing(patch.z,view.lat))+' m'
+        : 'ETOPO 2022'+(terrain.loading()?' …':'');
     }
     if(!draw)return;
     if(!$('liveMessage').hidden)message('');
-    draw(view,radius(),sun,field,moving);
+    draw(view,base,sun,field,moving,patch);
     showHint();
     names(view,radius(),sun,language);
-    Object.assign(canvas.dataset,{lat:view.lat,lon:view.lon,zoom:view.zoom,cloudWeight:field?weight:0});
+    Object.assign(canvas.dataset,{lat:view.lat,lon:view.lon,zoom:view.zoom,cloudWeight:field?weight:0,
+      relief:detailed?'mapzen':'base',terrainLevel:detailed?patch.z:''});
   }
 
   function tick(){
@@ -210,6 +228,7 @@
       cancelAnimationFrame(frame);
       frame=0;
       weather.pause();
+      terrain.cancel();
       return;
     }
     tick();
@@ -258,7 +277,9 @@
     document.querySelectorAll('dialog[open]').forEach(d=>d.close());
     const bad=Links.isSun(location.hash)&&Links.parse(location.hash)===null;
     $('sunError').hidden=!bad;
-    let live=bad || !location.hash || location.hash==='#live';
+    const target=LiveGestures.parseView(location.hash);
+    if(target){gestures.cancel();view=target;}
+    let live=!!target || bad || !location.hash || location.hash==='#live';
     if(!live){
       door.hidden=true;
       $('observatory').hidden=false;

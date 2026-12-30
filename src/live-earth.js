@@ -36,7 +36,10 @@
   // marine night. The same transform appears in the Canvas fallback.
   const fragment=`#version 300 es
     precision highp float;
-    uniform sampler2D ground, weather;
+    uniform sampler2D ground, weather, terrain;
+    uniform vec4 patchBox;
+    uniform float detail;
+    uniform bool coast;
     uniform vec3 light, camera;
     uniform vec2 centre;
     uniform float radius, opacity;
@@ -46,9 +49,20 @@
       float r=length(p);
       if(r>1.+.5/radius){pixel=vec4(0.);return;}
       float z=sqrt(max(0.,1.-dot(p,p)));
+      float s=clamp(camera.x*p.y+camera.y*z,-1.,1.);
       vec2 uv=vec2(camera.z+atan(p.x,camera.x*z-camera.y*p.y)/6.28318530718,
-                   .5-asin(clamp(camera.x*p.y+camera.y*z,-1.,1.))/3.14159265359);
+                   .5-asin(s)/3.14159265359);
       vec4 texel=texture(ground,uv);
+      float blend=0.;
+      if(detail>0. && abs(s)<.99627208){
+        float du=uv.x-patchBox.x;
+        vec2 local=.5+vec2(du-floor(du+.5),.5-atanh(s)/6.28318530718-patchBox.y)*patchBox.zw;
+        vec4 high=texture(terrain,local);
+        if(!coast)high.g=texel.g;
+        blend=high.r*detail;
+        texel.gba=mix(texel.gba,high.gba,blend);
+        texel.r*=1.-blend;
+      }
       float cloud=texture(weather,uv).r*opacity;
       float mu=dot(light,vec3(p,z));
       float day=clamp(.5+mu*24.,0.,1.);
@@ -59,7 +73,7 @@
       float ink=(.44+.62*texel.b)*(1.-.77*ocean)*gain;
       float tone=lit*(mix(ink,1.14,cloud)+.24*rim);
       float sea=(1.-cloud)*ocean*lit*gain;
-      float night=(1.-day)*(1.+rim*.8)*(.68+.32*gain);
+      float night=(1.-day)*(1.+rim*.8)*mix(.68+.32*gain,(.45+1.4*gain)*(1.-.4*ocean),blend);
       float mist=(1.-day)*cloud;
       float city=pow(clamp((texel.r*255.-12.)/185.,0.,1.),.76)*(1.-day)*(1.-.75*cloud);
       vec3 rgb=tone*(vec3(221,231,249)+foil*vec3(40,-38,-153))
@@ -98,15 +112,28 @@
     gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,map.w,map.h,0,gl.RGBA,gl.UNSIGNED_BYTE,map.bytes);
     allocate(1,'weather');
     gl.texImage2D(gl.TEXTURE_2D,0,gl.R8,1,1,0,gl.RED,gl.UNSIGNED_BYTE,new Uint8Array(1));
+    allocate(2,'terrain');
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);
+    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,null);
     if(gl.getError()!==gl.NO_ERROR)throw Error('WebGL map upload failed');
     const loc=name=>gl.getUniformLocation(program,name);
     const centre=loc('centre'), camera=loc('camera'), sun=loc('light'), radius=loc('radius'), opacity=loc('opacity');
-    let previous=null;
-    return (w,h,R,view,light,weather,weight)=>{
+    const box=loc('patchBox'), detail=loc('detail'), coast=loc('coast');
+    let previous=null, patch=null;
+    return (w,h,R,view,light,weather,weight,terrain,amount)=>{
       if(weather && weather!==previous){
+        gl.activeTexture(gl.TEXTURE1);
         gl.texImage2D(gl.TEXTURE_2D,0,gl.R8,weather.width,weather.height,0,gl.RED,gl.UNSIGNED_BYTE,weather.data);
         previous=weather;
       }
+      if(terrain && terrain!==patch){
+        gl.activeTexture(gl.TEXTURE2);
+        gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,terrain.w,terrain.h,0,gl.RGBA,gl.UNSIGNED_BYTE,terrain.bytes);
+        gl.uniform4f(box,terrain.u,terrain.v,terrain.sx,terrain.sy);
+        gl.uniform1i(coast,terrain.coast?1:0);
+        patch=terrain;
+      }
+      gl.uniform1f(detail,terrain?amount:0);
       gl.viewport(0,0,w,h);
       gl.uniform2f(centre,w/2,h/2);
       gl.uniform1f(radius,R);
@@ -134,16 +161,25 @@
   // CPU reference and fallback. Use a smaller backing store while moving.
   function software(ctx,map){
     const {w:W,h:H,bytes}=map;
-    const texel=new Float64Array(4);
-    return (w,h,R,view,light,weather,weight)=>{
+    const texel=new Float64Array(4), high=new Float64Array(4), local=new Float64Array(2);
+    return (w,h,R,view,light,weather,weight,terrain,amount)=>{
       const image=ctx.createImageData(w,h), out=image.data;
       for(let j=0;j<h;j++){
         const y=(h/2-j-.5)/R, half=R*Math.sqrt(Math.max(0,1-y*y));
         for(let i=Math.max(0,Math.ceil(w/2-half-.5));i<Math.min(w,w/2+half-.5);i++){
           const x=(i+.5-w/2)/R, z=Math.sqrt(Math.max(0,1-x*x-y*y));
           const u=(1.5+view.lon/360+Math.atan2(x,view.c*z-view.s*y)/(Math.PI*2))%1;
-          const v=.5-Math.asin(Math.max(-1,Math.min(1,view.c*y+view.s*z)))/Math.PI;
+          const s=Math.max(-1,Math.min(1,view.c*y+view.s*z));
+          const v=.5-Math.asin(s)/Math.PI;
           sample(bytes,W,H,u,v,texel);
+          let blend=0;
+          if(terrain && LiveTerrain.locate(terrain,u,s,local)){
+            sample(terrain.bytes,terrain.w,terrain.h,local[0],local[1],high);
+            if(!terrain.coast)high[1]=texel[1];
+            blend=amount*high[0]/255;
+            texel[0]*=1-blend;
+            for(let k=1;k<4;k++)texel[k]+=(high[k]-texel[k])*blend;
+          }
           const p=(j*w+i)*4;
           const cloud=weather && weight ? weight*weather.data[(u*weather.width|0)+weather.width*Math.min(weather.height-1,v*weather.height|0)]/255 : 0;
           const mu=light.x*x+light.y*y+light.z*z;
@@ -151,7 +187,8 @@
           const foil=unit(.51+.84*x-.30*y), rim=(1-z)**5, gain=texel[3]/128;
           const ocean=texel[1]/255, ink=(.44+.62*texel[2]/255)*(1-.77*ocean)*gain;
           const tone=lit*((1-cloud)*ink+1.14*cloud+.24*rim), sea=(1-cloud)*ocean*lit*gain;
-          const night=(1-day)*(1+.8*rim)*(.68+.32*gain), mist=(1-day)*cloud;
+          const night=(1-day)*(1+.8*rim)*((1-blend)*(.68+.32*gain)+blend*(.45+1.4*gain)*(1-.4*ocean));
+          const mist=(1-day)*cloud;
           const city=unit((texel[0]-12)/185)**.76*(1-day)*(1-.75*cloud);
           out[p]=tone*(221+40*foil)+sea*2+night*3+mist*24+city*340;
           out[p+1]=tone*(231-38*foil)+sea*28+night*17+mist*37+city*246;
@@ -168,7 +205,7 @@
     let draw=gl ? gpu(gl,map) : software(canvas.getContext('2d'),map);
     canvas.addEventListener('webglcontextlost',event=>event.preventDefault());
     canvas.addEventListener('webglcontextrestored',()=>{draw=gpu(gl,map);redraw();});
-    return (view,radius,sun,weather,moving)=>{
+    return (view,radius,sun,weather,moving,terrain)=>{
       const width=canvas.clientWidth,height=canvas.clientHeight;
       if(!width||!height||gl?.isContextLost())return;
       const maxPixels=gl ? 4600000 : moving ? 140000 : 1150000;
@@ -177,7 +214,8 @@
       if(canvas.width!==w)canvas.width=w;
       if(canvas.height!==h)canvas.height=h;
       const camera=Projection.basis(view.lat,view.lon);
-      draw(w,h,radius*scale*view.zoom,camera,camera.project(sun),weather,cloudWeight(view.zoom));
+      draw(w,h,radius*scale*view.zoom,camera,camera.project(sun),weather,cloudWeight(view.zoom),
+        terrain,unit((view.zoom-3)/5));
     };
   }
   globalThis.LiveEarth={opening,cloudWeight,material,renderer};

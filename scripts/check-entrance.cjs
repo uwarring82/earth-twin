@@ -94,6 +94,29 @@ async function check(browser){
   page.setDefaultTimeout(10000);
   const errors=[], maps=[];
   page.on('pageerror',error=>errors.push(error.message));
+  await page.route('https://**/*',route=>route.abort());
+  // Hold a periodic ridge field until the same camera has painted the
+  // bundled globe. Terrarium stores metres + 32768 across the RGB bytes.
+  const tile=Buffer.from(await page.evaluate(()=>{
+    const c=document.createElement('canvas');
+    c.width=c.height=256;
+    const ctx=c.getContext('2d'), image=ctx.createImageData(256,256);
+    for(let y=0;y<256;y++)for(let x=0;x<256;x++){
+      const code=32768+1200+Math.round(900*Math.sin((x+y)*Math.PI/16));
+      image.data.set([code>>8,code&255,0,255],4*(256*y+x));
+    }
+    ctx.putImageData(image,0,0);
+    return c.toDataURL().split(',')[1];
+  }),'base64');
+  const tiles=[], tileRoot='https://s3.amazonaws.com/elevation-tiles-prod/terrarium/';
+  let releaseTiles, offline=false;
+  const pending=new Promise(resolve=>{releaseTiles=resolve;});
+  await page.route(tileRoot+'**',async route=>{
+    tiles.push(route.request().url().slice(tileRoot.length));
+    if(offline)return route.abort('internetdisconnected');
+    await pending;
+    return route.fulfill({headers:{'Access-Control-Allow-Origin':'*'},contentType:'image/png',body:tile});
+  });
   // Uniform bright infrared fixture, with an independent composite clock.
   const scan='2026-12-31T21:00:00Z';
   const png=Buffer.from(await page.evaluate(()=>{
@@ -171,6 +194,7 @@ async function check(browser){
   await reveal();
   assert.ok(await hint.isHidden());
   await controls(false);
+  assert.deepEqual(tiles,[],'the opening globe must not fetch terrain tiles');
   assert.ok(await hint.isHidden(),'hint must not return when controls hide');
   const [shown,hidden]=await changes();
   assert.ok(shown-firstTap>=300,'Opening controls must wait for a potential double tap');
@@ -225,17 +249,26 @@ async function check(browser){
   assert.deepEqual(await changes(),before);
   await globe.press('Home');
   await zoom(1);
-  // From the fixed midnight view a close-up spans the Mariana Trench.
-  for(let i=0;i<6;i++)await globe.press('+');
-  await zoom(6);
-  assert.ok(await page.locator('#liveIn').isDisabled());
+  // At the fixed midnight view the trench is visible before a deeper zoom.
+  for(let i=0;i<4;i++)await globe.press('+');
+  await zoom(1.5**4);
   await page.waitForFunction(()=>[...document.querySelectorAll('#reliefNames span')]
     .some(el=>el.textContent==='Mariana Trench' && Number(getComputedStyle(el).opacity)>.1));
+  for(let i=4;i<13;i++)await globe.press('+');
+  await zoom(128);
+  assert.ok(await page.locator('#liveIn').isDisabled());
+  assert.equal(await globe.getAttribute('data-relief'),'base');
+  const coarse=await centre();
+  releaseTiles();
+  await page.waitForFunction(()=>document.querySelector('#earthNow').dataset.relief==='mapzen');
+  assert.ok(tiles.length && tiles.every(t=>/^\d+\/\d+\/\d+\.png$/.test(t)));
+  assert.ok(!(await centre()).equals(coarse),'terrain must change the rendered pixels at fixed zoom and UTC');
   assert.deepEqual(await changes(),before);
   await globe.press('Enter');
   await controls(true);
   await page.locator('#liveCloud').tap();
   await zoom(1);
+  assert.equal(await globe.getAttribute('data-relief'),'base');
   await page.waitForFunction(()=>[...document.querySelectorAll('#reliefNames span')]
     .every(el=>Number(getComputedStyle(el).opacity)===0));
   await page.keyboard.press('Escape');
@@ -320,6 +353,21 @@ async function check(browser){
   await hint.waitFor({state:'visible'});
   await page.keyboard.press('Shift');
   assert.ok(await hint.isHidden(),'a key without a control action dismisses the hint');
+  // A fresh document has no cached relief. Even with failed terrain
+  // requests, the globe stays navigable and the retry screen stays hidden.
+  offline=true;
+  const failedTile=page.waitForEvent('requestfailed',req=>req.url().startsWith(tileRoot));
+  await globe.evaluate(el=>{
+    for(let i=0;i<13;i++)el.dispatchEvent(new KeyboardEvent('keydown',{key:'+'}));
+  });
+  await zoom(128);
+  await failedTile;
+  assert.equal(await globe.getAttribute('data-relief'),'base');
+  assert.ok(await globe.isVisible() && await page.locator('#liveMessage').isHidden());
+  await globe.press('Home');
+  // The held IR scan has already expired. Home must leave cloud weight at zero.
+  await page.waitForFunction(()=>document.querySelector('#earthNow').dataset.zoom==='1');
+  assert.equal(await globe.getAttribute('data-cloud-weight'),'0');
   // Fail the real decoder once, then hold the explicit retry in flight.
   // This exercises both the entrance gate and the shared decodedEarth cache.
   await page.addInitScript(()=>{
@@ -364,7 +412,7 @@ async function check(browser){
   assert.ok(await page.locator('#sunError').isVisible(),'map recovery retains invalid-time notice');
   assert.ok(await message.isHidden());
   assert.deepEqual(errors,[]);
-  console.log('Live entrance, controls, UTC rollover, clouds, touch, keyboard, labels and archive routes passed.');
+  console.log('Live entrance, controls, UTC rollover, clouds, terrain, touch, keyboard, labels and archive routes passed.');
 }
 
 (async()=>{

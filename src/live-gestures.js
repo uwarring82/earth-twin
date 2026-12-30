@@ -2,8 +2,14 @@
 (function(){
   'use strict';
   const rad=Math.PI/180, clamp=(n,lo,hi)=>Math.max(lo,Math.min(hi,n));
-  const maxZoom=6;
+  const maxZoom=128;
   const magnify=n=>clamp(n,1,maxZoom);
+  function parseView(hash){
+    if(!/^#live\/-?\d+(?:\.\d+)?\/-?\d+(?:\.\d+)?\/\d+(?:\.\d+)?$/.test(hash))return null;
+    const [,lat,lon,zoom]=hash.split('/').map(Number);
+    if(Math.abs(lat)>90 || Math.abs(lon)>180 || zoom<1 || zoom>maxZoom)return null;
+    return {lat,lon:Projection.wrap(lon),zoom};
+  }
   const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 
   function move(view,from,to,zoom,radius){
@@ -144,6 +150,6 @@
     });
     return {zoom,cancel};
   }
-  globalThis.LiveGestures={attach,maxZoom};
+  globalThis.LiveGestures={attach,maxZoom,parseView};
   if(typeof module!=='undefined')module.exports=globalThis.LiveGestures;
 })();

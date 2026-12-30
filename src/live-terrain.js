@@ -1,0 +1,234 @@
+// Display-only detail for the entrance. Coordinates are normalized XYZ
+// Web Mercator with y increasing southward. See docs/entrance.md.
+(function(){
+  'use strict';
+  const size=256, tau=2*Math.PI, rad=Math.PI/180;
+  const mercator=s=>.5-Math.atanh(s)/tau;
+  const spacing=(z,lat)=>40075016.686*Math.cos(lat*rad)/(size*2**z);
+  const clamp=x=>Math.max(0,Math.min(1,x));
+
+  function plan(view,radius,width,height){
+    if(view.zoom<4 || !(radius>0 && width>0 && height>0) || Math.abs(view.lat)>=85.05112878)return null;
+    const R=radius*view.zoom, x=width/(2*R), y=height/(2*R);
+    const a=view.lat*rad, s=Math.sin(a), c=Math.cos(a);
+    const near=Math.sqrt(1-x*x-y*y), far=Math.sqrt(1-y*y);
+    // When the view reaches across a pole, a single local Mercator
+    // rectangle cannot cover it. Leave that view on the global map.
+    if(!(c*near>Math.abs(s)*y))return null;
+    const half=Math.atan2(x,c*near-Math.abs(s)*y)/tau, u=.5+view.lon/360;
+    const top=clamp(mercator(Math.min(1,c*y+Math.max(s*near,s*far))));
+    const bottom=clamp(mercator(Math.max(-1,-c*y+Math.min(s*near,s*far))));
+    // Keep an unwrapped x origin even across ±180°. Budget by projected
+    // footprint, including a small border for gradients and filtering.
+    for(let z=11;z>=4;z--){
+      const n=2**z, pad=4/size;
+      const left=Math.floor((u-half)*n-pad), right=Math.ceil((u+half)*n+pad);
+      const north=Math.max(0,Math.floor(top*n-pad)), south=Math.min(n,Math.ceil(bottom*n+pad));
+      const cols=right-left, rows=south-north;
+      if(cols*rows>30 || cols>8 || rows>8)continue;
+      const tiles=[];
+      for(let j=north;j<south;j++)for(let i=left;i<right;i++){
+        const key=z+'/'+((i+n)%n)+'/'+j;
+        tiles.push({key,x:(i-left)*size,y:(j-north)*size,
+          distance:Math.hypot(i+.5-u*n,j+.5-mercator(s)*n)});
+      }
+      tiles.sort((a,b)=>a.distance-b.distance);
+      return {id:[z,left,north,cols,rows].join('/'),z,w:cols*size,h:rows*size,
+        u:(left+cols/2)/n,v:(north+rows/2)/n,sx:n/cols,sy:n/rows,tiles};
+    }
+    return null;
+  }
+
+  function decode(rgba){
+    if(rgba.length!==size*size*4)throw Error('Unexpected terrain size');
+    const heights=new Float32Array(size*size);
+    for(let i=0,k=0;i<heights.length;i++,k+=4){
+      const h=256*rgba[k]+rgba[k+1]+rgba[k+2]/256-32768;
+      if(rgba[k+3]!==255 || !(h>=-12000 && h<=10000))throw Error('Invalid terrain sample');
+      heights[i]=h;
+    }
+    return heights;
+  }
+
+  async function load(key,signal){
+    const res=await fetch('https://s3.amazonaws.com/elevation-tiles-prod/terrarium/'+key+'.png',
+      {signal,credentials:'omit',referrerPolicy:'no-referrer'});
+    if(!res.ok || res.headers.get('content-type')?.split(';')[0]!=='image/png')throw Error('Terrain unavailable');
+    const bitmap=await createImageBitmap(await res.blob(),{colorSpaceConversion:'none'});
+    try{
+      if(bitmap.width!==size || bitmap.height!==size)throw Error('Unexpected terrain dimensions');
+      const surface=document.createElement('canvas');
+      surface.width=surface.height=size;
+      const ctx=surface.getContext('2d',{willReadFrequently:true});
+      ctx.drawImage(bitmap,0,0);
+      const heights=decode(ctx.getImageData(0,0,size,size).data);
+      surface.width=surface.height=0;
+      return heights;
+    }finally{bitmap.close();}
+  }
+
+  // The pinned Natural Earth topology has one MultiPolygon, with only
+  // forward arcs. Reset the delta accumulator at the start of each arc.
+  async function coast(){
+    const request=new AbortController(), timer=setTimeout(()=>request.abort(),15000);
+    try{
+      const response=await fetch('https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/land-10m.json',{
+        signal:request.signal,credentials:'omit',referrerPolicy:'no-referrer',
+        integrity:'sha256-m59YRwnBGdY/ut9ITOQlJgSXaXtxZr56L+Ng6MCxcag='
+      });
+      if(!response.ok)throw Error('Land outlines unavailable');
+      const {objects,arcs,transform:{scale,translate}}=await response.json();
+      const path=new Path2D();
+      for(const polygon of objects.land.geometries[0].arcs)for(const ring of polygon){
+        let start=true;
+        for(const index of ring){
+          let x=0,y=0;
+          for(const [dx,dy] of arcs[index]){
+            x+=dx;y+=dy;
+            const u=.5+(x*scale[0]+translate[0])/360;
+            const v=mercator(Math.sin((y*scale[1]+translate[1])*rad));
+            if(start)path.moveTo(u,v);
+            else path.lineTo(u,v);
+            start=false;
+          }
+        }
+        path.closePath();
+      }
+      return path;
+    }finally{clearTimeout(timer);}
+  }
+
+  function tint(box,path){
+    const {w,h,sx,sy,u,v}=box, surface=document.createElement('canvas');
+    surface.width=w;surface.height=h;
+    const ctx=surface.getContext('2d',{willReadFrequently:true});
+    for(let wrap=Math.floor(u-.5/sx);wrap<=Math.floor(u+.5/sx);wrap++){
+      ctx.setTransform(w*sx,0,0,h*sy,w*(.5+(wrap-u)*sx),h*(.5-v*sy));
+      ctx.fill(path,'evenodd');
+    }
+    const mask=ctx.getImageData(0,0,w,h).data;
+    surface.width=surface.height=0;
+    for(let k=0;k<mask.length;k+=4)box.bytes[k+1]=255-mask[k+3];
+    return {...box,coast:true};
+  }
+
+  // Join heights before calculating gradients so a ridge crossing a tile
+  // boundary has the same neighbours on either side. Gaps retain the base.
+  function shade(box,tiles){
+    const {w,h,z}=box, grid=new Float32Array(w*h).fill(NaN);
+    let count=0;
+    for(const {key,x,y} of box.tiles){
+      const tile=tiles.get(key);
+      if(!tile)continue;
+      count++;
+      for(let j=0;j<size;j++)grid.set(tile.subarray(j*size,(j+1)*size),(j+y)*w+x);
+    }
+    if(!count)return null;
+    const bytes=new Uint8ClampedArray(4*w*h);
+    let low=Infinity, high=-Infinity;
+    for(let j=1;j<h-1;j++){
+      const v=box.v+((j+.5)/h-.5)/box.sy;
+      const metres=spacing(z,0)/Math.cosh(tau*(.5-v));
+      for(let i=1;i<w-1;i++){
+        const k=j*w+i, m=grid[k];
+        const dx=grid[k+1]-grid[k-1], dy=grid[k+w]-grid[k-w];
+        if(!Number.isFinite(m+dx+dy))continue;
+        // A northwest cartographic light, independent of solar illumination.
+        // The zero contour controls relief contrast only. Low elevations
+        // on land must not be interpreted as a flooded coastal plain.
+        low=Math.min(low,m);high=Math.max(high,m);
+        const sea=clamp((1-m)/2), level=clamp(m/3600), depth=clamp(-m/5800);
+        const slope=(dx+dy)/Math.sqrt((.36*metres+36)**2+2*(dx*dx+dy*dy));
+        const gain=(.91+.25*level+sea*(.25-.48*depth))*(1+(.53-.13*sea)*slope);
+        bytes[4*k]=255*clamp(Math.min(i,j,w-1-i,h-1-j)/4);
+        bytes[4*k+1]=m<0?255:0;
+        bytes[4*k+2]=99+20*level-46*sea;
+        bytes[4*k+3]=128*gain;
+      }
+    }
+    return {...box,bytes,partial:count!==box.tiles.length,coast:low>50 || high< -300};
+  }
+
+  function create(redraw,fetchTile=load,fetchCoast=coast){
+    const cache=new Map();
+    let pending, current, timer, target, retryAt=0, land;
+    function cancel(){
+      clearTimeout(timer);
+      pending?.abort();
+      pending=null;
+      target=null;
+    }
+    function show(box){
+      current=shade(box,cache);
+      if(current && !current.coast){
+        // One independent download per visit, only near sea level. Keep
+        // the bundled ocean tint until the checked outlines are available.
+        land??=fetchCoast().catch(()=>null);
+        const patch=current;
+        land.then(path=>{
+          if(path && current===patch){current=tint(patch,path);redraw();}
+        });
+      }
+      redraw();
+    }
+    async function acquire(box){
+      const request=pending=new AbortController();
+      const timeout=setTimeout(()=>request.abort(),15000);
+      // On a slow connection expose the centre before waiting for the
+      // outer tiles. Limit the expensive shading pass to two per view.
+      const preview=setTimeout(()=>{
+        if(pending===request && !current && cache.has(box.tiles[0].key))show(box);
+      },1800);
+      const queue=box.tiles.slice();
+      async function worker(){
+        while(queue.length && !request.signal.aborted){
+          const {key}=queue.shift();
+          let tile=cache.get(key);
+          if(!tile){
+            try{tile=await fetchTile(key,request.signal);}
+            catch{continue;}
+            if(request.signal.aborted)return;
+          }
+          cache.delete(key);
+          cache.set(key,tile);
+          if(cache.size>48)cache.delete(cache.keys().next().value);
+        }
+      }
+      await Promise.all(Array.from({length:5},worker));
+      clearTimeout(timeout);
+      clearTimeout(preview);
+      if(pending!==request)return;
+      pending=null;
+      show(box);
+      if(!current || current.partial)retryAt=Date.now()+60000;
+    }
+    function update(view,radius,w,h,moving){
+      if(view.zoom<4){cancel();current=null;return null;}
+      if(moving){cancel();return current;}
+      const box=plan(view,radius,w,h);
+      if(!box){cancel();current=null;return null;}
+      if(target===box.id && (!retryAt || Date.now()<retryAt))return current;
+      cancel();
+      target=box.id;
+      retryAt=0;
+      if(current?.id!==box.id || current.partial)timer=setTimeout(()=>acquire(box),180);
+      return current;
+    }
+    return {update,cancel,loading:()=>!!target && !retryAt && (target!==current?.id || current.partial)};
+  }
+
+  // Inverse mapping shared by the Canvas path and the centre readout.
+  function locate(box,u,s,out){
+    const du=u-box.u;
+    out[0]=.5+(du-Math.round(du))*box.sx;
+    out[1]=.5+(mercator(s)-box.v)*box.sy;
+    return out[0]>=0 && out[0]<1 && out[1]>=0 && out[1]<1;
+  }
+  function atCentre(box,view){
+    const p=[];
+    if(!box || !locate(box,.5+view.lon/360,Math.sin(view.lat*rad),p))return false;
+    return box.bytes[4*(Math.floor(p[0]*box.w)+box.w*Math.floor(p[1]*box.h))]>0;
+  }
+  globalThis.LiveTerrain={create,locate,atCentre,spacing};
+  if(typeof module!=='undefined')module.exports={...globalThis.LiveTerrain,plan,decode,shade};
+})();

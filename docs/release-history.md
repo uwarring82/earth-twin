@@ -1,5 +1,14 @@
 # Earth Twin release history
 
+## 0.9.0 · Regional relief · 30 December 2026
+
+[Earth-Twin-0.9.0.zip](https://uwarring82.github.io/earth-twin/Earth-Twin-0.9.0.zip)
+adds local terrain shading, a centre scale and direct links to close-ups
+on the [entrance globe](entrance.md). The optional online tiles and land
+outlines are separate from the archived [research data](../data/catalogue.json).
+The [publication workflow](../.github/workflows/check.yml) retains the
+[0.8.0 snapshot](https://github.com/uwarring82/earth-twin/tree/158582e7c4e41b843ad7cf3d6fc298f0a24a03b7).
+
 ## 0.8.0 · Point Nemo · 23 December 2026
 
 Use [Earth-Twin-0.8.0.zip](https://uwarring82.github.io/earth-twin/Earth-Twin-0.8.0.zip)

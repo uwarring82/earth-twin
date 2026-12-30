@@ -6,6 +6,7 @@
   <div id="liveMessage" hidden><span id="liveError" role="status"></span><br><button id="liveRetry" data-copy="retry" hidden></button></div>
   <div class="liveTop">
     <div class="liveClock"><time id="liveTime" aria-live="off"></time> UTC</div>
+    <div id="liveScale" hidden></div>
     <div class="liveIdentity">
       <h1>Earth <em>Twin</em></h1>
       <button id="liveInfo" data-label="info" title="" aria-haspopup="dialog">
@@ -34,6 +35,7 @@
       <dt data-copy="utc"></dt><dd id="liveDate"></dd>
       <dt data-copy="sun"></dt><dd id="liveSun"></dd>
       <dt data-copy="centre"></dt><dd id="liveCentre"></dd>
+      <dt data-copy="grid"></dt><dd id="liveRelief"></dd>
       <dt data-copy="height"></dt><dd id="liveHeight"></dd>
     </dl>
     <p data-copy="labels"></p>
@@ -44,6 +46,14 @@
     <h3 data-copy="gold"></h3>
     <p data-copy="scheme"><a data-link="phases" href="https://uwarring82.github.io/earth-phases/live.html" target="_blank" rel="noopener">Earth Phases</a></p>
     <p data-copy="terrain"><a data-link="relief" href="https://doi.org/10.25921/fd45-gt74" target="_blank" rel="noopener">NOAA ETOPO 2022</a></p>
+    <p data-copy="detail"><a data-link="tiles" href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">Mapzen Terrain Tiles</a> <a data-link="land" href="https://github.com/topojson/world-atlas" target="_blank" rel="noopener">Natural Earth · World Atlas</a></p>
+    <details lang="en"><summary>Mapzen · <a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md" target="_blank" rel="noopener">Terrain credits</a></summary>
+      <p>ArcticDEM terrain data DEMs were created from DigitalGlobe, Inc., imagery and funded under National Science Foundation awards 1043681, 1559691, and 1542736.</p>
+      <p>Australia © Commonwealth of Australia (Geoscience Australia) 2017. Austria © offene Daten Österreichs – Digitales Geländemodell (DGM) Österreich. Canada contains information licensed under the Open Government Licence – Canada.</p>
+      <p>Europe terrain data produced using Copernicus data and information funded by the European Union – EU-DEM layers. Global ETOPO1 terrain data from the U.S. National Oceanic and Atmospheric Administration.</p>
+      <p>Mexico INEGI, Continental relief, 2016. New Zealand Copyright 2011 Crown copyright © Land Information New Zealand and the New Zealand Government (All rights reserved). Norway © Kartverket. United Kingdom © Environment Agency copyright and/or database right 2015. All rights reserved.</p>
+      <p>United States 3DEP (formerly NED) and global GMTED2010 and SRTM terrain data courtesy of the U.S. Geological Survey.</p>
+    </details>
     <p data-copy="maps"><a data-link="scope" href="https://www.solarsystemscope.com/textures/" target="_blank" rel="noopener">Solar System Scope / INOVE</a> <a data-link="license" href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></p>
     <p lang="en"><a href="https://www.naturalearthdata.com/downloads/10m-physical-vectors/10m-physical-labels/" target="_blank" rel="noopener">Natural Earth Physical Labels</a> · IHO-IOC GEBCO Gazetteer of Undersea Feature Names, <a href="https://www.gebco.net/data-products/undersea-feature-names" target="_blank" rel="noopener">www.gebco.net</a></p>
     <details><summary data-copy="licence"></summary><pre lang="en">MIT License

@@ -1,12 +1,14 @@
-# Earth Twin 0.8.0 · Point Nemo
+# Earth Twin 0.9.0 · Regional relief
 
-**[Live globe](https://uwarring82.github.io/earth-twin/)** · **[Point Nemo](https://uwarring82.github.io/earth-twin/#place/point-nemo/horizon)** · **[Earth Twin Explorer](https://uwarring82.github.io/earth-twin/#solar)** · **[Four-hour replication](https://uwarring82.github.io/earth-twin/#replication)** · **[Compare three cloud forecasts](https://uwarring82.github.io/earth-twin/#spatial)** · [Research package](https://uwarring82.github.io/earth-twin/Earth-Twin-0.8.0.zip) · [Build revision](https://uwarring82.github.io/earth-twin/revision.txt) · [File checksums](https://uwarring82.github.io/earth-twin/SHA256SUMS)
+**[Live globe](https://uwarring82.github.io/earth-twin/)** · **[Point Nemo](https://uwarring82.github.io/earth-twin/#place/point-nemo/horizon)** · **[Earth Twin Explorer](https://uwarring82.github.io/earth-twin/#solar)** · **[Four-hour replication](https://uwarring82.github.io/earth-twin/#replication)** · **[Compare three cloud forecasts](https://uwarring82.github.io/earth-twin/#spatial)** · [Research package](https://uwarring82.github.io/earth-twin/Earth-Twin-0.9.0.zip) · [Build revision](https://uwarring82.github.io/earth-twin/revision.txt) · [File checksums](https://uwarring82.github.io/earth-twin/SHA256SUMS)
 
 ## Live globe
 
 [Open the live globe](https://uwarring82.github.io/earth-twin/), tap once and choose **Explorer**. Select **Earth Twin** in the Explorer header to return to the globe. Links to individual studies open them directly.
 
-The entrance opens on Earth and a UTC clock in **III · Gold on graphite** from Earth Phases. Drag to turn Earth. Pinch or double tap to zoom up to 6×. Clouds fade away between 1.3× and 3×. At close range, up to two faint names identify geological features.
+The entrance opens on Earth and a UTC clock in **III · Gold on graphite** from Earth Phases. Drag to turn Earth. Pinch or double tap to zoom up to 128×. Clouds fade away between 1.3× and 3×. At close range, up to two faint names identify geological features.
+
+Try [Freiburg and the Upper Rhine at 128×](https://uwarring82.github.io/earth-twin/#live/47.99/7.85/128) or [the Alps at 64×](https://uwarring82.github.io/earth-twin/#live/46.5/10/64). From 4×, pause to load finer relief. Tap for a scale bar, then open the information panel for the grid spacing at the centre. [Mapzen terrain tiles](https://registry.opendata.aws/terrain-tiles/) and Natural Earth coastlines require a connection. Detail varies by region and remains coarser over most of the ocean. The bundled relief works offline.
 
 The [catalogue](data/live-names.json) includes 51 features on land and 42 undersea. Labels, controls and globe details automatically use the first supported browser language from English, German, French, Spanish and Simplified Chinese. English is the fallback. The research explorer remains in English.
 
@@ -127,11 +129,11 @@ The check replays the cloud forecasts and scores in JavaScript and Python, repro
 
 The [regional handoff](docs/field-handoff.md) links the acquisition runs, remaining source checks and replay commands. The [manual acquisition workflow](.github/workflows/acquire.yml) downloads fresh copies of the 2024 records, static terrain and reference coast. It checks them against the frozen data before offering an artifact. It never issues a new prediction or requests target measurements. The packaged research views and routine tests require no network data access.
 
-The earlier [0.5.0 spatial motion](https://uwarring82.github.io/earth-twin/Earth-Twin-0.5.0.zip), [0.6.0 four-hour replication](https://uwarring82.github.io/earth-twin/Earth-Twin-0.6.0.zip) and [0.7.0 live globe](https://uwarring82.github.io/earth-twin/Earth-Twin-0.7.0.zip) packages remain available. The [release history](docs/release-history.md) identifies the original 0.7.0 snapshot and two later builds that shared its filename.
+The earlier [0.5.0 spatial motion](https://uwarring82.github.io/earth-twin/Earth-Twin-0.5.0.zip), [0.6.0 four-hour replication](https://uwarring82.github.io/earth-twin/Earth-Twin-0.6.0.zip), [0.7.0 live globe](https://uwarring82.github.io/earth-twin/Earth-Twin-0.7.0.zip) and [0.8.0 Point Nemo](https://uwarring82.github.io/earth-twin/Earth-Twin-0.8.0.zip) packages remain available. The [release history](docs/release-history.md) identifies the original 0.7.0 snapshot and two later builds that shared its filename.
 
 ## Reuse and citation
 
-For an internal reference use **Earth Twin contributors (2026), Earth Twin 0.8.0, Point Nemo, research snapshot, 23 December 2026**. Cite the source data separately. No public licence for original code or notes has been assigned. No project DOI has been minted. No endorsement is implied.
+For an internal reference use **Earth Twin contributors (2026), Earth Twin 0.9.0, Regional relief, research snapshot, 30 December 2026**. Cite the source data separately. No public licence for original code or notes has been assigned. No project DOI has been minted. No endorsement is implied.
 
 ### Point Nemo
 
@@ -143,6 +145,6 @@ For an internal reference use **Earth Twin contributors (2026), Earth Twin 0.8.0
 
 NOAA GML SURFRAD data are CC0 1.0. The [observation guide](docs/observations.md) lists both network publications and usage guidance. Solar System Scope / INOVE Earth Day and Earth Night maps are [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), NASA-based, downsampled and converted by Earth Phases, projected and relit here. See [attribution](docs/map.md) for reproduction.
 
-[Live globe sources](docs/entrance.md) include NOAA ETOPO 2022, Natural Earth and the IHO-IOC GEBCO Gazetteer of Undersea Feature Names, www.gebco.net. [EUMETSAT infrared imagery](docs/live-weather.md) is retrieved separately when available.
+[Live globe sources](docs/entrance.md) include NOAA ETOPO 2022, [Mapzen and its providers](https://github.com/tilezen/joerd/blob/master/docs/attribution.md), Natural Earth and the IHO-IOC GEBCO Gazetteer of Undersea Feature Names, www.gebco.net. [EUMETSAT infrared imagery](docs/live-weather.md) is retrieved separately when available.
 
 Credit NOAA NCEI for ETOPO1 and NOAA CO-OPS for gauge 8638610. Credit NASA Earth Observations and the MODIS Atmosphere Science Team at NASA Goddard for the cloud retrievals. For the regional studies also credit NOAA GOES-R Series, NASA JPL SRTMGL1 via ESA STEP and Natural Earth. See the layer notes for reuse terms and exact acquisitions.

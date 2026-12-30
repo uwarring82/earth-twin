@@ -1,7 +1,7 @@
 {
-  "id": "earth-twin-0.8.0",
-  "version": "0.8.0",
-  "date": "2026-12-23",
+  "id": "earth-twin-0.9.0",
+  "version": "0.9.0",
+  "date": "2026-12-30",
   "status": "public research prototype",
   "frame": "Earth-fixed, geodetic latitude and east longitude in degrees. Projected on a sphere for display. Header datum and positional error unknown.",
   "clock": "UTC minute labels without leap second labels. The radiometer means end on the label, solar projection uses their midpoints. The gauge uses hourly labels. Neither clock dates the global map layers. The regional studies preserve the UTC gauge label and actual scan window separately. The prospective predictions have their own issue and target dates. ET-CM-2 uses two separate scan windows for inputs, then two nominal lead times with exact start differences. ET-CM-3 has its own 2023 calendar, scan times and lead intervals. ET-CM-4 through ET-CM-7 use four UTC origins on separate calendars in 2022, 2021, 2024 and 2023. Only ET-CM-7 produced scores. The entrance uses device UTC each second for solar geometry. EUMETSAT infrared imagery retains an independent nominal UTC and expires after six hours. The Point Nemo horizon uses a selected solar minute. Its archived float and spacecraft observations retain their own times.",
@@ -856,6 +856,21 @@
       "parents": []
     },
     {
+      "id": "mapzen-entrance",
+      "kind": "optional remote display input",
+      "files": [
+        "src/live-terrain.js",
+        "tests/live-terrain.test.cjs",
+        "docs/entrance.md"
+      ],
+      "units": "Terrarium metres transformed to display intensity",
+      "provider": "Mapzen Terrain Tiles on AWS Open Data",
+      "url": "https://registry.opendata.aws/terrain-tiles/",
+      "rights": "Source-specific terms and credits in the entrance and https://github.com/tilezen/joerd/blob/master/docs/attribution.md. Tiles are not redistributed.",
+      "limits": "Unpinned Web Mercator composites with varying sources and sampling. Natural Earth coastlines from world-atlas@2.0.2 (land-10m.json, SHA-256 9b9f584709c119d63fbadf484ce425260497697b7166be7a2fe360e8c0b171a8) are generalized and independent of elevation. ETOPO1 bathymetry is oversampled at deep zoom. No research value is derived from these tiles.",
+      "parents": []
+    },
+    {
       "id": "eumetview-ir108-entrance",
       "kind": "optional remote display input",
       "files": [
@@ -912,6 +927,7 @@
         "solar-usno-1",
         "earth-phases-static-maps",
         "etopo-2022-entrance",
+        "mapzen-entrance",
         "eumetview-ir108-entrance",
         "entrance-geological-names"
       ]

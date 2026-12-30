@@ -62,16 +62,32 @@ test('drag through the date line, pinch and pan, then lift one finger and contin
   assert.equal(c.moving,false);
 });
 
-test('pinch limits, extra contacts, pointer cancellation and external reset are stable',()=>{
+test('a second pinch reaches the 128× limit without losing the point under its midpoint',()=>{
+  assert.equal(maxZoom,128);
+  const c=camera(), {send,under}=c;
+  c.zoom(15);
+  const anchor=under(30,18);
+  send('pointerdown',1,20,18);
+  send('pointerdown',2,40,18);
+  send('pointermove',1,-90,18);
+  send('pointermove',2,150,18);
+  assert.equal(c.view.zoom,maxZoom);
+  samePoint(anchor,under(30,18));
+  send('pointerup',1,-90,18);
+  send('pointerup',2,150,18);
+  assert.equal(c.moving,false);
+});
+
+test('pinching out, extra contacts, pointer cancellation and external reset are stable',()=>{
   const c=camera(), {send}=c;
   send('pointerdown',5,-10);
   send('pointerdown',6,10);
   send('pointermove',5,-150);
   send('pointermove',6,150);
-  assert.equal(c.view.zoom,maxZoom);
+  assert.equal(c.view.zoom,15);
   send('pointerdown',7,120);
   send('pointermove',7,70);
-  assert.equal(c.view.zoom,maxZoom);
+  assert.equal(c.view.zoom,15);
   send('pointercancel',7);
   send('pointermove',6,-150);
   assert.equal(c.view.zoom,1);
@@ -130,8 +146,14 @@ test('keyboard and button zoom share bounds, preserve browser shortcuts and rese
   assert.equal(key('+',true),false);
   assert.equal(key('Enter'),false);
   assert.deepEqual(c.view,initial);
-  c.zoom(15);
+  c.zoom(maxZoom*2);
   assert.equal(c.view.zoom,maxZoom);
+  assert.equal(key('+'),true);
+  assert.equal(c.view.zoom,maxZoom);
+  assert.equal(key('-'),true);
+  assert.equal(c.view.zoom,maxZoom/1.5);
+  key('Home');
+  c.zoom(6);
   assert.equal(key('-'),true);
   assert.equal(c.view.zoom,4);
   key('ArrowRight');
@@ -179,7 +201,7 @@ test('double tap, drag, pinch, cancellation and wheel leave no pending reveal',t
         send('pointerdown',3,20);
         send('pointermove',3,170);
         send('pointerup',3,170);
-        assert.equal(c.view.zoom,6);
+        assert.equal(c.view.zoom,8.5);
       }
       send(action==='lost'?'lostpointercapture':'pointerup',2);
     }
