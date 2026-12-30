@@ -77,7 +77,11 @@ async function layout(page,dialog=false){
 async function check(page,lang,expected){
   const globe=page.locator('#earthNow'), bar=page.locator('.liveBottom');
   const controls=async()=>{
-    if(await bar.isHidden())await globe.press('Enter');
+    // A previous reveal can expire between checking visibility and
+    // measuring layout on slower devices. Start a fresh four-second window.
+    await globe.press('Escape');
+    await bar.waitFor({state:'hidden'});
+    await globe.press('Enter');
     await bar.waitFor();
   };
   const zoomIn=async()=>{

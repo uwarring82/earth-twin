@@ -1,6 +1,6 @@
 {
-  "id": "earth-twin-0.11.0",
-  "version": "0.11.0",
+  "id": "earth-twin-0.11.1",
+  "version": "0.11.1",
   "date": "2026-12-30",
   "status": "public research prototype",
   "frame": "Earth-fixed, geodetic latitude and east longitude in degrees. Projected on a sphere for display. Header datum and positional error unknown.",

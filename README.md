@@ -1,6 +1,6 @@
-# Earth Twin 0.11.0 · Terrain on demand and labelled contours
+# Earth Twin 0.11.1 · Terrain on demand and labelled contours
 
-**[Live globe](https://uwarring82.github.io/earth-twin/)** · **[Point Nemo](https://uwarring82.github.io/earth-twin/#place/point-nemo/horizon)** · **[Earth Twin Explorer](https://uwarring82.github.io/earth-twin/#solar)** · **[Four-hour replication](https://uwarring82.github.io/earth-twin/#replication)** · **[Compare three cloud forecasts](https://uwarring82.github.io/earth-twin/#spatial)** · [Research package](https://uwarring82.github.io/earth-twin/Earth-Twin-0.11.0.zip) · [Build revision](https://uwarring82.github.io/earth-twin/revision.txt) · [File checksums](https://uwarring82.github.io/earth-twin/SHA256SUMS)
+**[Live globe](https://uwarring82.github.io/earth-twin/)** · **[Point Nemo](https://uwarring82.github.io/earth-twin/#place/point-nemo/horizon)** · **[Earth Twin Explorer](https://uwarring82.github.io/earth-twin/#solar)** · **[Four-hour replication](https://uwarring82.github.io/earth-twin/#replication)** · **[Compare three cloud forecasts](https://uwarring82.github.io/earth-twin/#spatial)** · [Research package](https://uwarring82.github.io/earth-twin/Earth-Twin-0.11.1.zip) · [Build revision](https://uwarring82.github.io/earth-twin/revision.txt) · [File checksums](https://uwarring82.github.io/earth-twin/SHA256SUMS)
 
 ## Live globe
 
@@ -133,11 +133,11 @@ The check replays the cloud forecasts and scores in JavaScript and Python, repro
 
 The [regional handoff](docs/field-handoff.md) links the acquisition runs, remaining source checks and replay commands. The [manual acquisition workflow](.github/workflows/acquire.yml) downloads fresh copies of the 2024 records, static terrain and reference coast. It checks them against the frozen data before offering an artifact. It never issues a new prediction or requests target measurements. The packaged research views and routine tests require no network data access.
 
-The earlier [0.5.0 spatial motion](https://uwarring82.github.io/earth-twin/Earth-Twin-0.5.0.zip), [0.6.0 four-hour replication](https://uwarring82.github.io/earth-twin/Earth-Twin-0.6.0.zip), [0.7.0 live globe](https://uwarring82.github.io/earth-twin/Earth-Twin-0.7.0.zip) [0.8.0 Point Nemo](https://uwarring82.github.io/earth-twin/Earth-Twin-0.8.0.zip), [0.9.0 regional relief](https://uwarring82.github.io/earth-twin/Earth-Twin-0.9.0.zip) and [0.10.0 Ibiza at 10 m](https://uwarring82.github.io/earth-twin/Earth-Twin-0.10.0.zip) packages remain available. The [release history](docs/release-history.md) identifies the original 0.7.0 snapshot and two later builds that shared its filename.
+The earlier [0.5.0 spatial motion](https://uwarring82.github.io/earth-twin/Earth-Twin-0.5.0.zip), [0.6.0 four-hour replication](https://uwarring82.github.io/earth-twin/Earth-Twin-0.6.0.zip), [0.7.0 live globe](https://uwarring82.github.io/earth-twin/Earth-Twin-0.7.0.zip) [0.8.0 Point Nemo](https://uwarring82.github.io/earth-twin/Earth-Twin-0.8.0.zip), [0.9.0 regional relief](https://uwarring82.github.io/earth-twin/Earth-Twin-0.9.0.zip), [0.10.0 Ibiza at 10 m](https://uwarring82.github.io/earth-twin/Earth-Twin-0.10.0.zip) and [0.11.0 terrain on demand](https://uwarring82.github.io/earth-twin/Earth-Twin-0.11.0.zip) packages remain available. The [release history](docs/release-history.md) identifies the original 0.7.0 snapshot and two later builds that shared its filename.
 
 ## Reuse and citation
 
-For an internal reference use **Earth Twin contributors (2026), Earth Twin 0.11.0, Terrain on demand and labelled contours, research snapshot, 30 December 2026**. Cite the source data separately. No public licence for original code or notes has been assigned. No project DOI has been minted. No endorsement is implied.
+For an internal reference use **Earth Twin contributors (2026), Earth Twin 0.11.1, Terrain on demand and labelled contours, research snapshot, 30 December 2026**. Cite the source data separately. No public licence for original code or notes has been assigned. No project DOI has been minted. No endorsement is implied.
 
 ### Point Nemo
 

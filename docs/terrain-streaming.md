@@ -91,15 +91,34 @@ contour geometry and canvas/GPU buffers are additional.
   boundary a missing child can use a bilinearly interpolated z12 parent.
   If index decompression is unavailable, the regional archive list still
   limits requests. A wide viewport or lower zoom may select a coarser level.
-- In one 1,100 × 750 Chromium run, Freiburg at 3,072× used six WebPs
-  (278 kB total). A Brazilian interior view at 18.2° S, 52.3° W used two
-  (174 kB). These are examples of terrain payload only. Browser caching,
-  terrain complexity, the viewport and optional coast data affect traffic.
 
 Viewed XYZ coordinates are visible to tile providers. No credentials,
 referrers or device location are sent with the requests. Service availability
 is best effort. The bundled globe remains available without the network.
 The downloadable field package also includes the full Ibiza inset.
+
+### Example transfers at 3,072×
+
+On 30 December 2026 we counted unique WebPs for a fresh view and summed
+the byte length of each complete response body. The sizes exclude HTTP
+headers, page assets, coast outlines and cloud data. A cached view can
+use less. A taller viewport relative to the globe can require more tiles.
+
+| Centre | Viewport in CSS px | XYZ z | Columns | Rows | Tiles | Bytes |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Freiburg, 47.99° N 7.85° E | 1,100 × 750 | 13 | 4273–4275 | 2847–2848 | 6 | 590,660 |
+| Freiburg, same centre | 390 × 844 | 13 | 4273–4275 | 2846–2849 | 12 | 1,200,750 |
+| Brazil, 18.2° S 52.3° W | 1,100 × 750 | 12 | 1452–1453 | 2258 | 2 | 174,360 |
+
+To repeat the desktop Freiburg measurement, run the command below and
+sum the six lengths. The upstream files can change. Some responses
+omit the Content-Length header, so summing headers alone undercounts
+the transferred data.
+
+```sh
+curl -fsSL -o /dev/null -w '%{size_download}\n' \
+  'https://tiles.mapterhorn.com/13/[4273-4275]/[2847-2848].webp'
+```
 
 ## From lights to contours
 
