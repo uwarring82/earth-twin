@@ -1,5 +1,16 @@
 # Earth Twin release history
 
+## 0.11.1 · Terrain transfer measurements · 30 December 2026
+
+[Earth-Twin-0.11.1.zip](https://uwarring82.github.io/earth-twin/Earth-Twin-0.11.1.zip)
+corrects the [example transfer sizes](terrain-streaming.md). The first
+Freiburg total in 0.11.0 counted only three of six response bodies
+because some responses lacked a length header. The six WebPs total
+590,660 bytes. The language layout check now starts a fresh control
+visibility interval for each measurement. The globe, terrain index and
+research data are unchanged. The workflow retains the original
+[0.11.0 snapshot](https://github.com/uwarring82/earth-twin/tree/b5ee951719e5f9f144294abcb09d80da2f2fee68).
+
 ## 0.11.0 · Terrain on demand and labelled contours · 30 December 2026
 
 [Earth-Twin-0.11.0.zip](https://uwarring82.github.io/earth-twin/Earth-Twin-0.11.0.zip)

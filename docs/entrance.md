@@ -1,4 +1,4 @@
-# Earth Twin 0.11.0 · Live globe and Explorer · 30 December 2026
+# Earth Twin 0.11.1 · Live globe and Explorer · 30 December 2026
 
 [Earth Twin](https://uwarring82.github.io/earth-twin/) opens on the globe at
 the current UTC. Tap once and select **Explorer** to open the
