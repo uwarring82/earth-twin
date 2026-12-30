@@ -1,6 +1,6 @@
 {
-  "id": "earth-twin-0.9.0",
-  "version": "0.9.0",
+  "id": "earth-twin-0.10.0",
+  "version": "0.10.0",
   "date": "2026-12-30",
   "status": "public research prototype",
   "frame": "Earth-fixed, geodetic latitude and east longitude in degrees. Projected on a sphere for display. Header datum and positional error unknown.",
@@ -902,6 +902,42 @@
       "parents": []
     },
     {
+      "id": "ibiza-mdt05",
+      "kind": "ground relief and aligned model comparison",
+      "files": [
+        "docs/ibiza.md",
+        "src/live-ibiza.js",
+        "src/ibiza.html",
+        "scripts/ibiza.py",
+        "tests/live-ibiza.test.cjs",
+        "data/ibiza/comparison.json",
+        "data/ibiza/manifest.json",
+        "data/ibiza/r0c0.bin",
+        "data/ibiza/r0c1.bin",
+        "data/ibiza/r0c2.bin",
+        "data/ibiza/r0c3.bin",
+        "data/ibiza/r1c0.bin",
+        "data/ibiza/r1c1.bin",
+        "data/ibiza/r1c2.bin",
+        "data/ibiza/r1c3.bin",
+        "data/ibiza/r2c0.bin",
+        "data/ibiza/r2c1.bin",
+        "data/ibiza/r2c2.bin",
+        "data/ibiza/r2c3.bin",
+        "data/ibiza/r3c0.bin",
+        "data/ibiza/r3c1.bin",
+        "data/ibiza/r3c2.bin",
+        "data/ibiza/r3c3.bin",
+        "data/ibiza/sources.json"
+      ],
+      "units": "metres, EPSG:32631, 10 m cell centres and 400 m stud means",
+      "provider": "IGN Spain, OpenStreetMap contributors via Geofabrik, Open Brick Atlas, Copernicus and Natural Earth",
+      "url": "https://www.idee.es/csw-codsi-idee/srv/api/records/spaignMDT05",
+      "rights": "Obra derivada de MDT05-cob1 2008-2015 CC-BY 4.0 scne.es. Coast and mask © OpenStreetMap contributors, ODbL 1.0. See data/ibiza/manifest.json for all credits.",
+      "limits": "Four islands only. Static, shared OSM outlines. No local bathymetry. Surface and ground observations differ in time, vertical reference and sampling. No independent accuracy estimate.",
+      "parents": []
+    },
+    {
       "id": "entrance-gold-iii",
       "kind": "interactive display",
       "files": [
@@ -929,7 +965,8 @@
         "etopo-2022-entrance",
         "mapzen-entrance",
         "eumetview-ir108-entrance",
-        "entrance-geological-names"
+        "entrance-geological-names",
+        "ibiza-mdt05"
       ]
     },
     {

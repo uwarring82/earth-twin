@@ -5,6 +5,7 @@ const assert=require('node:assert/strict');
 const {join}=require('node:path');
 const {pathToFileURL}=require('node:url');
 const {chromium}=require('playwright');
+const {maxZoom}=require('../src/live-gestures.js');
 
 async function checkSunLinks(browser){
   const page=await browser.newPage({viewport:{width:320,height:640}});
@@ -146,6 +147,14 @@ async function check(browser){
     return Math.abs(Number(zoom)-expected)<.01 &&
       (expected>=3 ? weight===0 : expected===1 ? weight===1 : weight>0&&weight<1);
   },z);
+  // Batch repeated key events in a single frame on the software renderer.
+  const zoomToLimit=async()=>{
+    await globe.evaluate((el,max)=>{
+      for(let z=1;z<max;z*=1.5)el.dispatchEvent(new KeyboardEvent('keydown',{key:'+'}));
+    },maxZoom);
+    await zoom(maxZoom);
+    assert.ok(await page.locator('#liveIn').isDisabled());
+  };
   const start='2026-12-31T23:59:59Z', midnight='2027-01-01T00:00:00Z';
   await page.clock.setFixedTime(new Date(start));
   const file=join(__dirname,'../dist/index.html');
@@ -254,9 +263,8 @@ async function check(browser){
   await zoom(1.5**4);
   await page.waitForFunction(()=>[...document.querySelectorAll('#reliefNames span')]
     .some(el=>el.textContent==='Mariana Trench' && Number(getComputedStyle(el).opacity)>.1));
-  for(let i=4;i<13;i++)await globe.press('+');
-  await zoom(128);
-  assert.ok(await page.locator('#liveIn').isDisabled());
+  assert.ok(await page.locator('#liveIn').isEnabled());
+  await zoomToLimit();
   assert.equal(await globe.getAttribute('data-relief'),'base');
   const coarse=await centre();
   releaseTiles();
@@ -357,10 +365,7 @@ async function check(browser){
   // requests, the globe stays navigable and the retry screen stays hidden.
   offline=true;
   const failedTile=page.waitForEvent('requestfailed',req=>req.url().startsWith(tileRoot));
-  await globe.evaluate(el=>{
-    for(let i=0;i<13;i++)el.dispatchEvent(new KeyboardEvent('keydown',{key:'+'}));
-  });
-  await zoom(128);
+  await zoomToLimit();
   await failedTile;
   assert.equal(await globe.getAttribute('data-relief'),'base');
   assert.ok(await globe.isVisible() && await page.locator('#liveMessage').isHidden());

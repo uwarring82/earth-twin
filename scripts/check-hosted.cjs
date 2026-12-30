@@ -8,13 +8,21 @@ const {join,resolve}=require('node:path');
 const {chromium}=require('playwright');
 const dist=resolve(process.argv[2]||join(__dirname,'../dist'));
 const index=readFileSync(join(dist,'index.html'));
-const requests=[];
+const requests=[],island=[];
 let corrupt=false,holdStudy=false;
 const server=createServer((req,res)=>{
   res.setHeader('Cache-Control','no-store');
   if(req.url==='/earth-twin/'){
     res.setHeader('Content-Type','text/html; charset=utf-8');
     return res.end(index);
+  }
+  const local=req.url.match(/^\/earth-twin\/ibiza\/(index\.html|comparison\.json|live-ibiza\.js|r[0-3]c[0-3]\.bin)?$/);
+  if(local){
+    const path=local[1]||'index.html';
+    const types={html:'text/html; charset=utf-8',js:'text/javascript',json:'application/json',bin:'application/octet-stream'};
+    res.setHeader('Content-Type',types[path.split('.').pop()]);
+    island.push(path);
+    return res.end(readFileSync(join(dist,'ibiza',path)));
   }
   const file=req.url.match(/^\/earth-twin\/records\/([a-zA-Z]+)-[a-f0-9]{16}\.json$/);
   if(!file)return res.writeHead(404).end();
@@ -92,6 +100,29 @@ async function run(){
     await aborted;
     await el('#recordDialog').waitFor({state:'hidden'});
     await el('#solarInfo').waitFor();
+    assert.deepEqual(island,[],'no Ibiza downloads in other views');
+    await page.setViewportSize({width:390,height:844});
+    await page.goto(base+'#live/38.911/1.27366/3072');
+    await page.waitForFunction(()=>document.querySelector('#earthNow').dataset.relief==='ign');
+    assert.ok(island.length>0 && island.length<16 && island.every(f=>f.endsWith('.bin')));
+    await el('#earthNow').press('Enter');
+    await el('#liveInfo').click();
+    await page.waitForFunction(()=>document.querySelector('#liveRelief').textContent.includes('10 m'));
+    assert.match(await el('#liveHeight').textContent(),/47[0-6] m/);
+    await el('a[data-link="ibiza"]').click();
+    await el('#map[data-ready="true"]').waitFor();
+    assert.equal(await el('#mean').textContent(),'441.2 m');
+    assert.equal(await el('#dsm').textContent(),'446.4 m');
+    await el('#split').press('End');
+    assert.equal(await el('#split').getAttribute('aria-valuenow'),'100');
+    await el('#previous').click();
+    assert.equal(await el('#previous').getAttribute('aria-pressed'),'true');
+    await el('#vedra').click();
+    assert.equal(await el('#built').textContent(),'2 plates · 320 m');
+    await el('[data-step="32"]').click();
+    assert.equal(await el('#built').textContent(),'12 plates · 384 m');
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth===innerWidth));
+    console.log('On-demand Ibiza, summit readout, coastline comparison and plate variants passed.');
     assert.deepEqual(errors,[]);
     console.log('Hosted field studies, Point Nemo, evidence export, integrity rejection and retry passed.');
   }finally{await browser.close();server.close();}

@@ -112,13 +112,23 @@ jobs:
         run: |
           python3 point-nemo-release/scripts/release.py
           cp point-nemo-release/dist/Earth-Twin-0.8.0.zip dist/
+      - name: Restore the first regional relief release
+        uses: actions/checkout@v6
+        with:
+          ref: eeb56a54718774b84a90ff59e8fbf84bfa1f2bc4
+          path: regional-release
+          persist-credentials: false
+      - name: Rebuild the 0.9.0 archive
+        run: |
+          python3 regional-release/scripts/release.py
+          cp regional-release/dist/Earth-Twin-0.9.0.zip dist/
       - name: Verify the inner manifests, every member and the ZIP digests
         run: python3 scripts/check_release.py
       - name: Record build revision and file hashes
         run: |
           echo "$GITHUB_SHA" > dist/revision.txt
           cd dist
-          sha256sum index.html records/*.json *.zip > SHA256SUMS
+          sha256sum index.html records/*.json ibiza/* *.zip > SHA256SUMS
       - uses: actions/upload-pages-artifact@v4
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         with:

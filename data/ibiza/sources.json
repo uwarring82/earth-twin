@@ -1,0 +1,402 @@
+[
+  {
+    "path": "eivissa-858000-4341000.tif",
+    "url": "https://servicios.idee.es/wcs-inspire/mdt?service=WCS&version=2.0.1&request=GetCoverage&coverageId=Elevacion25830_5&subset=x(857997.5,867997.5)&subset=y(4340997.5,4350997.5)&format=image/tiff",
+    "sha256": "003f267cd4e16c330e13ade1e218a607e426dc2ee4c52b7cea861fc0b44fd2ad",
+    "minmax": [
+      0.0,
+      0.0
+    ],
+    "bounds": [
+      857997.5,
+      4340997.5,
+      867997.5,
+      4350997.5
+    ],
+    "bytes": 8008456
+  },
+  {
+    "path": "eivissa-868000-4341000.tif",
+    "url": "https://servicios.idee.es/wcs-inspire/mdt?service=WCS&version=2.0.1&request=GetCoverage&coverageId=Elevacion25830_5&subset=x(867997.5,877997.5)&subset=y(4340997.5,4350997.5)&format=image/tiff",
+    "sha256": "d5d17d25b0f3ca5c4f82da1123b018ab1db2d9fd30b5c95334c305fd1c6377d1",
+    "minmax": [
+      0.0,
+      0.0
+    ],
+    "bounds": [
+      867997.5,
+      4340997.5,
+      877997.5,
+      4350997.5
+    ],
+    "bytes": 8008456
+  },
+  {
+    "path": "eivissa-878000-4341000.tif",
+    "url": "https://servicios.idee.es/wcs-inspire/mdt?service=WCS&version=2.0.1&request=GetCoverage&coverageId=Elevacion25830_5&subset=x(877997.5,887997.5)&subset=y(4340997.5,4350997.5)&format=image/tiff",
+    "sha256": "7859d48d066188cb9534b39ea36fe1b0e72df7786d745ffc79a443fea14e48e8",
+    "minmax": [
+      0.0,
+      0.0
+    ],
+    "bounds": [
+      877997.5,
+      4340997.5,
+      887997.5,
+      4350997.5
+    ],
+    "bytes": 8008456
+  },
+  {
+    "path": "eivissa-888000-4341000.tif",
+    "url": "https://servicios.idee.es/wcs-inspire/mdt?service=WCS&version=2.0.1&request=GetCoverage&coverageId=Elevacion25830_5&subset=x(887997.5,897997.5)&subset=y(4340997.5,4350997.5)&format=image/tiff",
+    "sha256": "96e6958f710298528f1e4ec27de08287d674618c8602c0917c5c6144c60b5fe3",
+    "minmax": [
+      0.0,
+      0.0
+    ],
+    "bounds": [
+      887997.5,
+      4340997.5,
+      897997.5,
+      4350997.5
+    ],
+    "bytes": 8008456
+  },
+  {
+    "path": "eivissa-898000-4341000.tif",
+    "url": "https://servicios.idee.es/wcs-inspire/mdt?service=WCS&version=2.0.1&request=GetCoverage&coverageId=Elevacion25830_5&subset=x(897997.5,907997.5)&subset=y(4340997.5,4350997.5)&format=image/tiff",
+    "sha256": "9f75be98dc21a4730ee9d3cd696f8f17148a878505df7878da2024550ffdcda1",
+    "minmax": [
+      0.0,
+      0.0
+    ],
+    "bounds": [
+      897997.5,
+      4340997.5,
+      907997.5,
+      4350997.5
+    ],
+    "bytes": 8008456
+  },
+  {
+    "path": "eivissa-858000-4331000.tif",
+    "url": "https://servicios.idee.es/wcs-inspire/mdt?service=WCS&version=2.0.1&request=GetCoverage&coverageId=Elevacion25830_5&subset=x(857997.5,867997.5)&subset=y(4330997.5,4340997.5)&format=image/tiff",
+    "sha256": "27f3de7b37fbfafac13205ab4433d0565ab9a3557d5563bd91c8429d54b43129",
+    "minmax": [
+      0.0,
+      0.0
+    ],
+    "bounds": [
+      857997.5,
+      4330997.5,
+      867997.5,
+      4340997.5
+    ],
+    "bytes": 8008456
+  },
+  {
+    "path": "eivissa-868000-4331000.tif",
+    "url": "https://servicios.idee.es/wcs-inspire/mdt?service=WCS&version=2.0.1&request=GetCoverage&coverageId=Elevacion25830_5&subset=x(867997.5,877997.5)&subset=y(4330997.5,4340997.5)&format=image/tiff",
+    "sha256": "258174fd496c8abc9198222f7044011289f4fafda33b8b7a2ab667c55f41a24a",
+    "minmax": [
+      -2.0,
+      399.0
+    ],
+    "bounds": [
+      867997.5,
+      4330997.5,
+      877997.5,
+      4340997.5
+    ],
+    "bytes": 8008456
+  },
+  {
+    "path": "eivissa-878000-4331000.tif",
+    "url": "https://servicios.idee.es/wcs-inspire/mdt?service=WCS&version=2.0.1&request=GetCoverage&coverageId=Elevacion25830_5&subset=x(877997.5,887997.5)&subset=y(4330997.5,4340997.5)&format=image/tiff",
+    "sha256": "9b0da614c915099d945f4c750f8439189c37844c45c37260b89dea7d405f225d",
+    "minmax": [
+      -2.0,
+      333.0
+    ],
+    "bounds": [
+      877997.5,
+      4330997.5,
+      887997.5,
+      4340997.5
+    ],
+    "bytes": 8008456
+  },
+  {
+    "path": "eivissa-888000-4331000.tif",
+    "url": "https://servicios.idee.es/wcs-inspire/mdt?service=WCS&version=2.0.1&request=GetCoverage&coverageId=Elevacion25830_5&subset=x(887997.5,897997.5)&subset=y(4330997.5,4340997.5)&format=image/tiff",
+    "sha256": "6cda5241da3f3d412e71f67690c25da986eadca3d39330cd231b62af9181eec7",
+    "minmax": [
+      -2.0,
+      409.0
+    ],
+    "bounds": [
+      887997.5,
+      4330997.5,
+      897997.5,
+      4340997.5
+    ],
+    "bytes": 8008456
+  },
+  {
+    "path": "eivissa-898000-4331000.tif",
+    "url": "https://servicios.idee.es/wcs-inspire/mdt?service=WCS&version=2.0.1&request=GetCoverage&coverageId=Elevacion25830_5&subset=x(897997.5,907997.5)&subset=y(4330997.5,4340997.5)&format=image/tiff",
+    "sha256": "abd9cdc786f5f63fe4d6729bd5af89b9997fd0260c495f2177a157dd590c8fb3",
+    "minmax": [
+      -2.0,
+      174.0
+    ],
+    "bounds": [
+      897997.5,
+      4330997.5,
+      907997.5,
+      4340997.5
+    ],
+    "bytes": 8008456
+  },
+  {
+    "path": "eivissa-858000-4321000.tif",
+    "url": "https://servicios.idee.es/wcs-inspire/mdt?service=WCS&version=2.0.1&request=GetCoverage&coverageId=Elevacion25830_5&subset=x(857997.5,867997.5)&subset=y(4320997.5,4330997.5)&format=image/tiff",
+    "sha256": "56ab99a317d24c1d1e437dcbcbec2590d40b7905d94c0990c47e49ee03b96949",
+    "minmax": [
+      -2.0,
+      70.0
+    ],
+    "bounds": [
+      857997.5,
+      4320997.5,
+      867997.5,
+      4330997.5
+    ],
+    "bytes": 8008456
+  },
+  {
+    "path": "eivissa-868000-4321000.tif",
+    "url": "https://servicios.idee.es/wcs-inspire/mdt?service=WCS&version=2.0.1&request=GetCoverage&coverageId=Elevacion25830_5&subset=x(867997.5,877997.5)&subset=y(4320997.5,4330997.5)&format=image/tiff",
+    "sha256": "d056b81a013788116beedb66ca8681295ae51cefc8b70b77eed6f52b76d7a885",
+    "minmax": [
+      -2.0,
+      332.0
+    ],
+    "bounds": [
+      867997.5,
+      4320997.5,
+      877997.5,
+      4330997.5
+    ],
+    "bytes": 8008456
+  },
+  {
+    "path": "eivissa-878000-4321000.tif",
+    "url": "https://servicios.idee.es/wcs-inspire/mdt?service=WCS&version=2.0.1&request=GetCoverage&coverageId=Elevacion25830_5&subset=x(877997.5,887997.5)&subset=y(4320997.5,4330997.5)&format=image/tiff",
+    "sha256": "4c04cd86e0e4b0d80746e6994ba58db10d64984bc1971fe3abfc97b54a979c36",
+    "minmax": [
+      23.0,
+      348.0
+    ],
+    "bounds": [
+      877997.5,
+      4320997.5,
+      887997.5,
+      4330997.5
+    ],
+    "bytes": 8008456
+  },
+  {
+    "path": "eivissa-888000-4321000.tif",
+    "url": "https://servicios.idee.es/wcs-inspire/mdt?service=WCS&version=2.0.1&request=GetCoverage&coverageId=Elevacion25830_5&subset=x(887997.5,897997.5)&subset=y(4320997.5,4330997.5)&format=image/tiff",
+    "sha256": "0387a9bd6cda61f563b9e14b867235e6ffc4b14a3cd3716dc8ebf4fcc3bdcfda",
+    "minmax": [
+      0.0,
+      242.0
+    ],
+    "bounds": [
+      887997.5,
+      4320997.5,
+      897997.5,
+      4330997.5
+    ],
+    "bytes": 8008456
+  },
+  {
+    "path": "eivissa-898000-4321000.tif",
+    "url": "https://servicios.idee.es/wcs-inspire/mdt?service=WCS&version=2.0.1&request=GetCoverage&coverageId=Elevacion25830_5&subset=x(897997.5,907997.5)&subset=y(4320997.5,4330997.5)&format=image/tiff",
+    "sha256": "ee32d3267e0cfd5a3e59ca0f5efd9b46e93890813bae29242401f701aa37bee7",
+    "minmax": [
+      0.0,
+      137.0
+    ],
+    "bounds": [
+      897997.5,
+      4320997.5,
+      907997.5,
+      4330997.5
+    ],
+    "bytes": 8008456
+  },
+  {
+    "path": "eivissa-858000-4311000.tif",
+    "url": "https://servicios.idee.es/wcs-inspire/mdt?service=WCS&version=2.0.1&request=GetCoverage&coverageId=Elevacion25830_5&subset=x(857997.5,867997.5)&subset=y(4310997.5,4320997.5)&format=image/tiff",
+    "sha256": "3f40ddff6120636cbce4d21801c26b5041b3670d81a6941681b32afd2122ca70",
+    "minmax": [
+      -1.0,
+      413.0
+    ],
+    "bounds": [
+      857997.5,
+      4310997.5,
+      867997.5,
+      4320997.5
+    ],
+    "bytes": 8008456
+  },
+  {
+    "path": "eivissa-868000-4311000.tif",
+    "url": "https://servicios.idee.es/wcs-inspire/mdt?service=WCS&version=2.0.1&request=GetCoverage&coverageId=Elevacion25830_5&subset=x(867997.5,877997.5)&subset=y(4310997.5,4320997.5)&format=image/tiff",
+    "sha256": "960a3ffb81679ee43363263ad3930cfc20235635274908d3703a5686e7574dfe",
+    "minmax": [
+      0.0,
+      476.0
+    ],
+    "bounds": [
+      867997.5,
+      4310997.5,
+      877997.5,
+      4320997.5
+    ],
+    "bytes": 8008456
+  },
+  {
+    "path": "eivissa-878000-4311000.tif",
+    "url": "https://servicios.idee.es/wcs-inspire/mdt?service=WCS&version=2.0.1&request=GetCoverage&coverageId=Elevacion25830_5&subset=x(877997.5,887997.5)&subset=y(4310997.5,4320997.5)&format=image/tiff",
+    "sha256": "29c8eeff270576579fc53dad22e6a016265635b18a9007fd3519e7e0d7749c3c",
+    "minmax": [
+      -2.0,
+      369.0
+    ],
+    "bounds": [
+      877997.5,
+      4310997.5,
+      887997.5,
+      4320997.5
+    ],
+    "bytes": 8008456
+  },
+  {
+    "path": "eivissa-888000-4311000.tif",
+    "url": "https://servicios.idee.es/wcs-inspire/mdt?service=WCS&version=2.0.1&request=GetCoverage&coverageId=Elevacion25830_5&subset=x(887997.5,897997.5)&subset=y(4310997.5,4320997.5)&format=image/tiff",
+    "sha256": "48bbb86805b9f286f5c7524647d07c2996fc79bc6e9aeebc61ae9aacb0052276",
+    "minmax": [
+      0.0,
+      228.0
+    ],
+    "bounds": [
+      887997.5,
+      4310997.5,
+      897997.5,
+      4320997.5
+    ],
+    "bytes": 8008456
+  },
+  {
+    "path": "eivissa-898000-4311000.tif",
+    "url": "https://servicios.idee.es/wcs-inspire/mdt?service=WCS&version=2.0.1&request=GetCoverage&coverageId=Elevacion25830_5&subset=x(897997.5,907997.5)&subset=y(4310997.5,4320997.5)&format=image/tiff",
+    "sha256": "8931123a32a5c5b6370bc4fc94ef6a4d8b12622a074dae477f22f1a66beb3abf",
+    "minmax": [
+      0.0,
+      0.0
+    ],
+    "bounds": [
+      897997.5,
+      4310997.5,
+      907997.5,
+      4320997.5
+    ],
+    "bytes": 8008456
+  },
+  {
+    "path": "eivissa-858000-4301000.tif",
+    "url": "https://servicios.idee.es/wcs-inspire/mdt?service=WCS&version=2.0.1&request=GetCoverage&coverageId=Elevacion25830_5&subset=x(857997.5,867997.5)&subset=y(4300997.5,4310997.5)&format=image/tiff",
+    "sha256": "13bcfdff339ad0459ef22a6a63ee4a37c0ac615151e24bc4bb0f7075093a33d0",
+    "minmax": [
+      -1.0,
+      382.0
+    ],
+    "bounds": [
+      857997.5,
+      4300997.5,
+      867997.5,
+      4310997.5
+    ],
+    "bytes": 8008456
+  },
+  {
+    "path": "eivissa-868000-4301000.tif",
+    "url": "https://servicios.idee.es/wcs-inspire/mdt?service=WCS&version=2.0.1&request=GetCoverage&coverageId=Elevacion25830_5&subset=x(867997.5,877997.5)&subset=y(4300997.5,4310997.5)&format=image/tiff",
+    "sha256": "b113c6654d9a60aeea8ea071de10a3d783afd9d40cb08be522648d6559f707a7",
+    "minmax": [
+      0.0,
+      325.0
+    ],
+    "bounds": [
+      867997.5,
+      4300997.5,
+      877997.5,
+      4310997.5
+    ],
+    "bytes": 8008456
+  },
+  {
+    "path": "eivissa-878000-4301000.tif",
+    "url": "https://servicios.idee.es/wcs-inspire/mdt?service=WCS&version=2.0.1&request=GetCoverage&coverageId=Elevacion25830_5&subset=x(877997.5,887997.5)&subset=y(4300997.5,4310997.5)&format=image/tiff",
+    "sha256": "2bbf85943068a066e87990d30b6ec0e7b0751f19f049629122adc850a097224f",
+    "minmax": [
+      -1.0,
+      159.0
+    ],
+    "bounds": [
+      877997.5,
+      4300997.5,
+      887997.5,
+      4310997.5
+    ],
+    "bytes": 8008456
+  },
+  {
+    "path": "eivissa-888000-4301000.tif",
+    "url": "https://servicios.idee.es/wcs-inspire/mdt?service=WCS&version=2.0.1&request=GetCoverage&coverageId=Elevacion25830_5&subset=x(887997.5,897997.5)&subset=y(4300997.5,4310997.5)&format=image/tiff",
+    "sha256": "d4779cc5358f92a528b843c16b6359b18023a0a4c746ce422a6665ccae4313df",
+    "minmax": [
+      0.0,
+      29.0
+    ],
+    "bounds": [
+      887997.5,
+      4300997.5,
+      897997.5,
+      4310997.5
+    ],
+    "bytes": 8008456
+  },
+  {
+    "path": "eivissa-898000-4301000.tif",
+    "url": "https://servicios.idee.es/wcs-inspire/mdt?service=WCS&version=2.0.1&request=GetCoverage&coverageId=Elevacion25830_5&subset=x(897997.5,907997.5)&subset=y(4300997.5,4310997.5)&format=image/tiff",
+    "sha256": "0e4fe531d78482e2d15561937e7f0c476e3f6e3a1136e682c9ddccd833eeef57",
+    "minmax": [
+      0.0,
+      0.0
+    ],
+    "bounds": [
+      897997.5,
+      4300997.5,
+      907997.5,
+      4310997.5
+    ],
+    "bytes": 8008456
+  }
+]

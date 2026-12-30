@@ -39,13 +39,16 @@
     "gold": "Gold on graphite",
     "scheme": "Finish III from {phases}. Illumination follows the geometric position of the Sun at the current UTC. Surface shading, ocean depth colours and night lights are illustrative.",
     "terrain": "The base map uses {relief} relief sampled every 5 arcminutes. The separate ETOPO1 readout above gives the nearest 0.5° grid value in metres relative to nominal sea level.",
-    "detail": "From 4× to 128× the globe can request {tiles} from AWS for the area in view. The scale bar and tile spacing refer to the centre. Actual detail varies, especially at sea. Near sea level, {land} outlines from jsDelivr refine the ocean tint. They omit small islands and tidal changes. The globe falls back to the bundled map in polar areas and offline.",
+    "detail": "From 4× to 3072× the globe can request {tiles} from AWS for the area in view. The scale bar and tile spacing refer to the centre. Actual detail varies, especially at sea. Near sea level, {land} outlines from jsDelivr refine the ocean tint. They omit small islands and tidal changes. The globe falls back to the bundled map in polar areas and offline.",
     "maps": "Static day and night maps by {scope}, based on NASA imagery. Resized, reprojected, recoloured and relit under {license}.",
     "licence": "Earth Phases software licence",
     "range": "Solar geometry is available for 2000–2030 UTC. Check your device clock.",
     "hint": "Tap or click for controls",
     "retry": "Try again",
-    "loadError": "The globe could not load. The research explorer is still available."
+    "loadError": "The globe could not load. The research explorer is still available.",
+    "sea": "coast",
+    "ibiza": "Compare Ibiza’s 10 m terrain with the 400 m model in {ibiza}. The four islands share the model’s coastal outlines. The inset shows no seabed relief. City lights fade gradually from 4× to 64×.",
+    "ground": "Ground · IGN"
   },
   "de": {
     "sunError": "Die angefragte Zeit konnte nicht angezeigt werden.",
@@ -87,13 +90,16 @@
     "gold": "Gold auf Graphit",
     "scheme": "Farbgebung III aus {phases}. Die Beleuchtung folgt dem geometrischen Sonnenstand zur aktuellen UTC-Zeit. Geländeschattierung, Tiefenfarben der Ozeane und nächtliche Lichter dienen der Veranschaulichung.",
     "terrain": "Das Grundrelief stammt aus {relief} mit einem Abtastabstand von 5 Bogenminuten. Der separate ETOPO1-Wert oben gibt die Höhe des nächstgelegenen Punkts im 0,5°-Raster in Metern relativ zum nominellen Meeresspiegel an.",
-    "detail": "Bei 4× bis 128× kann der Globus {tiles} für den sichtbaren Ausschnitt von AWS laden. Maßstab und Rasterweite beziehen sich auf die Bildmitte. Der Detailgrad variiert, besonders auf See. In Küstennähe verfeinern Umrisse von {land} über jsDelivr die Meeresfärbung. Kleine Inseln können fehlen. Gezeiten bleiben unberücksichtigt. In Polnähe und offline bleibt die mitgelieferte Karte verfügbar.",
+    "detail": "Bei 4× bis 3072× kann der Globus {tiles} für den sichtbaren Ausschnitt von AWS laden. Maßstab und Rasterweite beziehen sich auf die Bildmitte. Der Detailgrad variiert, besonders auf See. In Küstennähe verfeinern Umrisse von {land} über jsDelivr die Meeresfärbung. Kleine Inseln können fehlen. Gezeiten bleiben unberücksichtigt. In Polnähe und offline bleibt die mitgelieferte Karte verfügbar.",
     "maps": "Die statischen Tag- und Nachtkarten von {scope} basieren auf Aufnahmen der NASA. Maßstab, Projektion, Farben und Beleuchtung wurden gemäß {license} angepasst.",
     "licence": "Softwarelizenz von Earth Phases",
     "range": "Der Sonnenstand ist für 2000–2030 UTC verfügbar. Bitte die Geräteuhr prüfen.",
     "hint": "Tippen oder klicken für Bedienelemente",
     "retry": "Erneut versuchen",
-    "loadError": "Der Globus konnte nicht geladen werden. Die Forschungsansicht ist weiterhin verfügbar."
+    "loadError": "Der Globus konnte nicht geladen werden. Die Forschungsansicht ist weiterhin verfügbar.",
+    "sea": "Küste",
+    "ibiza": "Vergleiche das 10-m-Gelände von Ibiza mit dem 400-m-Modell in {ibiza}. Für die vier Inseln gelten dieselben Küstenlinien wie im Modell. Der Meeresboden bleibt im Ausschnitt eben. Stadtlichter verblassen von 4× bis 64×.",
+    "ground": "Geländehöhe · IGN"
   },
   "fr": {
     "sunError": "L’heure demandée n’a pas pu être affichée.",
@@ -135,13 +141,16 @@
     "gold": "Or sur graphite",
     "scheme": "Palette III de {phases}. L’éclairage suit la position géométrique du Soleil à l’heure UTC actuelle. L’ombrage du relief, les couleurs des profondeurs océaniques et les lumières nocturnes sont illustratifs.",
     "terrain": "Le relief de base provient de {relief}, échantillonné toutes les 5 minutes d’arc. La valeur ETOPO1 ci-dessus provient du point le plus proche d’une grille distincte de 0,5°. Elle est exprimée en mètres par rapport au niveau nominal de la mer.",
-    "detail": "De 4× à 128×, le globe peut charger les données {tiles} depuis AWS pour la zone affichée. L’échelle et le pas de la grille se rapportent au centre. Le niveau de détail varie, surtout en mer. Près des côtes, les contours de {land} via jsDelivr précisent la couleur de la mer. Certaines petites îles et les marées ne sont pas représentées. La carte intégrée reste disponible près des pôles et hors ligne.",
+    "detail": "De 4× à 3072×, le globe peut charger les données {tiles} depuis AWS pour la zone affichée. L’échelle et le pas de la grille se rapportent au centre. Le niveau de détail varie, surtout en mer. Près des côtes, les contours de {land} via jsDelivr précisent la couleur de la mer. Certaines petites îles et les marées ne sont pas représentées. La carte intégrée reste disponible près des pôles et hors ligne.",
     "maps": "Cartes statiques de jour et de nuit de {scope}, réalisées à partir d’images de la NASA. Échelle, projection, couleurs et éclairage adaptés sous licence {license}.",
     "licence": "Licence du logiciel Earth Phases",
     "range": "La position du Soleil est disponible de 2000 à 2030 UTC. Vérifiez l’horloge de votre appareil.",
     "hint": "Touchez ou cliquez pour afficher les commandes",
     "retry": "Réessayer",
-    "loadError": "Impossible de charger le globe. L’espace de recherche reste accessible."
+    "loadError": "Impossible de charger le globe. L’espace de recherche reste accessible.",
+    "sea": "côte",
+    "ibiza": "Comparez le relief à 10 m et le modèle à 400 m dans {ibiza}. Les quatre îles partagent le tracé côtier du modèle. Le fond marin est plat dans cette zone. Les lumières urbaines s’estompent de 4× à 64×.",
+    "ground": "Terrain · IGN"
   },
   "es": {
     "sunError": "No se pudo mostrar la hora solicitada.",
@@ -183,13 +192,16 @@
     "gold": "Oro sobre grafito",
     "scheme": "Paleta III de {phases}. La iluminación sigue la posición geométrica del Sol a la hora UTC actual. El sombreado del relieve, los colores de las profundidades oceánicas y las luces nocturnas son ilustrativos.",
     "terrain": "El relieve de base procede de {relief}, con muestras cada 5 minutos de arco. El valor ETOPO1 mostrado arriba procede del punto más cercano de una cuadrícula independiente de 0,5°. Se expresa en metros respecto al nivel nominal del mar.",
-    "detail": "Entre 4× y 128× el globo puede cargar datos de {tiles} desde AWS para la zona visible. La escala y el espaciado se refieren al centro. El detalle varía, sobre todo en el mar. Cerca de la costa, los contornos de {land} vía jsDelivr afinan el color del mar. Pueden faltar islas pequeñas. No se representan las mareas. El mapa integrado sigue disponible cerca de los polos y sin conexión.",
+    "detail": "Entre 4× y 3072× el globo puede cargar datos de {tiles} desde AWS para la zona visible. La escala y el espaciado se refieren al centro. El detalle varía, sobre todo en el mar. Cerca de la costa, los contornos de {land} vía jsDelivr afinan el color del mar. Pueden faltar islas pequeñas. No se representan las mareas. El mapa integrado sigue disponible cerca de los polos y sin conexión.",
     "maps": "Mapas estáticos diurnos y nocturnos de {scope}, basados en imágenes de la NASA. Escala, proyección, colores e iluminación adaptados bajo la licencia {license}.",
     "licence": "Licencia del software Earth Phases",
     "range": "La posición del Sol está disponible de 2000 a 2030 UTC. Comprueba el reloj del dispositivo.",
     "hint": "Toca o haz clic para ver los controles",
     "retry": "Volver a intentar",
-    "loadError": "No se pudo cargar el globo. El explorador científico sigue disponible."
+    "loadError": "No se pudo cargar el globo. El explorador científico sigue disponible.",
+    "sea": "costa",
+    "ibiza": "Compara el terreno de Ibiza a 10 m con el modelo de 400 m en {ibiza}. Las cuatro islas comparten el contorno costero del modelo. El recuadro no muestra el relieve submarino. Las luces urbanas se atenúan de 4× a 64×.",
+    "ground": "Terreno · IGN"
   },
   "zh-Hans": {
     "sunError": "无法显示所请求的时间。",
@@ -231,12 +243,15 @@
     "gold": "石墨底色与金色",
     "scheme": "采用 {phases} 的第三套配色。光照依据当前协调世界时（UTC）的太阳几何位置计算。地形阴影、海洋深度配色和夜间灯光仅作示意。",
     "terrain": "基础地形取自 {relief}，采样间隔为 5 角分。上方的 ETOPO1 高程取自另一套网格中最近的格点。网格间距为 0.5°，高程以标称海平面为基准，单位为米。",
-    "detail": "放大到 4× 至 128× 时，地球仪可从 AWS 加载可见区域的 {tiles}。比例尺和网格间距以画面中心为准。实际细节因地区而异，海域尤其如此。沿海区域通过 jsDelivr 加载 {land} 轮廓来细化海洋着色。部分小岛可能未显示，潮汐变化未计入。靠近极地或离线时使用内置地图。",
+    "detail": "放大到 4× 至 3072× 时，地球仪可从 AWS 加载可见区域的 {tiles}。比例尺和网格间距以画面中心为准。实际细节因地区而异，海域尤其如此。沿海区域通过 jsDelivr 加载 {land} 轮廓来细化海洋着色。部分小岛可能未显示，潮汐变化未计入。靠近极地或离线时使用内置地图。",
     "maps": "昼夜静态地图由 {scope} 基于 NASA 影像制作。依据 {license} 许可协议调整了比例、投影、颜色和光照。",
     "licence": "Earth Phases 软件许可协议",
     "range": "太阳位置计算适用于 2000 至 2030 年（UTC）。请检查设备时间。",
     "hint": "轻触或点击显示控件",
     "retry": "重试",
-    "loadError": "地球加载失败，仍可使用科研视图。"
+    "loadError": "地球加载失败，仍可使用科研视图。",
+    "sea": "海岸",
+    "ibiza": "在 {ibiza} 中比较伊维萨岛的 10 米地形和 400 米模型。四个岛屿采用与模型相同的海岸线。此区域不显示海底地形。城市灯光从 4× 到 64× 逐渐淡出。",
+    "ground": "地面高程 · IGN"
   }
 }

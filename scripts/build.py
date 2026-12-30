@@ -93,6 +93,37 @@ def split_records(evidence, folder):
     return manifest
 
 
+def ibiza(hosted):
+    """Pin each compressed tile in the HTML, inline it only in the field copy."""
+    folder = root/'data/ibiza'
+    hashes, inline = {}, {}
+    info = data('ibiza/manifest')
+    for name, hexdigest in sorted(info['tiles'].items()):
+        raw = (folder/name).read_bytes()
+        digest = sha256(raw)
+        if digest.hexdigest() != hexdigest:
+            raise ValueError(f'Ibiza grid differs from manifest: {name}')
+        hashes[name] = 'sha256-' + base64.b64encode(digest.digest()).decode()
+        if not hosted:
+            inline[name] = base64.b64encode(raw).decode()
+    if len(hashes) != 16:
+        raise ValueError('Incomplete Ibiza grid')
+    comparison = sha256((folder/'comparison.json').read_bytes())
+    if comparison.hexdigest() != info['comparisonSHA256']:
+        raise ValueError('Ibiza comparison differs from manifest')
+    hashes['comparison.json'] = 'sha256-' + base64.b64encode(comparison.digest()).decode()
+    return 'const ibizaPack=' + json.dumps(dict(hashes=hashes,inline=inline or None)) + ';\n' + read('src/live-ibiza.js') + '\n'
+
+
+def publish_ibiza():
+    target = root/'dist/ibiza'
+    target.mkdir(exist_ok=True)
+    (target/'index.html').write_bytes((root/'src/ibiza.html').read_bytes())
+    (target/'live-ibiza.js').write_bytes(ibiza(True).encode())
+    for name in [*data('ibiza/manifest')['tiles'], 'comparison.json', 'manifest.json', 'sources.json']:
+        (target/name).write_bytes((root/'data/ibiza'/name).read_bytes())
+
+
 def render(records_dir=None):
     maps={k:'data:image/webp;base64,'+base64.b64encode((root/f'data/map-{k}.webp').read_bytes()).decode() for k in ['day','night','relief']}
     evidence={k:data(k) for k in ['observations','solar-benchmarks','maps','terrain','water','clouds','coast','sky','gauges','forecast','dem']}
@@ -118,6 +149,9 @@ def render(records_dir=None):
     script='const ASSETS='+json.dumps(maps)+', EVIDENCE='+json.dumps(evidence,ensure_ascii=False).replace('<','\\u003c')+';\n'
     script+='const recordFiles='+json.dumps(manifest)+';\n'+read('src/records.js')+'\n'
     script+=three()
+    script+=ibiza(records_dir is not None)
+    if records_dir is None:
+        source=source.replace('href="ibiza/"', 'href="https://uwarring82.github.io/earth-twin/ibiza/"')
     # Bundle the pinned modules without fetching code or data at runtime.
     scale=read("src/display-scale.mjs").split("const glsl=")[0].replace("export ", "")
     layers=read("src/twin-layers.mjs").replace("import {displayScale} from './display-scale.mjs';","").replace("export function ","function ")
@@ -138,6 +172,8 @@ if __name__ == '__main__':
     hosted=root/'dist/records' if args.hosted else None
     html=render(hosted)
     (root/'dist/index.html').write_bytes(html.encode())
+    if args.hosted:
+        publish_ibiza()
     if args.point_nemo or args.paired:
         if args.hosted:
             html=render()  # The field copy must still work entirely offline.

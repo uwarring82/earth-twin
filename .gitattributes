@@ -4,3 +4,4 @@ data/raw/*.dat -text
 *.jpg -text
 *.png -text
 *.nc -text
+*.bin -text

@@ -20,7 +20,8 @@
     const bottom=clamp(mercator(Math.max(-1,-c*y+Math.min(s*near,s*far))));
     // Keep an unwrapped x origin even across ±180°. Budget by projected
     // footprint, including a small border for gradients and filtering.
-    for(let z=11;z>=4;z--){
+    const ibiza=view.zoom>=80 && globalThis.LiveIbiza?.inside(view);
+    for(let z=ibiza?14:12;z>=4;z--){
       const n=2**z, pad=4/size;
       const left=Math.floor((u-half)*n-pad), right=Math.ceil((u+half)*n+pad);
       const north=Math.max(0,Math.floor(top*n-pad)), south=Math.min(n,Math.ceil(bottom*n+pad));
@@ -33,8 +34,13 @@
           distance:Math.hypot(i+.5-u*n,j+.5-mercator(s)*n)});
       }
       tiles.sort((a,b)=>a.distance-b.distance);
-      return {id:[z,left,north,cols,rows].join('/'),z,w:cols*size,h:rows*size,
+      const box={id:[z,left,north,cols,rows].join('/'),z,w:cols*size,h:rows*size,
         u:(left+cols/2)/n,v:(north+rows/2)/n,sx:n/cols,sy:n/rows,tiles};
+      if(ibiza){
+        const local=LiveIbiza.bounds(box);
+        if(local.ids.length){box.local=local;box.id+='/ibiza';}
+      }
+      return box;
     }
     return null;
   }
@@ -124,13 +130,13 @@
     }
     const mask=ctx.getImageData(0,0,w,h).data;
     surface.width=surface.height=0;
-    for(let k=0;k<mask.length;k+=4)box.bytes[k+1]=255-mask[k+3];
+    for(let k=0;k<mask.length;k+=4)if(!box.survey?.[k/4])box.bytes[k+1]=255-mask[k+3];
     return {...box,coast:true};
   }
 
   // Join heights before calculating gradients so a ridge crossing a tile
   // boundary has the same neighbours on either side. Gaps retain the base.
-  function shade(box,tiles){
+  function shade(box,tiles,parts){
     const {w,h,z}=box, grid=new Float32Array(w*h).fill(NaN);
     let count=0;
     for(const {key,x,y} of box.tiles){
@@ -139,7 +145,8 @@
       count++;
       for(let j=0;j<size;j++)grid.set(tile.subarray(j*size,(j+1)*size),(j+y)*w+x);
     }
-    if(!count)return null;
+    if(!count && !parts)return null;
+    const survey=parts && LiveIbiza.insert(box,grid,parts);
     const bytes=new Uint8ClampedArray(4*w*h);
     let low=Infinity, high=-Infinity;
     for(let j=1;j<h-1;j++){
@@ -153,16 +160,26 @@
         // The zero contour controls relief contrast only. Low elevations
         // on land must not be interpreted as a flooded coastal plain.
         low=Math.min(low,m);high=Math.max(high,m);
-        const sea=clamp((1-m)/2), level=clamp(m/3600), depth=clamp(-m/5800);
-        const slope=(dx+dy)/Math.sqrt((.36*metres+36)**2+2*(dx*dx+dy*dy));
+        // The surrounding EU-DEM tiles can encode the open Mediterranean
+        // as a flat zero. Before the regional coast vector arrives, match
+        // this water to the inset. The four OSM masks always take priority.
+        const local=survey?.[k], flatSea=!!parts && !local && m===0;
+        const sea=local ? Number(local>1) : flatSea?1:clamp((1-m)/2);
+        const level=clamp(m/(local?700:3600)), depth=clamp(-m/5800);
+        const soften=local ? 2 : 36;
+        const slope=(dx+dy)/Math.sqrt((.36*metres+soften)**2+2*(dx*dx+dy*dy));
         const gain=(.91+.25*level+sea*(.25-.48*depth))*(1+(.53-.13*sea)*slope);
-        bytes[4*k]=255*clamp(Math.min(i,j,w-1-i,h-1-j)/4);
-        bytes[4*k+1]=m<0?255:0;
+        const edge=local>2 ? (local-3)/250 : 1;
+        bytes[4*k]=255*edge*edge*(3-2*edge)*clamp(Math.min(i,j,w-1-i,h-1-j)/4);
+        bytes[4*k+1]=(local?local>1:flatSea || m<0)?255:0;
         bytes[4*k+2]=99+20*level-46*sea;
         bytes[4*k+3]=128*gain;
       }
     }
-    return {...box,bytes,partial:count!==box.tiles.length,coast:low>50 || high< -300};
+    const complete=!!parts && box.local.full;
+    return {...box,bytes,survey,parts,partial:!complete && (count!==box.tiles.length || !!box.local && !parts),
+      coast:!!parts || low>50 || high< -300,
+      needLand:!complete && count>0 && low<=50 && high>=-300};
   }
 
   function create(redraw,fetchTile=load,fetchCoast=coast){
@@ -174,9 +191,9 @@
       pending=null;
       target=null;
     }
-    function show(box){
-      current=shade(box,cache);
-      if(current && !current.coast){
+    function show(box,parts){
+      current=shade(box,cache,parts);
+      if(current?.needLand){
         // One independent download per visit, only near sea level. Keep
         // the bundled ocean tint until the checked outlines are available.
         land??=fetchCoast().catch(()=>null);
@@ -189,11 +206,22 @@
     }
     async function acquire(box){
       const request=pending=new AbortController();
+      // Ibiza works without any third-party services. Retain the local
+      // coast while the surrounding global tiles and outlines arrive.
+      let parts;
+      if(box.local){
+        try{parts=await LiveIbiza.acquire(box);}catch{/* Fall back to global relief. */}
+        if(pending!==request)return;
+        if(parts){
+          show(box,parts);
+          if(box.local.full){pending=null;return;}
+        }
+      }
       const timeout=setTimeout(()=>request.abort(),15000);
       // On a slow connection expose the centre before waiting for the
       // outer tiles. Limit the expensive shading pass to two per view.
       const preview=setTimeout(()=>{
-        if(pending===request && !current && cache.has(box.tiles[0].key))show(box);
+        if(pending===request && !current && cache.has(box.tiles[0].key))show(box,parts);
       },1800);
       const queue=box.tiles.slice();
       async function worker(){
@@ -215,7 +243,7 @@
       clearTimeout(preview);
       if(pending!==request)return;
       pending=null;
-      show(box);
+      show(box,parts);
       if(!current || current.partial)retryAt=Date.now()+60000;
     }
     function update(view,radius,w,h,moving){
@@ -240,11 +268,15 @@
     out[1]=.5+(mercator(s)-box.v)*box.sy;
     return out[0]>=0 && out[0]<1 && out[1]>=0 && out[1]<1;
   }
-  function atCentre(box,view){
+  function centre(box,view){
     const p=[];
     if(!box || !locate(box,.5+view.lon/360,Math.sin(view.lat*rad),p))return false;
-    return box.bytes[4*(Math.floor(p[0]*box.w)+box.w*Math.floor(p[1]*box.h))]>0;
+    const k=Math.floor(p[0]*box.w)+box.w*Math.floor(p[1]*box.h);
+    if(!box.bytes[4*k])return false;
+    const z=box.parts && LiveIbiza.sample(box.parts,view);
+    return z===undefined?'mapzen':z===null?'osm':'ign';
   }
-  globalThis.LiveTerrain={create,locate,atCentre,spacing};
+  const atCentre=(box,view)=>!!centre(box,view);
+  globalThis.LiveTerrain={create,locate,centre,atCentre,spacing};
   if(typeof module!=='undefined')module.exports={...globalThis.LiveTerrain,plan,decode,shade,traceLand};
 })();

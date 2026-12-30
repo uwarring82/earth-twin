@@ -28,8 +28,8 @@
     }
   }
 
-  function coordinates(lang){
-    const number=new Intl.NumberFormat(lang,{minimumFractionDigits:2,maximumFractionDigits:2});
+  function coordinates(lang,digits=2){
+    const number=new Intl.NumberFormat(lang,{minimumFractionDigits:digits,maximumFractionDigits:digits});
     const west=['fr','es'].includes(lang)?'O':'W',east=lang==='de'?'O':'E';
     return p=>{
       const lat=number.format(Math.abs(p.lat))+'°',lon=number.format(Math.abs(p.lon))+'°';

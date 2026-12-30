@@ -1,4 +1,4 @@
-# Earth Twin 0.9.0 · Live globe and Explorer · 30 December 2026
+# Earth Twin 0.10.0 · Live globe and Explorer · 30 December 2026
 
 [Earth Twin](https://uwarring82.github.io/earth-twin/) opens on the globe at
 the current UTC. Tap once and select **Explorer** to open the
@@ -55,7 +55,7 @@ and licence text retain their original language.
   changes. Near a pole or outside the disc the north-up constraint may have
   no continuous inverse. Relative displacement takes over there. Double tap
   and wheel zoom about the pointed location. The controls and keyboard
-  offer centre zoom, arrows and Home. The zoom limit is 128×.
+  offer centre zoom, arrows and Home. The zoom limit is 3,072×.
 
 ### Zooming into a region
 
@@ -63,7 +63,7 @@ Open [Freiburg and the Upper Rhine](https://uwarring82.github.io/earth-twin/#liv
 or [the Alps](https://uwarring82.github.io/earth-twin/#live/46.5/10/64).
 The optional fragment `#live/latitude/longitude/zoom` sets the initial camera.
 The pinned location uses degrees north and east with a minus for south or
-west. Zoom is between 1 and 128. Opening the link retains the current UTC.
+west. Zoom is between 1 and 3,072. Opening the link retains the current UTC.
 Subsequent gestures leave the URL unchanged.
 
 At 4× and above, tapping reveals the magnification and a distance bar
@@ -72,8 +72,11 @@ for the centre of the view. A distance *d* km on a sphere with radius
 where *R* is the displayed globe radius in pixels. An ellipsis indicates
 that finer terrain is being requested. The information panel lists the
 relief source at the centre, the XYZ level and its approximate grid
-spacing when available. It keeps the independent 0.5° ETOPO1 sample
-on a separate line.
+spacing when available. The height is a separate 0.5° ETOPO1 sample
+outside the [Ibiza inset](ibiza.md). Inside, the readout gives the nearest
+IGN ground sample, rounded to the metre, or a dash on the water. Zoom
+to 256× or higher for coordinates to four decimal places. The number of
+digits helps with navigation and does not indicate survey accuracy.
 
 The [tile loader](../src/live-terrain.js) requests
 [Mapzen Terrain Tiles on AWS Open Data](https://registry.opendata.aws/terrain-tiles/)
@@ -86,15 +89,19 @@ during retrieval, offline, in gaps, near the poles and when the viewport
 cannot fit a local tile window. It also supplies all relief below 4×.
 
 The renderer bounds the visible orthographic footprint in Web Mercator
-and selects the finest level from 4 to 11 that fits within 30 tiles and
+and selects the finest level from 4 to 12 globally and up to 14 in the Ibiza inset that fits within 30 tiles and
 2,048 pixels along either axis. Tile columns wrap across 180°. Each
 256 × 256 Terrarium PNG from
 `https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png`
 encodes height in metres as 256 R + G + B / 256 − 32,768. We join heights
 before taking gradients across tile boundaries and scale the gradient
 by local grid spacing. The display blends into this relief between 4×
-and 8×, fading out the coarse city lights. Both renderers use the same
-shading and mask. The surface geometry and solar model are unchanged.
+and 8×. City lights use a separate fade after tone mapping. Their weight
+is 1 − 3t² + 2t³ where t = clamp(log₂(zoom / 4) / 4, 0, 1). The lights
+retain 84%, 50% and 16% at 8×, 16× and 32×, reaching zero at 64×.
+The same curve applies when zooming back, even if tiles are missing.
+Initial night relief also eases in over 360 ms unless the browser requests
+reduced motion. Both renderers use the same shading and mask. The surface geometry and solar model are unchanged.
 
 For latitude φ and tile level *z*, nominal spacing is about
 40,075,017 cos(φ) / (256 × 2^*z*) metres. At 47.99° N a z9 tile has

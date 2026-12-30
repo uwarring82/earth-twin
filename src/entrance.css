@@ -128,3 +128,11 @@ body.live{overflow:hidden;overscroll-behavior:none;background:#222223}
 #entrance #liveRetry{margin-top:14px;padding:0 22px;border:1px solid var(--blue);border-radius:28px;color:var(--blue)}
 
 #sunError{position:absolute;top:calc(env(safe-area-inset-top) + var(--air) + 52px);left:var(--edge);right:var(--edge);margin:0;text-align:center;font:13px/1.4 system-ui,sans-serif;color:var(--ink);pointer-events:none}
+
+#ibizaCredit{
+  position:absolute;bottom:max(4px,env(safe-area-inset-bottom));right:8px;
+  max-width:calc(100% - 16px);font:10px/1.35 system-ui;color:#eee;
+  background:#16181bd9;border-radius:4px;padding:2px 6px;
+}
+#ibizaCredit a{color:inherit;text-decoration:underline}
+#entrance.controls-visible:has(#ibizaCredit:not([hidden])) .liveBottom{bottom:calc(env(safe-area-inset-bottom) + max(30px,var(--air)))}
