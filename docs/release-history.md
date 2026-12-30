@@ -1,5 +1,13 @@
 # Earth Twin release history
 
+## 0.11.0 · Terrain on demand and labelled contours · 30 December 2026
+
+[Earth-Twin-0.11.0.zip](https://uwarring82.github.io/earth-twin/Earth-Twin-0.11.0.zip)
+includes the [terrain coverage index and contour renderer](terrain-streaming.md).
+The remote elevation tiles require a connection. The workflow retains the
+[0.10.0 Ibiza snapshot](https://github.com/uwarring82/earth-twin/tree/5da39c8355d34c81d53f88c69d1c4af492444727)
+and all previous research packages.
+
 ## 0.10.0 · Ibiza at 10 m · 30 December 2026
 
 [Earth-Twin-0.10.0.zip](https://uwarring82.github.io/earth-twin/Earth-Twin-0.10.0.zip)

@@ -34,5 +34,9 @@
   "0.10.0": {
     "manifest_sha256": "0e6441df6d317f02000534ef63594201ed7ce75b81f41d0c63c89e36aea1e222",
     "zip_sha256": "e1853313fb0d0d0c5429422a97da9c0ef4040bbe88e3ce4b498de42d08005b84"
+  },
+  "0.11.0": {
+    "manifest_sha256": "75f2c6aeea45a784e1ea597e2257cffa242af3e09def5d81a5d9e42747b59bbd",
+    "zip_sha256": "9b0f1ce84f355037a8967402c5dd79dc3a4bab73b837ad03a7d31119e4fb4815"
   }
 }

@@ -1,6 +1,6 @@
-# Earth Twin 0.10.0 · Ibiza at 10 m
+# Earth Twin 0.11.0 · Terrain on demand and labelled contours
 
-**[Live globe](https://uwarring82.github.io/earth-twin/)** · **[Point Nemo](https://uwarring82.github.io/earth-twin/#place/point-nemo/horizon)** · **[Earth Twin Explorer](https://uwarring82.github.io/earth-twin/#solar)** · **[Four-hour replication](https://uwarring82.github.io/earth-twin/#replication)** · **[Compare three cloud forecasts](https://uwarring82.github.io/earth-twin/#spatial)** · [Research package](https://uwarring82.github.io/earth-twin/Earth-Twin-0.10.0.zip) · [Build revision](https://uwarring82.github.io/earth-twin/revision.txt) · [File checksums](https://uwarring82.github.io/earth-twin/SHA256SUMS)
+**[Live globe](https://uwarring82.github.io/earth-twin/)** · **[Point Nemo](https://uwarring82.github.io/earth-twin/#place/point-nemo/horizon)** · **[Earth Twin Explorer](https://uwarring82.github.io/earth-twin/#solar)** · **[Four-hour replication](https://uwarring82.github.io/earth-twin/#replication)** · **[Compare three cloud forecasts](https://uwarring82.github.io/earth-twin/#spatial)** · [Research package](https://uwarring82.github.io/earth-twin/Earth-Twin-0.11.0.zip) · [Build revision](https://uwarring82.github.io/earth-twin/revision.txt) · [File checksums](https://uwarring82.github.io/earth-twin/SHA256SUMS)
 
 ## Live globe
 
@@ -10,7 +10,9 @@ The entrance opens on Earth and a UTC clock in **III · Gold on graphite** from 
 
 [Compare Ibiza with Skyline](https://uwarring82.github.io/earth-twin/ibiza/) by sliding between 10 m terrain and 400 m studs. Check how a headland changes with grid size, or select a summit to compare ground height, surface height and whole plates. [Open Ibiza](https://uwarring82.github.io/earth-twin/#live/38.97/1.417/270), [sa Talaia](https://uwarring82.github.io/earth-twin/#live/38.911/1.27366/3072) or [Es Vedrà](https://uwarring82.github.io/earth-twin/#live/38.866533/1.200208/3072) on the globe. [Data and methods](docs/ibiza.md) cover four islands and explain why a 10 m grid does not establish 10 m accuracy.
 
-Try [Freiburg and the Upper Rhine at 128×](https://uwarring82.github.io/earth-twin/#live/47.99/7.85/128) or [the Alps at 64×](https://uwarring82.github.io/earth-twin/#live/46.5/10/64). From 4×, pause to load finer relief. Tap for a scale bar, then open the information panel for the grid spacing at the centre. [Mapzen terrain tiles](https://registry.opendata.aws/terrain-tiles/) and Natural Earth coastlines require a connection. Detail varies by region and remains coarser over most of the ocean. The bundled relief works offline.
+Try [Freiburg at 3,072×](https://uwarring82.github.io/earth-twin/#live/47.99/7.85/3072), [Innsbruck at 1,536×](https://uwarring82.github.io/earth-twin/#live/47.265/11.38/1536) or [the Alps at 64×](https://uwarring82.github.io/earth-twin/#live/46.5/10/64). Pause to load finer relief. At 64×, labelled land contours appear as the lights finish fading. Tap **ⓘ** to see the interval, turn off the lines or check the source and grid spacing under the centre.
+
+[Mapterhorn](https://mapterhorn.com/attribution/) combines a nominal 30 m global land surface with finer regional surveys, many at 10 m or better. The browser requests tiles only for the current view. Oceans, polar caps and gaps have coarser coverage. The bundled globe and field copy of Ibiza work offline. See [coverage, storage estimates and contour methods](docs/terrain-streaming.md).
 
 The [catalogue](data/live-names.json) includes 51 features on land and 42 undersea. Labels, controls and globe details automatically use the first supported browser language from English, German, French, Spanish and Simplified Chinese. English is the fallback. The research explorer remains in English.
 
@@ -131,11 +133,11 @@ The check replays the cloud forecasts and scores in JavaScript and Python, repro
 
 The [regional handoff](docs/field-handoff.md) links the acquisition runs, remaining source checks and replay commands. The [manual acquisition workflow](.github/workflows/acquire.yml) downloads fresh copies of the 2024 records, static terrain and reference coast. It checks them against the frozen data before offering an artifact. It never issues a new prediction or requests target measurements. The packaged research views and routine tests require no network data access.
 
-The earlier [0.5.0 spatial motion](https://uwarring82.github.io/earth-twin/Earth-Twin-0.5.0.zip), [0.6.0 four-hour replication](https://uwarring82.github.io/earth-twin/Earth-Twin-0.6.0.zip), [0.7.0 live globe](https://uwarring82.github.io/earth-twin/Earth-Twin-0.7.0.zip) [0.8.0 Point Nemo](https://uwarring82.github.io/earth-twin/Earth-Twin-0.8.0.zip) and [0.9.0 regional relief](https://uwarring82.github.io/earth-twin/Earth-Twin-0.9.0.zip) packages remain available. The [release history](docs/release-history.md) identifies the original 0.7.0 snapshot and two later builds that shared its filename.
+The earlier [0.5.0 spatial motion](https://uwarring82.github.io/earth-twin/Earth-Twin-0.5.0.zip), [0.6.0 four-hour replication](https://uwarring82.github.io/earth-twin/Earth-Twin-0.6.0.zip), [0.7.0 live globe](https://uwarring82.github.io/earth-twin/Earth-Twin-0.7.0.zip) [0.8.0 Point Nemo](https://uwarring82.github.io/earth-twin/Earth-Twin-0.8.0.zip), [0.9.0 regional relief](https://uwarring82.github.io/earth-twin/Earth-Twin-0.9.0.zip) and [0.10.0 Ibiza at 10 m](https://uwarring82.github.io/earth-twin/Earth-Twin-0.10.0.zip) packages remain available. The [release history](docs/release-history.md) identifies the original 0.7.0 snapshot and two later builds that shared its filename.
 
 ## Reuse and citation
 
-For an internal reference use **Earth Twin contributors (2026), Earth Twin 0.10.0, Ibiza at 10 m, research snapshot, 30 December 2026**. Cite the source data separately. No public licence for original code or notes has been assigned. No project DOI has been minted. No endorsement is implied.
+For an internal reference use **Earth Twin contributors (2026), Earth Twin 0.11.0, Terrain on demand and labelled contours, research snapshot, 30 December 2026**. Cite the source data separately. No public licence for original code or notes has been assigned. No project DOI has been minted. No endorsement is implied.
 
 ### Point Nemo
 
@@ -147,6 +149,6 @@ For an internal reference use **Earth Twin contributors (2026), Earth Twin 0.10.
 
 NOAA GML SURFRAD data are CC0 1.0. The [observation guide](docs/observations.md) lists both network publications and usage guidance. Solar System Scope / INOVE Earth Day and Earth Night maps are [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), NASA-based, downsampled and converted by Earth Phases, projected and relit here. See [attribution](docs/map.md) for reproduction.
 
-[Live globe sources](docs/entrance.md) include NOAA ETOPO 2022, [Mapzen and its providers](https://github.com/tilezen/joerd/blob/master/docs/attribution.md), Natural Earth and the IHO-IOC GEBCO Gazetteer of Undersea Feature Names, www.gebco.net. [EUMETSAT infrared imagery](docs/live-weather.md) is retrieved separately when available.
+[Live globe sources](docs/entrance.md) include NOAA ETOPO 2022, [Mapterhorn and its providers](https://mapterhorn.com/attribution/), [Mapzen and its providers](https://github.com/tilezen/joerd/blob/master/docs/attribution.md), Natural Earth and the IHO-IOC GEBCO Gazetteer of Undersea Feature Names, www.gebco.net. [EUMETSAT infrared imagery](docs/live-weather.md) is retrieved separately when available.
 
 Credit NOAA NCEI for ETOPO1 and NOAA CO-OPS for gauge 8638610. Credit NASA Earth Observations and the MODIS Atmosphere Science Team at NASA Goddard for the cloud retrievals. For the regional studies also credit NOAA GOES-R Series, NASA JPL SRTMGL1 via ESA STEP and Natural Earth. See the layer notes for reuse terms and exact acquisitions.

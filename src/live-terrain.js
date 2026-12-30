@@ -7,7 +7,7 @@
   const spacing=(z,lat)=>40075016.686*Math.cos(lat*rad)/(size*2**z);
   const clamp=x=>Math.max(0,Math.min(1,x));
 
-  function plan(view,radius,width,height){
+  function plan(view,radius,width,height,index){
     if(view.zoom<4 || !(radius>0 && width>0 && height>0) || Math.abs(view.lat)>=85.05112878)return null;
     const R=radius*view.zoom, x=width/(2*R), y=height/(2*R);
     const a=view.lat*rad, s=Math.sin(a), c=Math.cos(a);
@@ -21,7 +21,11 @@
     // Keep an unwrapped x origin even across ±180°. Budget by projected
     // footprint, including a small border for gradients and filtering.
     const ibiza=view.zoom>=80 && globalThis.LiveIbiza?.inside(view);
-    for(let z=ibiza?14:12;z>=4;z--){
+    // Only choose a level above the planet layer where a fine archive
+    // exists. Further poleward, z13 already samples at 10 m or better.
+    const extra=ibiza || !index || index.fine(u,mercator(s));
+    const maxZ=extra && spacing(13,view.lat)>10 ? 14 : 13;
+    for(let z=maxZ;z>=4;z--){
       const n=2**z, pad=4/size;
       const left=Math.floor((u-half)*n-pad), right=Math.ceil((u+half)*n+pad);
       const north=Math.max(0,Math.floor(top*n-pad)), south=Math.min(n,Math.ceil(bottom*n+pad));
@@ -45,9 +49,9 @@
     return null;
   }
 
-  function decode(rgba){
-    if(rgba.length!==size*size*4)throw Error('Unexpected terrain size');
-    const heights=new Float32Array(size*size);
+  function decode(rgba,side=size){
+    if(rgba.length!==side*side*4)throw Error('Unexpected terrain size');
+    const heights=new Float32Array(side*side);
     for(let i=0,k=0;i<heights.length;i++,k+=4){
       const h=256*rgba[k]+rgba[k+1]+rgba[k+2]/256-32768;
       if(rgba[k+3]!==255 || !(h>=-12000 && h<=10000))throw Error('Invalid terrain sample');
@@ -56,18 +60,21 @@
     return heights;
   }
 
-  async function load(key,signal){
-    const res=await fetch('https://s3.amazonaws.com/elevation-tiles-prod/terrarium/'+key+'.png',
-      {signal,credentials:'omit',referrerPolicy:'no-referrer'});
-    if(!res.ok || res.headers.get('content-type')?.split(';')[0]!=='image/png')throw Error('Terrain unavailable');
+  async function load(key,signal,regional=false){
+    const side=regional?512:size;
+    const url=regional?'https://tiles.mapterhorn.com/'+key+'.webp'
+      :'https://s3.amazonaws.com/elevation-tiles-prod/terrarium/'+key+'.png';
+    const res=await fetch(url,{signal,credentials:'omit',referrerPolicy:'no-referrer'});
+    if(!res.ok || res.headers.get('content-type')?.split(';')[0]!== (regional?'image/webp':'image/png'))
+      throw Error('Terrain unavailable');
     const bitmap=await createImageBitmap(await res.blob(),{colorSpaceConversion:'none'});
     try{
-      if(bitmap.width!==size || bitmap.height!==size)throw Error('Unexpected terrain dimensions');
+      if(bitmap.width!==side || bitmap.height!==side)throw Error('Unexpected terrain dimensions');
       const surface=document.createElement('canvas');
-      surface.width=surface.height=size;
+      surface.width=surface.height=side;
       const ctx=surface.getContext('2d',{willReadFrequently:true});
       ctx.drawImage(bitmap,0,0);
-      const heights=decode(ctx.getImageData(0,0,size,size).data);
+      const heights=decode(ctx.getImageData(0,0,side,side).data,side);
       surface.width=surface.height=0;
       return heights;
     }finally{bitmap.close();}
@@ -139,9 +146,11 @@
   function shade(box,tiles,parts){
     const {w,h,z}=box, grid=new Float32Array(w*h).fill(NaN);
     let count=0;
+    const levels=new Map();
     for(const {key,x,y} of box.tiles){
       const tile=tiles.get(key);
       if(!tile)continue;
+      if(tile.mapterhorn)levels.set(x+y*w,tile.mapterhorn);
       count++;
       for(let j=0;j<size;j++)grid.set(tile.subarray(j*size,(j+1)*size),(j+y)*w+x);
     }
@@ -166,7 +175,7 @@
         const local=survey?.[k], flatSea=!!parts && !local && m===0;
         const sea=local ? Number(local>1) : flatSea?1:clamp((1-m)/2);
         const level=clamp(m/(local?700:3600)), depth=clamp(-m/5800);
-        const soften=local ? 2 : 36;
+        const soften=local ? 2 : levels.size ? 5 : 36;
         const slope=(dx+dy)/Math.sqrt((.36*metres+soften)**2+2*(dx*dx+dy*dy));
         const gain=(.91+.25*level+sea*(.25-.48*depth))*(1+(.53-.13*sea)*slope);
         const edge=local>2 ? (local-3)/250 : 1;
@@ -177,12 +186,12 @@
       }
     }
     const complete=!!parts && box.local.full;
-    return {...box,bytes,survey,parts,partial:!complete && (count!==box.tiles.length || !!box.local && !parts),
+    return {...box,bytes,grid,levels,survey,parts,partial:!complete && (count!==box.tiles.length || !!box.local && !parts),
       coast:!!parts || low>50 || high< -300,
       needLand:!complete && count>0 && low<=50 && high>=-300};
   }
 
-  function create(redraw,fetchTile=load,fetchCoast=coast){
+  function create(redraw,fetchTile=load,fetchCoast=coast,index=null){
     const cache=new Map();
     let pending, current, timer, target, retryAt=0, land;
     function cancel(){
@@ -204,7 +213,7 @@
       }
       redraw();
     }
-    async function acquire(box){
+    async function acquire(box,view,radius,w,h){
       const request=pending=new AbortController();
       // Ibiza works without any third-party services. Retain the local
       // coast while the surrounding global tiles and outlines arrive.
@@ -217,7 +226,18 @@
           if(box.local.full){pending=null;return;}
         }
       }
-      const timeout=setTimeout(()=>request.abort(),15000);
+      if(index && box.z>=8){
+        await index.prepare();
+        if(pending!==request)return;
+        // The archive list is immediately available. Check the detailed
+        // coverage once before paying for the first deep tile window.
+        if(box.z===14 && !box.local){
+          box=plan(view,radius,w,h,index);
+          target=box.id;
+        }
+      }
+      const fetchWindow=index && box.z>=8 ? LiveTiles.loader(index,load,fetchTile,request.signal) : fetchTile;
+      const timeout=setTimeout(()=>request.abort(),20000);
       // On a slow connection expose the centre before waiting for the
       // outer tiles. Limit the expensive shading pass to two per view.
       const preview=setTimeout(()=>{
@@ -229,7 +249,7 @@
           const {key}=queue.shift();
           let tile=cache.get(key);
           if(!tile){
-            try{tile=await fetchTile(key,request.signal);}
+            try{tile=await fetchWindow(key,request.signal);}
             catch{continue;}
             if(request.signal.aborted)return;
           }
@@ -249,13 +269,13 @@
     function update(view,radius,w,h,moving){
       if(view.zoom<4){cancel();current=null;return null;}
       if(moving){cancel();return current;}
-      const box=plan(view,radius,w,h);
+      const box=plan(view,radius,w,h,index);
       if(!box){cancel();current=null;return null;}
       if(target===box.id && (!retryAt || Date.now()<retryAt))return current;
       cancel();
       target=box.id;
       retryAt=0;
-      if(current?.id!==box.id || current.partial)timer=setTimeout(()=>acquire(box),180);
+      if(current?.id!==box.id || current.partial)timer=setTimeout(()=>acquire(box,{...view},radius,w,h),180);
       return current;
     }
     return {update,cancel,loading:()=>!!target && !retryAt && (target!==current?.id || current.partial)};
@@ -268,15 +288,22 @@
     out[1]=.5+(mercator(s)-box.v)*box.sy;
     return out[0]>=0 && out[0]<1 && out[1]>=0 && out[1]<1;
   }
-  function centre(box,view){
-    const p=[];
-    if(!box || !locate(box,.5+view.lon/360,Math.sin(view.lat*rad),p))return false;
-    const k=Math.floor(p[0]*box.w)+box.w*Math.floor(p[1]*box.h);
-    if(!box.bytes[4*k])return false;
-    const z=box.parts && LiveIbiza.sample(box.parts,view);
-    return z===undefined?'mapzen':z===null?'osm':'ign';
+  function inspect(box,view,index){
+    const p=[],u=.5+view.lon/360,s=Math.sin(view.lat*rad);
+    if(!box || !locate(box,u,s,p))return null;
+    const x=Math.floor(p[0]*box.w),y=Math.floor(p[1]*box.h),k=x+y*box.w;
+    if(!box.bytes[4*k])return null;
+    const local=box.parts && LiveIbiza.sample(box.parts,view);
+    const step=spacing(box.z,view.lat);
+    if(local!==undefined)return {source:local===null?'osm':'ign',height:local,step:Math.max(step,10)};
+    const level=box.levels.get((x&~255)+(y&~255)*box.w);
+    // The land product flattens water. A sea pixel is not a sounding.
+    const water=box.coast?box.bytes[4*k+1]>=128:box.grid[k]===0;
+    return level?{source:'mapterhorn',height:water?null:box.grid[k],step:spacing(level+1,view.lat),level,
+      category:index?.at(u,mercator(s))}:{source:'mapzen',height:box.grid[k],step,level:box.z};
   }
+  const centre=(box,view)=>inspect(box,view)?.source||false;
   const atCentre=(box,view)=>!!centre(box,view);
-  globalThis.LiveTerrain={create,locate,centre,atCentre,spacing};
+  globalThis.LiveTerrain={create,locate,inspect,centre,atCentre,spacing};
   if(typeof module!=='undefined')module.exports={...globalThis.LiveTerrain,plan,decode,shade,traceLand};
 })();

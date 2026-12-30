@@ -109,6 +109,15 @@ async function run(){
     await el('#liveInfo').click();
     await page.waitForFunction(()=>document.querySelector('#liveRelief').textContent.includes('10 m'));
     assert.match(await el('#liveHeight').textContent(),/47[0-6] m/);
+    const lines=el('#liveLines');
+    await lines.waitFor({state:'visible'});
+    assert.ok(Number(await lines.getAttribute('data-labels'))>0);
+    assert.ok(Number(await lines.getAttribute('data-interval'))>=5);
+    assert.match(await el('#contourStep').textContent(),/\d+ m$/);
+    await el('#contourToggle').uncheck();
+    await lines.waitFor({state:'hidden'});
+    await el('#contourToggle').check();
+    await lines.waitFor({state:'visible'});
     await el('a[data-link="ibiza"]').click();
     await el('#map[data-ready="true"]').waitFor();
     assert.equal(await el('#mean').textContent(),'441.2 m');

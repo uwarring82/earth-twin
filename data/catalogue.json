@@ -1,6 +1,6 @@
 {
-  "id": "earth-twin-0.10.0",
-  "version": "0.10.0",
+  "id": "earth-twin-0.11.0",
+  "version": "0.11.0",
   "date": "2026-12-30",
   "status": "public research prototype",
   "frame": "Earth-fixed, geodetic latitude and east longitude in degrees. Projected on a sphere for display. Header datum and positional error unknown.",
@@ -938,12 +938,32 @@
       "parents": []
     },
     {
+      "id": "mapterhorn-entrance",
+      "kind": "optional remote display input",
+      "files": [
+        "data/terrain-coverage.json",
+        "scripts/terrain-coverage.py",
+        "src/live-tiles.js",
+        "src/live-terrain.js",
+        "tests/live-tiles.test.cjs",
+        "docs/terrain-streaming.md"
+      ],
+      "units": "Terrarium metres and nominal source spacing in metres",
+      "provider": "Mapterhorn and contributing elevation providers",
+      "url": "https://mapterhorn.com/data-access/",
+      "rights": "© Mapterhorn and the providers listed at https://mapterhorn.com/attribution/. Elevation tiles are fetched directly. See the entrance credits and docs/terrain-streaming.md.",
+      "limits": "Coverage hints from v0.0.13 describe source intersections. Online tiles can change and combine ground and surface models. Labels are illustrative. No measurements in the archived studies depend on this service.",
+      "parents": []
+    },
+    {
       "id": "entrance-gold-iii",
       "kind": "interactive display",
       "files": [
         "src/entrance.html",
         "src/entrance.css",
         "src/entrance.js",
+        "src/live-contours.js",
+        "tests/live-contours.test.cjs",
         "src/live-gestures.js",
         "src/live-language.js",
         "data/live-strings.json",
@@ -964,6 +984,7 @@
         "earth-phases-static-maps",
         "etopo-2022-entrance",
         "mapzen-entrance",
+        "mapterhorn-entrance",
         "eumetview-ir108-entrance",
         "entrance-geological-names",
         "ibiza-mdt05"

@@ -1,4 +1,4 @@
-# Earth Twin 0.10.0 · Live globe and Explorer · 30 December 2026
+# Earth Twin 0.11.0 · Live globe and Explorer · 30 December 2026
 
 [Earth Twin](https://uwarring82.github.io/earth-twin/) opens on the globe at
 the current UTC. Tap once and select **Explorer** to open the
@@ -72,28 +72,24 @@ for the centre of the view. A distance *d* km on a sphere with radius
 where *R* is the displayed globe radius in pixels. An ellipsis indicates
 that finer terrain is being requested. The information panel lists the
 relief source at the centre, the XYZ level and its approximate grid
-spacing when available. The height is a separate 0.5° ETOPO1 sample
-outside the [Ibiza inset](ibiza.md). Inside, the readout gives the nearest
-IGN ground sample, rounded to the metre, or a dash on the water. Zoom
-to 256× or higher for coordinates to four decimal places. The number of
-digits helps with navigation and does not indicate survey accuracy.
+spacing when available. The height comes from the nearest loaded terrain
+cell. Without tiles it comes from the separate 0.5° ETOPO1 grid. In the
+[Ibiza inset](ibiza.md) the readout gives the nearest IGN ground sample,
+rounded to the metre, or a dash on water. Zoom to 256× or higher for
+coordinates to four decimal places. Digits help with navigation.
 
 The [tile loader](../src/live-terrain.js) requests
+[Mapterhorn](https://mapterhorn.com/attribution/) for close-ups and
 [Mapzen Terrain Tiles on AWS Open Data](https://registry.opendata.aws/terrain-tiles/)
-only after a pause in navigation. Reading the tiles discloses the viewed
-region to the tile host. Requests omit credentials and referrers. No
-device location is requested. The cache holds up to 48 decoded tiles in
-memory and up to five requests run at once. Abandoned views cancel their
-pending tile requests. The bundled ETOPO 2022 map remains available
+for wider views and gaps. Reading tiles discloses the viewed region to
+the tile hosts. Requests omit credentials and referrers. No device
+location is requested. The bundled ETOPO 2022 map remains available
 during retrieval, offline, in gaps, near the poles and when the viewport
 cannot fit a local tile window. It also supplies all relief below 4×.
 
-The renderer bounds the visible orthographic footprint in Web Mercator
-and selects the finest level from 4 to 12 globally and up to 14 in the Ibiza inset that fits within 30 tiles and
-2,048 pixels along either axis. Tile columns wrap across 180°. Each
-256 × 256 Terrarium PNG from
-`https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png`
-encodes height in metres as 256 R + G + B / 256 − 32,768. We join heights
+See [terrain streaming](terrain-streaming.md) for tile selection,
+coverage, storage and contour generation. Both providers use Terrarium
+heights in metres, 256 R + G + B / 256 − 32,768. We join heights
 before taking gradients across tile boundaries and scale the gradient
 by local grid spacing. The display blends into this relief between 4×
 and 8×. City lights use a separate fade after tone mapping. Their weight
@@ -103,7 +99,7 @@ The same curve applies when zooming back, even if tiles are missing.
 Initial night relief also eases in over 360 ms unless the browser requests
 reduced motion. Both renderers use the same shading and mask. The surface geometry and solar model are unchanged.
 
-For latitude φ and tile level *z*, nominal spacing is about
+For latitude φ and a 256 px Mapzen tile at level *z*, nominal spacing is about
 40,075,017 cos(φ) / (256 × 2^*z*) metres. At 47.99° N a z9 tile has
 about 205 m spacing. This describes the delivered raster. It cannot
 establish the source resolution or vertical accuracy. Mapzen combines
