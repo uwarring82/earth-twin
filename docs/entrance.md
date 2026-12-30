@@ -1,4 +1,4 @@
-# Earth Twin 0.7.0 · Live globe and Explorer · 19 December 2026
+# Earth Twin 0.9.0 · Live globe and Explorer · 30 December 2026
 
 [Earth Twin](https://uwarring82.github.io/earth-twin/) opens on the globe at
 the current UTC. Tap once and select **Explorer** to open the
@@ -55,8 +55,68 @@ and licence text retain their original language.
   changes. Near a pole or outside the disc the north-up constraint may have
   no continuous inverse. Relative displacement takes over there. Double tap
   and wheel zoom about the pointed location. The controls and keyboard
-  offer centre zoom, arrows and Home. The zoom limit is 6×, reduced from
-  12× to limit visible magnification of the fixed-resolution surface.
+  offer centre zoom, arrows and Home. The zoom limit is 128×.
+
+### Zooming into a region
+
+Open [Freiburg and the Upper Rhine](https://uwarring82.github.io/earth-twin/#live/47.99/7.85/128)
+or [the Alps](https://uwarring82.github.io/earth-twin/#live/46.5/10/64).
+The optional fragment `#live/latitude/longitude/zoom` sets the initial camera.
+The pinned location uses degrees north and east with a minus for south or
+west. Zoom is between 1 and 128. Opening the link retains the current UTC.
+Subsequent gestures leave the URL unchanged.
+
+At 4× and above, tapping reveals the magnification and a distance bar
+for the centre of the view. A distance *d* km on a sphere with radius
+6,371 km projects to 2 *R* sin(*d* / 12,742) CSS pixels when centred,
+where *R* is the displayed globe radius in pixels. An ellipsis indicates
+that finer terrain is being requested. The information panel lists the
+relief source at the centre, the XYZ level and its approximate grid
+spacing when available. It keeps the independent 0.5° ETOPO1 sample
+on a separate line.
+
+The [tile loader](../src/live-terrain.js) requests
+[Mapzen Terrain Tiles on AWS Open Data](https://registry.opendata.aws/terrain-tiles/)
+only after a pause in navigation. Reading the tiles discloses the viewed
+region to the tile host. Requests omit credentials and referrers. No
+device location is requested. The cache holds up to 48 decoded tiles in
+memory and up to five requests run at once. Abandoned views cancel their
+pending tile requests. The bundled ETOPO 2022 map remains available
+during retrieval, offline, in gaps, near the poles and when the viewport
+cannot fit a local tile window. It also supplies all relief below 4×.
+
+The renderer bounds the visible orthographic footprint in Web Mercator
+and selects the finest level from 4 to 11 that fits within 30 tiles and
+2,048 pixels along either axis. Tile columns wrap across 180°. Each
+256 × 256 Terrarium PNG from
+`https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png`
+encodes height in metres as 256 R + G + B / 256 − 32,768. We join heights
+before taking gradients across tile boundaries and scale the gradient
+by local grid spacing. The display blends into this relief between 4×
+and 8×, fading out the coarse city lights. Both renderers use the same
+shading and mask. The surface geometry and solar model are unchanged.
+
+For latitude φ and tile level *z*, nominal spacing is about
+40,075,017 cos(φ) / (256 × 2^*z*) metres. At 47.99° N a z9 tile has
+about 205 m spacing. This describes the delivered raster. It cannot
+establish the source resolution or vertical accuracy. Mapzen combines
+regional DEMs, SRTM, GMTED and other surveys. Most bathymetry comes
+from the 1 arcminute ETOPO1 grid, even at much finer display spacing.
+See [sources and artefacts](https://github.com/tilezen/joerd/blob/master/docs/data-sources.md)
+and [provider credits](https://github.com/tilezen/joerd/blob/master/docs/attribution.md).
+Terrain Tiles was accessed on 30 December 2026. Individual tiles are
+unpinned, excluded from the research package and never used for analysis.
+
+Near sea level the first regional view also requests the
+[World Atlas 2.0.2 land polygons](https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/land-10m.json)
+from jsDelivr. The browser checks SHA-256
+`9b9f584709c119d63fbadf484ce425260497697b7166be7a2fe360e8c0b171a8`
+before using the file. The [Natural Earth](https://www.naturalearthdata.com/downloads/10m-physical-vectors/10m-land/)
+1:10 million outline separates the ocean from low-lying land, including
+polders. The base ocean tint remains if the outline is unavailable.
+Small islands, inland waters and intertidal flats can be omitted or
+generalized. Neither the coast nor the shading represents a local tide
+or a flood estimate. See the [World Atlas licence](https://github.com/topojson/world-atlas/blob/master/LICENSE).
 
 ### Geological names
 
@@ -168,7 +228,9 @@ cmp "$work/map-relief.webp" data/map-relief.webp
 Run `python3 scripts/check.py` and `python3 scripts/build.py`. With Playwright
 and Chromium available, run `node scripts/check-entrance.cjs` and repeat with
 `SOFTWARE=1`. Set `CHROMIUM_PATH` to an installed executable if needed. The
-offline browser check uses a synthetic infrared fixture. It covers UTC year
+offline browser check uses synthetic infrared and Terrarium fixtures.
+It compares pixels before and after the terrain loads and checks recovery
+when the tile requests fail. It covers UTC year
 rollover, cloud expiry after suspension, the four-second timeout, two contacts
 followed by one, the return pinch, double tap, the zoom cap, label visibility,
 keyboard access, tablet sizing and research links. Run

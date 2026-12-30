@@ -37,6 +37,7 @@ jobs:
           CHROMIUM_PATH=$(command -v google-chrome)
           export CHROMIUM_PATH
           node scripts/check-entrance.cjs
+          SOFTWARE=1 node scripts/check-entrance.cjs
           node scripts/check-languages.cjs
           node scripts/check-nemo.cjs
           python3 scripts/build.py --hosted
@@ -101,6 +102,16 @@ jobs:
         run: |
           python3 december-release/scripts/release.py
           cp december-release/dist/Earth-Twin-0.7.0.zip dist/
+      - name: Restore the Point Nemo research snapshot
+        uses: actions/checkout@v6
+        with:
+          ref: 158582e7c4e41b843ad7cf3d6fc298f0a24a03b7
+          path: point-nemo-release
+          persist-credentials: false
+      - name: Rebuild the 0.8.0 archive
+        run: |
+          python3 point-nemo-release/scripts/release.py
+          cp point-nemo-release/dist/Earth-Twin-0.8.0.zip dist/
       - name: Verify the inner manifests, every member and the ZIP digests
         run: python3 scripts/check_release.py
       - name: Record build revision and file hashes

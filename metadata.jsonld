@@ -2,10 +2,10 @@
   "@context": "https://schema.org",
   "@type": "SoftwareSourceCode",
   "name": "Earth Twin",
-  "version": "0.8.0",
-  "datePublished": "2026-12-23",
+  "version": "0.9.0",
+  "datePublished": "2026-12-30",
   "dateCreated": "2026-12-18",
-  "description": "A multilingual globe with current UTC illumination, shaded relief and optional satellite clouds opens the Earth Twin Explorer. Solar geometry, station irradiance, land and seafloor relief, local water levels and monthly satellite cloud fraction with separate observation times and reference frames. Regional studies add SRTM terrain, GOES-16 cloud masks, a tide gauge network and a prospective NOAA baseline comparison. The ET-CM-2 historical holdout compares cloud translation with persistence at two leads. ET-CM-3 tests spatial motion against rigid translation and persistence on previously unused 2023 satellite dates. ET-CM-7 compares three unchanged forecast models at four UTC hours on disjoint 2023 dates. ET-CM-4 failed coverage, ET-CM-5 stopped on metadata and ET-CM-6 lacked fit overlap. All three are unscored. The Point Nemo explorer combines a simulated horizon, a measured Argo profile, an ETOPO 2022 window and records of the Jules Verne ATV.",
+  "description": "A multilingual globe with current UTC illumination, shaded relief with on-demand terrain tiles and optional satellite clouds opens the Earth Twin Explorer. Solar geometry, station irradiance, land and seafloor relief, local water levels and monthly satellite cloud fraction with separate observation times and reference frames. Regional studies add SRTM terrain, GOES-16 cloud masks, a tide gauge network and a prospective NOAA baseline comparison. The ET-CM-2 historical holdout compares cloud translation with persistence at two leads. ET-CM-3 tests spatial motion against rigid translation and persistence on previously unused 2023 satellite dates. ET-CM-7 compares three unchanged forecast models at four UTC hours on disjoint 2023 dates. ET-CM-4 failed coverage, ET-CM-5 stopped on metadata and ET-CM-6 lacked fit overlap. All three are unscored. The Point Nemo explorer combines a simulated horizon, a measured Argo profile, an ETOPO 2022 window and records of the Jules Verne ATV.",
   "programmingLanguage": [
     "JavaScript",
     "Python"
@@ -136,6 +136,16 @@
     },
     {
       "@type": "Dataset",
+      "name": "Mapzen Terrain Tiles, optional display layer",
+      "url": "https://registry.opendata.aws/terrain-tiles/"
+    },
+    {
+      "@type": "Dataset",
+      "name": "Natural Earth land, World Atlas 2.0.2",
+      "url": "https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/land-10m.json"
+    },
+    {
+      "@type": "Dataset",
       "name": "EUMETSAT Geostationary Ring 10.8 µm infrared composite, optional remote imagery",
       "url": "https://view.eumetsat.int/productviewer/productDetails/mumi%3Aworldcloudmap_ir108"
     },
@@ -172,5 +182,5 @@
   ],
   "codeRepository": "https://github.com/uwarring82/earth-twin",
   "url": "https://uwarring82.github.io/earth-twin/",
-  "dateModified": "2026-12-23"
+  "dateModified": "2026-12-30"
 }
