@@ -103,3 +103,21 @@ test('requests wait for rest, cancelled results never appear and a repeated view
   assert.equal(calls,total);
   assert.ok(atCentre(draw(),view));
 });
+
+test('land paths unwrap Fiji-like seam vertices and close polar rings off the map',()=>{
+  const {traceLand}=require('../src/live-terrain.js');
+  const arcs=[
+    [[180,-17],[-360,0],[1,0],[0,1],[-1,0],[360,0],[-1,0],[0,-1],[1,0]],
+    [[-180,-70],[120,-2],[120,2],[120,0],[-360,0]]
+  ];
+  const atlas={transform:{scale:[1,1],translate:[0,0]},arcs,
+    objects:{land:{geometries:[{arcs:[[[0]],[[1]]]}]}}};
+  const rings=[];
+  const path={moveTo(x,y){rings.push([[x,y]]);},lineTo(x,y){rings.at(-1).push([x,y]);},closePath(){}};
+  const {west,east}=traceLand(atlas,path);
+  const x=rings[0].map(p=>p[0]);
+  assert.ok(Math.max(...x)-Math.min(...x)<.006);
+  assert.ok(west<0 || east>1);
+  assert.ok(rings[1].slice(-2).every(p=>p[1]>1));
+  assert.equal(Math.abs(rings[1].at(-2)[0]-rings[1].at(-1)[0]),1);
+});

@@ -69,6 +69,39 @@
 
   // The pinned Natural Earth topology has one MultiPolygon, with only
   // forward arcs. Reset the delta accumulator at the start of each arc.
+  function traceLand({objects,arcs,transform:{scale,translate}},path){
+    let west=0,east=1;
+    for(const polygon of objects.land.geometries[0].arcs)for(const ring of polygon){
+      // XYZ columns wrap, Canvas lines do not. Keep adjacent points in
+      // the nearest world copy, then centre the whole ring in one world.
+      const points=[];
+      let last,lo=Infinity,hi=-Infinity;
+      for(const index of ring){
+        let x=0,y=0;
+        for(const [dx,dy] of arcs[index]){
+          x+=dx;y+=dy;
+          let u=.5+(x*scale[0]+translate[0])/360;
+          if(last!==undefined)u+=Math.round(last-u);
+          last=u;
+          lo=Math.min(lo,u);hi=Math.max(hi,u);
+          points.push(u,mercator(Math.sin((y*scale[1]+translate[1])*rad)));
+        }
+      }
+      const shift=Math.floor((lo+hi)/2);
+      west=Math.min(west,lo-shift);east=Math.max(east,hi-shift);
+      path.moveTo(points[0]-shift,points[1]);
+      for(let i=2;i<points.length;i+=2)path.lineTo(points[i]-shift,points[i+1]);
+      // A ring winding around a pole (Antarctica in this atlas) must
+      // close outside Mercator coverage, never across the coastline.
+      if(Math.abs(last-points[0])>.5){
+        const pole=points[1]>.5?2:-1;
+        path.lineTo(last-shift,pole);path.lineTo(points[0]-shift,pole);
+      }
+      path.closePath();
+    }
+    return {path,west,east};
+  }
+
   async function coast(){
     const request=new AbortController(), timer=setTimeout(()=>request.abort(),15000);
     try{
@@ -77,32 +110,15 @@
         integrity:'sha256-m59YRwnBGdY/ut9ITOQlJgSXaXtxZr56L+Ng6MCxcag='
       });
       if(!response.ok)throw Error('Land outlines unavailable');
-      const {objects,arcs,transform:{scale,translate}}=await response.json();
-      const path=new Path2D();
-      for(const polygon of objects.land.geometries[0].arcs)for(const ring of polygon){
-        let start=true;
-        for(const index of ring){
-          let x=0,y=0;
-          for(const [dx,dy] of arcs[index]){
-            x+=dx;y+=dy;
-            const u=.5+(x*scale[0]+translate[0])/360;
-            const v=mercator(Math.sin((y*scale[1]+translate[1])*rad));
-            if(start)path.moveTo(u,v);
-            else path.lineTo(u,v);
-            start=false;
-          }
-        }
-        path.closePath();
-      }
-      return path;
+      return traceLand(await response.json(),new Path2D());
     }finally{clearTimeout(timer);}
   }
 
-  function tint(box,path){
+  function tint(box,{path,west,east}){
     const {w,h,sx,sy,u,v}=box, surface=document.createElement('canvas');
     surface.width=w;surface.height=h;
     const ctx=surface.getContext('2d',{willReadFrequently:true});
-    for(let wrap=Math.floor(u-.5/sx);wrap<=Math.floor(u+.5/sx);wrap++){
+    for(let wrap=Math.ceil(u-.5/sx-east);wrap<=Math.floor(u+.5/sx-west);wrap++){
       ctx.setTransform(w*sx,0,0,h*sy,w*(.5+(wrap-u)*sx),h*(.5-v*sy));
       ctx.fill(path,'evenodd');
     }
@@ -230,5 +246,5 @@
     return box.bytes[4*(Math.floor(p[0]*box.w)+box.w*Math.floor(p[1]*box.h))]>0;
   }
   globalThis.LiveTerrain={create,locate,atCentre,spacing};
-  if(typeof module!=='undefined')module.exports={...globalThis.LiveTerrain,plan,decode,shade};
+  if(typeof module!=='undefined')module.exports={...globalThis.LiveTerrain,plan,decode,shade,traceLand};
 })();
