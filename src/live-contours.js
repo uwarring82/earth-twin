@@ -21,11 +21,14 @@
     const values=new Float32Array(cols*rows),p=[],tau=2*Math.PI;
     const alpha=marine && box.fade?new Uint8Array(cols*rows):null;
     const phi=view.lat*Math.PI/180,c=Math.cos(phi),s=Math.sin(phi),u=.5+view.lon/360;
+    // A telescope window is offset and rolled against the north-up camera.
+    const f=view.scope,cr=f?f.cr:1,sr=f?f.sr:0,ox=f?f.x:0,oy=f?f.y:0;
     let low=Infinity,high=-Infinity,total=0,n=0;
     for(let j=0;j<rows;j++){
-      const y=(h/2-j*dx)/R;
+      const ey=(h/2-j*dx)/R+oy;
       for(let i=0;i<cols;i++){
-        const x=(i*dx-w/2)/R, z=Math.sqrt(1-x*x-y*y),k=j*cols+i;
+        const ex=(i*dx-w/2)/R+ox, x=cr*ex+sr*ey, y=cr*ey-sr*ex;
+        const z=Math.sqrt(1-x*x-y*y),k=j*cols+i;
         const m=values[k]=height(box,u+Math.atan2(x,c*z-s*y)/tau,c*y+s*z,p,marine);
         if(!Number.isFinite(m))continue;
         if(alpha)alpha[k]=box.fade[Math.floor(p[1]*box.h)*box.w+Math.floor(p[0]*box.w)];
@@ -164,8 +167,9 @@
         return null;
       }
       const w=canvas.parentElement.clientWidth,h=canvas.parentElement.clientHeight;
-      const night=Projection.basis(view.lat,view.lon).project(sun).z<.1;
-      const key=[w,h,view.lat,view.lon,view.zoom,night,lang,devicePixelRatio].join('/');
+      const at=view.scope?.centre||view, f=view.scope;
+      const night=Projection.basis(at.lat,at.lon).project(sun).z<.1;
+      const key=[w,h,view.lat,view.lon,view.zoom,night,lang,devicePixelRatio,...(f?[f.x,f.y,f.cr,f.sr]:[])].join('/');
       if(previous===box && key===signature)return Number(canvas.dataset.interval)||null;
       previous=box;signature=key;
       const layers=[];

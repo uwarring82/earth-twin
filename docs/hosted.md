@@ -17,6 +17,10 @@ The website keeps the globe maps, global layers, solar geometry, navigation and 
 
 The [loader](../src/records.js) requests the files from the same directory tree. Each filename contains a prefix of its SHA-256, and the index specifies the full digest as fetch integrity metadata. A missing or mismatched response offers retry and cancellation. Changing route abandons any pending view. Successfully fetched groups stay available for the lifetime of the page. Downloading **Evidence JSON** loads the remaining groups first, so that a partial visit still exports a complete dataset.
 
+The same build writes `dist/scope/` with the [telescope module](scope.md)
+and the five files it pins. Publish that folder with the index.
+[Its check](../scripts/check-scope.cjs) loads the module from a second page.
+
 The [browser test](../scripts/check-hosted.cjs) uses a loopback server and Playwright. It verifies demand loading, navigation, evidence export, rejection of damaged data, cancellation and retry. A separate [weather service](live-weather.md) can supply current cloud imagery when enabled.
 
 ## Continuous checks

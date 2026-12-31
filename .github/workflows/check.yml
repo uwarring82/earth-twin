@@ -42,6 +42,8 @@ jobs:
           node scripts/check-nemo.cjs
           python3 scripts/build.py --hosted
           node scripts/check-hosted.cjs
+          node scripts/check-scope.cjs
+          SOFTWARE=1 node scripts/check-scope.cjs
       - name: Retain the previous public research package
         uses: actions/checkout@v6
         with:
@@ -152,13 +154,23 @@ jobs:
         run: |
           python3 transfer-release/scripts/release.py
           cp transfer-release/dist/Earth-Twin-0.11.1.zip dist/
+      - name: Restore the seafloor relief release
+        uses: actions/checkout@v6
+        with:
+          ref: 60841ae4c53a0e2650bb437535d9be0c5ec8713f
+          path: seafloor-release
+          persist-credentials: false
+      - name: Rebuild the 0.12.0 archive
+        run: |
+          python3 seafloor-release/scripts/release.py
+          cp seafloor-release/dist/Earth-Twin-0.12.0.zip dist/
       - name: Verify the inner manifests, every member and the ZIP digests
         run: python3 scripts/check_release.py
       - name: Record build revision and file hashes
         run: |
           echo "$GITHUB_SHA" > dist/revision.txt
           cd dist
-          sha256sum index.html records/*.json ibiza/* *.zip > SHA256SUMS
+          sha256sum index.html records/*.json ibiza/* scope/* *.zip > SHA256SUMS
       - uses: actions/upload-pages-artifact@v4
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         with:

@@ -1,6 +1,6 @@
-# Earth Twin 0.12.0 · Seafloor relief and labelled depth contours
+# Earth Twin 0.13.0 · Telescope view from a fixed observer
 
-**[Live globe](https://uwarring82.github.io/earth-twin/)** · **[Point Nemo](https://uwarring82.github.io/earth-twin/#place/point-nemo/horizon)** · **[Earth Twin Explorer](https://uwarring82.github.io/earth-twin/#solar)** · **[Four-hour replication](https://uwarring82.github.io/earth-twin/#replication)** · **[Compare three cloud forecasts](https://uwarring82.github.io/earth-twin/#spatial)** · [Research package](https://uwarring82.github.io/earth-twin/Earth-Twin-0.12.0.zip) · [Build revision](https://uwarring82.github.io/earth-twin/revision.txt) · [File checksums](https://uwarring82.github.io/earth-twin/SHA256SUMS)
+**[Live globe](https://uwarring82.github.io/earth-twin/)** · **[Point Nemo](https://uwarring82.github.io/earth-twin/#place/point-nemo/horizon)** · **[Earth Twin Explorer](https://uwarring82.github.io/earth-twin/#solar)** · **[Four-hour replication](https://uwarring82.github.io/earth-twin/#replication)** · **[Compare three cloud forecasts](https://uwarring82.github.io/earth-twin/#spatial)** · [Research package](https://uwarring82.github.io/earth-twin/Earth-Twin-0.13.0.zip) · [Build revision](https://uwarring82.github.io/earth-twin/revision.txt) · [File checksums](https://uwarring82.github.io/earth-twin/SHA256SUMS)
 
 ## Live globe
 
@@ -19,6 +19,8 @@ Try [Freiburg at 3,072×](https://uwarring82.github.io/earth-twin/#live/47.99/7.
 The [catalogue](data/live-names.json) includes 51 features on land and 42 undersea. Labels, controls and globe details automatically use the first supported browser language from English, German, French, Spanish and Simplified Chinese. English is the fallback. The research explorer remains in English.
 
 Tap once to reveal the controls. They fade after four seconds of inactivity. The globe symbol resets the view. The information button shows the date, subsolar point, view centre and sources.
+
+Other pages can borrow this surface. The [telescope module](docs/scope.md) holds an observer fixed, rolls the picture and magnifies a window inside the disc, down to the same terrain tiles, seafloor grids and contours. [Earth Phases](https://uwarring82.github.io/earth-phases/live.html) uses it to look at Earth from the Apollo 11 landing site. A telescope cannot turn the globe: places near the limb stay foreshortened and the far side stays out of reach.
 
 Illumination follows the device UTC each second, including on return from the background. The independent [infrared layer](docs/live-weather.md) requires a connection. With no valid EUMETSAT image, only the surface is shown. [Entrance design and reproduction](docs/entrance.md) documents the ETOPO 2022 topography and seafloor shading. The entrance never drives the research clocks.
 
@@ -135,11 +137,11 @@ The check replays the cloud forecasts and scores in JavaScript and Python, repro
 
 The [regional handoff](docs/field-handoff.md) links the acquisition runs, remaining source checks and replay commands. The [manual acquisition workflow](.github/workflows/acquire.yml) downloads fresh copies of the 2024 records, static terrain and reference coast. It checks them against the frozen data before offering an artifact. It never issues a new prediction or requests target measurements. The packaged research views and routine tests require no network data access.
 
-The earlier [0.5.0 spatial motion](https://uwarring82.github.io/earth-twin/Earth-Twin-0.5.0.zip), [0.6.0 four-hour replication](https://uwarring82.github.io/earth-twin/Earth-Twin-0.6.0.zip), [0.7.0 live globe](https://uwarring82.github.io/earth-twin/Earth-Twin-0.7.0.zip) [0.8.0 Point Nemo](https://uwarring82.github.io/earth-twin/Earth-Twin-0.8.0.zip), [0.9.0 regional relief](https://uwarring82.github.io/earth-twin/Earth-Twin-0.9.0.zip), [0.10.0 Ibiza at 10 m](https://uwarring82.github.io/earth-twin/Earth-Twin-0.10.0.zip), [0.11.0 terrain on demand](https://uwarring82.github.io/earth-twin/Earth-Twin-0.11.0.zip) and [0.11.1 transfer measurements](https://uwarring82.github.io/earth-twin/Earth-Twin-0.11.1.zip) packages remain available. The [release history](docs/release-history.md) identifies the original 0.7.0 snapshot and two later builds that shared its filename.
+The earlier [0.5.0 spatial motion](https://uwarring82.github.io/earth-twin/Earth-Twin-0.5.0.zip), [0.6.0 four-hour replication](https://uwarring82.github.io/earth-twin/Earth-Twin-0.6.0.zip), [0.7.0 live globe](https://uwarring82.github.io/earth-twin/Earth-Twin-0.7.0.zip) [0.8.0 Point Nemo](https://uwarring82.github.io/earth-twin/Earth-Twin-0.8.0.zip), [0.9.0 regional relief](https://uwarring82.github.io/earth-twin/Earth-Twin-0.9.0.zip), [0.10.0 Ibiza at 10 m](https://uwarring82.github.io/earth-twin/Earth-Twin-0.10.0.zip), [0.11.0 terrain on demand](https://uwarring82.github.io/earth-twin/Earth-Twin-0.11.0.zip), [0.11.1 transfer measurements](https://uwarring82.github.io/earth-twin/Earth-Twin-0.11.1.zip) and [0.12.0 seafloor relief](https://uwarring82.github.io/earth-twin/Earth-Twin-0.12.0.zip) packages remain available. The [release history](docs/release-history.md) identifies the original 0.7.0 snapshot and two later builds that shared its filename.
 
 ## Reuse and citation
 
-For an internal reference use **Earth Twin contributors (2026), Earth Twin 0.12.0, Seafloor relief and labelled depth contours, research snapshot, 31 December 2026**. Cite the source data separately. No public licence for original code or notes has been assigned. No project DOI has been minted. No endorsement is implied.
+For an internal reference use **Earth Twin contributors (2026), Earth Twin 0.13.0, Telescope view from a fixed observer, research snapshot, 31 December 2026**. Cite the source data separately. No public licence for original code or notes has been assigned. No project DOI has been minted. No endorsement is implied.
 
 ### Point Nemo
 

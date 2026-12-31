@@ -1,5 +1,14 @@
 # Earth Twin release history
 
+## 0.13.0 · Telescope view from a fixed observer · 31 December 2026
+
+[Earth-Twin-0.13.0.zip](https://uwarring82.github.io/earth-twin/Earth-Twin-0.13.0.zip)
+adds the [telescope module](scope.md). Another page can load the live
+surface, hold the observer fixed, roll the picture and magnify a window
+inside the disc. Earth Phases is the first host. The entrance, the
+research inputs and the studies remain as in the
+[0.12.0 snapshot](https://github.com/uwarring82/earth-twin/tree/60841ae4c53a0e2650bb437535d9be0c5ec8713f).
+
 ## 0.12.0 · Seafloor relief and labelled depth contours · 31 December 2026
 
 [Earth-Twin-0.12.0.zip](https://uwarring82.github.io/earth-twin/Earth-Twin-0.12.0.zip)

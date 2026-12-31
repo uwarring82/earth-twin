@@ -124,6 +124,39 @@ def publish_ibiza():
         (target/name).write_bytes((root/'data/ibiza'/name).read_bytes())
 
 
+SCOPE_LAYERS = ['projection','terrain','live-tiles','live-noaa','live-emodnet','live-ocean','live-terrain','live-contours','live-earth','live-scope']
+SCOPE_NAMES = ['Projection','Terrain','LiveTiles','LiveNoaa','LiveEmodnet','LiveOcean','LiveTerrain','LiveContours','LiveEarth','LiveScope','LiveIbiza']
+SCOPE_FILES = ['map-day.webp','map-night.webp','map-relief.webp','terrain-coverage.json','terrain.json']
+
+
+def scope_module(files):
+    """One ES module for a host page. The layers bind to module names, never to the host's globals."""
+    body = '\n'.join(read('src/'+name+'.js') for name in SCOPE_LAYERS)
+    body = re.sub(r'\bglobalThis\.(' + '|'.join(SCOPE_NAMES) + r')\b', r'\1', body)
+    if re.search(r'globalThis\.(Live[A-Z]\w*|Projection|Terrain|Solar|Model|Environment)\b', body):
+        raise ValueError('A telescope layer still reaches for a page global')
+    version = data('catalogue')['version']
+    entry = read('src/scope-entry.mjs')
+    assert entry.count('__FILES__') == 1 and entry.count('__VERSION__') == 1
+    entry = entry.replace('__FILES__', json.dumps(files, indent=1)).replace('__VERSION__', json.dumps(version))
+    head = (f'// Earth Twin {version} · telescope module. Built from src/ by scripts/build.py.\n'
+            '// See docs/scope.md for the interface, the sources and their credits.\n'
+            'let ' + ','.join(SCOPE_NAMES) + ';\n')
+    return head + body + '\n' + entry
+
+
+def publish_scope():
+    """The module and the files it pins, for hosts such as Earth Phases."""
+    target = root/'dist/scope'
+    target.mkdir(exist_ok=True)
+    files = {}
+    for name in SCOPE_FILES:
+        raw = (root/'data'/name).read_bytes()
+        (target/name).write_bytes(raw)
+        files[name] = 'sha256-' + base64.b64encode(sha256(raw).digest()).decode()
+    (target/'earth-twin-scope.mjs').write_bytes(scope_module(files).encode())
+
+
 def render(records_dir=None):
     maps={k:'data:image/webp;base64,'+base64.b64encode((root/f'data/map-{k}.webp').read_bytes()).decode() for k in ['day','night','relief']}
     evidence={k:data(k) for k in ['observations','solar-benchmarks','maps','terrain','water','clouds','coast','sky','gauges','forecast','dem']}
@@ -175,6 +208,7 @@ if __name__ == '__main__':
     (root/'dist/index.html').write_bytes(html.encode())
     if args.hosted:
         publish_ibiza()
+        publish_scope()
     if args.point_nemo or args.paired:
         if args.hosted:
             html=render()  # The field copy must still work entirely offline.

@@ -1,4 +1,4 @@
-# Earth Twin 0.12.0 · Live globe and Explorer · 31 December 2026
+# Earth Twin 0.13.0 · Live globe and Explorer · 31 December 2026
 
 [Earth Twin](https://uwarring82.github.io/earth-twin/) opens on the globe at
 the current UTC. Tap once and select **Explorer** to open the
@@ -106,6 +106,10 @@ retain 84%, 50% and 16% at 8×, 16× and 32×, reaching zero at 64×.
 The same curve applies when zooming back, even if tiles are missing.
 Initial night relief also eases in over 360 ms unless the browser requests
 reduced motion. Both renderers use the same shading and mask. The surface geometry and solar model are unchanged.
+
+Another page can show this surface from a fixed observer. The
+[telescope module](scope.md) adds a roll and a window inside the disc.
+With neither, the entrance keeps its original arithmetic.
 
 For latitude φ and a 256 px Mapzen tile at level *z*, nominal spacing is about
 40,075,017 cos(φ) / (256 × 2^*z*) metres. At 47.99° N a z9 tile has

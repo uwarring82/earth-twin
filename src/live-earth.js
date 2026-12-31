@@ -52,10 +52,22 @@
     uniform vec3 light, camera;
     uniform vec2 centre;
     uniform float radius, opacity, lights;
+    // Telescope window. scope holds the cosine and sine of the roll and the
+    // window centre on the disc. origin holds that centre in camera
+    // coordinates with its longitude denominator. originLat holds the sine
+    // and squared cosine of its latitude.
+    uniform bool tele;
+    uniform vec4 scope, origin;
+    uniform vec2 originLat;
     out vec4 pixel;
     void main(){
-      vec2 p=(gl_FragCoord.xy-centre)/radius;
-      float r=length(p);
+      vec2 e=(gl_FragCoord.xy-centre)/radius, p=e, dq=e;
+      if(tele){
+        dq=vec2(scope.x*e.x+scope.y*e.y,scope.x*e.y-scope.y*e.x);
+        p=origin.xy+dq;
+        e+=scope.zw;
+      }
+      float r=length(e);
       if(r>1.+.5/radius){pixel=vec4(0.);return;}
       float z=sqrt(max(0.,1.-dot(p,p)));
       float s=clamp(camera.x*p.y+camera.y*z,-1.,1.);
@@ -69,13 +81,25 @@
         float du=patchBox.x+dlon, dv;
         float ds=camera.x*p.y-camera.y*dot(p,p)/(1.+z);
         float denom=camera.x*camera.x-camera.y*ds;
-        if(camera.x>.08 && abs(ds)<.02*denom){
+        bool local=camera.x>.08;
+        if(tele){
+          // The same differences, taken from the window centre. Longitude
+          // uses atan(a)-atan(b) and latitude the atanh addition formula.
+          float dz=-dot(dq,2.*origin.xy+dq)/max(z+origin.z,1e-6);
+          float dD=camera.x*dz-camera.y*dq.y;
+          du=patchBox.x+atan(dq.x*origin.w-origin.x*dD,
+            (camera.x*z-camera.y*p.y)*origin.w+p.x*origin.x)/6.28318530718;
+          ds=camera.x*dq.y+camera.y*dz;
+          denom=originLat.y-originLat.x*ds;
+          local=originLat.y>.0064;
+        }
+        if(local && abs(ds)<.02*denom){
           float t=ds/denom;
           // Avoid cancellation in log-based implementations of atanh.
           dv=patchBox.y-t*(1.+t*t/3.)/6.28318530718;
         }else dv=.5-atanh(s)/6.28318530718-patchV;
-        vec2 local=.5+vec2(du-floor(du+.5),dv)*patchBox.zw;
-        vec4 high=texture(terrain,local);
+        vec2 cell=.5+vec2(du-floor(du+.5),dv)*patchBox.zw;
+        vec4 high=texture(terrain,cell);
         if(!coast)high.g=texel.g;
         blend=high.r*detail;
         texel.gba=mix(texel.gba,high.gba,blend);
@@ -85,7 +109,8 @@
       float day=clamp(.5+mu*24.,0.,1.);
       float lit=day*(.25+.75*pow(max(0.,mu),1./3.));
       float ocean=texel.g, gain=texel.a*255./128.;
-      float foil=clamp(.51+.84*p.x-.30*p.y,0.,1.);
+      // The foil runs across the screen, whatever the roll.
+      float foil=clamp(.51+.84*e.x-.30*e.y,0.,1.);
       float rim=pow(1.-z,5.);
       float ink=(.44+.62*texel.b)*(1.-.77*ocean)*gain;
       float tone=lit*(mix(ink,1.14,cloud)+.24*rim);
@@ -136,8 +161,9 @@
     const loc=name=>gl.getUniformLocation(program,name);
     const centre=loc('centre'), camera=loc('camera'), sun=loc('light'), radius=loc('radius'), opacity=loc('opacity');
     const box=loc('patchBox'), patchV=loc('patchV'), detail=loc('detail'), coast=loc('coast'), lights=loc('lights');
+    const tele=loc('tele'), pane=loc('scope'), origin=loc('origin'), originLat=loc('originLat');
     let previous=null, patch=null;
-    return (w,h,R,view,light,weather,weight,terrain,amount,cityOpacity)=>{
+    return (w,h,R,view,light,weather,weight,terrain,amount,cityOpacity,scope)=>{
       if(weather && weather!==previous){
         gl.activeTexture(gl.TEXTURE1);
         gl.texImage2D(gl.TEXTURE_2D,0,gl.R8,weather.width,weather.height,0,gl.RED,gl.UNSIGNED_BYTE,weather.data);
@@ -153,9 +179,16 @@
       if(terrain){
         // Subtract the patch centre in double precision before upload,
         // including the world wrap when a drag crosses the date line.
-        const du=.5+view.lon/360-terrain.u;
-        const dv=Math.abs(view.s)<1 ? .5-Math.atanh(view.s)/(2*Math.PI)-terrain.v : 0;
+        const at=scope||view;
+        const du=.5+at.lon/360-terrain.u;
+        const dv=Math.abs(at.s)<1 ? .5-Math.atanh(at.s)/(2*Math.PI)-terrain.v : 0;
         gl.uniform4f(box,du-Math.round(du),dv,terrain.sx,terrain.sy);
+      }
+      gl.uniform1i(tele,scope?1:0);
+      if(scope){
+        gl.uniform4f(pane,scope.cr,scope.sr,scope.x,scope.y);
+        gl.uniform4f(origin,scope.qx,scope.qy,scope.qz,view.c*scope.qz-view.s*scope.qy);
+        gl.uniform2f(originLat,scope.s,1-scope.s*scope.s);
       }
       gl.uniform1f(detail,terrain?amount:0);
       gl.viewport(0,0,w,h);
@@ -187,12 +220,16 @@
   function software(ctx,map){
     const {w:W,h:H,bytes}=map;
     const texel=new Float64Array(4), high=new Float64Array(4), local=new Float64Array(2);
-    return (w,h,R,view,light,weather,weight,terrain,amount,cityOpacity=1)=>{
+    return (w,h,R,view,light,weather,weight,terrain,amount,cityOpacity=1,scope)=>{
       const image=ctx.createImageData(w,h), out=image.data;
+      // The disc centre leaves the canvas centre in a telescope window.
+      const cr=scope?scope.cr:1, sr=scope?scope.sr:0;
+      const cx=w/2-(scope?scope.x*R:0), cy=h/2+(scope?scope.y*R:0);
       for(let j=0;j<h;j++){
-        const y=(h/2-j-.5)/R, half=R*Math.sqrt(Math.max(0,1-y*y));
-        for(let i=Math.max(0,Math.ceil(w/2-half-.5));i<Math.min(w,w/2+half-.5);i++){
-          const x=(i+.5-w/2)/R, z=Math.sqrt(Math.max(0,1-x*x-y*y));
+        const ey=(cy-j-.5)/R, half=R*Math.sqrt(Math.max(0,1-ey*ey));
+        for(let i=Math.max(0,Math.ceil(cx-half-.5));i<Math.min(w,cx+half-.5);i++){
+          const ex=(i+.5-cx)/R, z=Math.sqrt(Math.max(0,1-ex*ex-ey*ey));
+          const x=cr*ex+sr*ey, y=cr*ey-sr*ex;
           const u=(1.5+view.lon/360+Math.atan2(x,view.c*z-view.s*y)/(Math.PI*2))%1;
           const s=Math.max(-1,Math.min(1,view.c*y+view.s*z));
           const v=.5-Math.asin(s)/Math.PI;
@@ -208,7 +245,7 @@
           const cloud=weather && weight ? weight*weather.data[(u*weather.width|0)+weather.width*Math.min(weather.height-1,v*weather.height|0)]/255 : 0;
           const mu=light.x*x+light.y*y+light.z*z;
           const day=unit(.5+mu*24), lit=day*(.25+.75*Math.cbrt(Math.max(0,mu)));
-          const foil=unit(.51+.84*x-.30*y), rim=(1-z)**5, gain=texel[3]/128;
+          const foil=unit(.51+.84*ex-.30*ey), rim=(1-z)**5, gain=texel[3]/128;
           const ocean=texel[1]/255, ink=(.44+.62*texel[2]/255)*(1-.77*ocean)*gain;
           const tone=lit*((1-cloud)*ink+1.14*cloud+.24*rim), sea=(1-cloud)*ocean*lit*gain;
           const night=(1-day)*(1+.8*rim)*((1-blend)*(.68+.32*gain)+blend*(.45+1.4*gain)*(1-.4*ocean));
@@ -241,21 +278,23 @@
       if(canvas.width!==w)canvas.width=w;
       if(canvas.height!==h)canvas.height=h;
       const camera=Projection.basis(view.lat,view.lon), light=camera.project(sun);
-      const R=radius*scale*view.zoom;
+      const R=radius*scale*view.zoom, scope=view.scope;
+      // Sine of the solar elevation at the centre of the picture.
+      const noon=scope ? light.x*scope.qx+light.y*scope.qy+light.z*scope.qz : light.z;
       let amount=smooth((view.zoom-4)/4);
       // Ease in the brighter night shading on first coverage. Keep the
       // same ramp through refinements, pans and shoreline updates.
       if(!terrain)arrival=null;
       else{
         const now=performance.now();
-        if(arrival===null)arrival=light.z<Math.hypot(w,h)/(2*R)+1/48 && !reduced?.matches ? now : -Infinity;
+        if(arrival===null)arrival=noon<Math.hypot(w,h)/(2*R)+1/48 && !reduced?.matches ? now : -Infinity;
         if(amount && now-arrival<360){
           amount*=smooth((now-arrival)/360);
           redraw();
         }
       }
       draw(w,h,R,camera,light,weather,cloudWeight(view.zoom),
-        amount?terrain:null,amount,cityWeight(view.zoom));
+        amount?terrain:null,amount,cityWeight(view.zoom),scope);
     };
   }
   globalThis.LiveEarth={opening,cloudWeight,material,renderer};

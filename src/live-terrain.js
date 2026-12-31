@@ -10,14 +10,20 @@
   function plan(view,radius,width,height,index){
     if(view.zoom<4 || !(radius>0 && width>0 && height>0) || Math.abs(view.lat)>=85.05112878)return null;
     const R=radius*view.zoom, x=width/(2*R), y=height/(2*R);
-    const a=view.lat*rad, s=Math.sin(a), c=Math.cos(a);
-    const near=Math.sqrt(1-x*x-y*y), far=Math.sqrt(1-y*y);
-    // When the view reaches across a pole, a single local Mercator
-    // rectangle cannot cover it. Leave that view on the global map.
-    if(!(c*near>Math.abs(s)*y))return null;
-    const half=Math.atan2(x,c*near-Math.abs(s)*y)/tau, u=.5+view.lon/360;
-    const top=clamp(mercator(Math.min(1,c*y+Math.max(s*near,s*far))));
-    const bottom=clamp(mercator(Math.max(-1,-c*y+Math.min(s*near,s*far))));
+    const a=view.lat*rad, s=Math.sin(a), c=Math.cos(a), u=.5+view.lon/360;
+    let half, top, bottom;
+    if(view.extent){
+      // A telescope window is oblique. LiveScope measures its footprint.
+      ({half,top,bottom}=view.extent);
+    }else{
+      const near=Math.sqrt(1-x*x-y*y), far=Math.sqrt(1-y*y);
+      // When the view reaches across a pole, a single local Mercator
+      // rectangle cannot cover it. Leave that view on the global map.
+      if(!(c*near>Math.abs(s)*y))return null;
+      half=Math.atan2(x,c*near-Math.abs(s)*y)/tau;
+      top=clamp(mercator(Math.min(1,c*y+Math.max(s*near,s*far))));
+      bottom=clamp(mercator(Math.max(-1,-c*y+Math.min(s*near,s*far))));
+    }
     // Keep an unwrapped x origin even across ±180°. Budget by projected
     // footprint, including a small border for gradients and filtering.
     const ibiza=view.zoom>=80 && globalThis.LiveIbiza?.inside(view);
