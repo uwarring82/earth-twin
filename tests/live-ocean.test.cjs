@@ -195,3 +195,30 @@ test('stopping a gesture on the same coastal patch resumes an interrupted ocean 
   assert.equal(layer.loading(),false);
   function look(){return inspect(draw(false),view);}
 });
+
+test('a land timeout does not abort a slower coastal depth export',async t=>{
+  t.mock.timers.enable({apis:['setTimeout']});
+  let signal,finish,aborted=0;
+  const ocean={probe:()=>'mixed',read:(_,s)=>{
+    signal=s;
+    return new Promise(resolve=>{finish=resolve;});
+  }};
+  const delayed=(_,s)=>new Promise((resolve,reject)=>{
+    s.addEventListener('abort',()=>{aborted++;reject(Error('Land timeout'));},{once:true});
+  });
+  const layer=LiveTerrain.create(()=>{},delayed,assert.fail,null,ocean);
+  const draw=()=>layer.update({...view,zoom:128},185,390,844,false);
+  const flush=()=>new Promise(resolve=>setImmediate(resolve));
+  draw();
+  t.mock.timers.tick(180);
+  t.mock.timers.tick(20000);
+  await flush();
+  assert.equal(aborted,5);
+  assert.equal(signal.aborted,false);
+  assert.equal(layer.loading(),true);
+  finish({...plane(-63),source:'noaa',deep:false});
+  await flush();
+  assert.equal(inspect(draw(),view).height,-63);
+  assert.equal(layer.loading(),false);
+  assert.equal(draw().partial,true);
+});

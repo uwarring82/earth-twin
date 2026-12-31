@@ -206,6 +206,7 @@
     function show(box,parts,field){
       const base=shade(box,cache,parts);
       current=field?LiveOcean.paint(box,base,field):base;
+      if(!base && current && !field.deep)current.partial=true;
       if(current?.needLand){
         // One independent download per visit, only near sea level. Keep
         // the bundled ocean tint until the checked outlines are available.
@@ -260,8 +261,12 @@
           }
         }
       }
-      const fetchWindow=index && box.z>=8 ? LiveTiles.loader(index,load,fetchTile,request.signal) : fetchTile;
-      const timeout=setTimeout(()=>request.abort(),20000);
+      // Land tiles and the depth export have independent deadlines.
+      // Moving the camera still cancels both as one viewport.
+      const tiles=new AbortController(),cancelTiles=()=>tiles.abort();
+      request.signal.addEventListener('abort',cancelTiles,{once:true});
+      const fetchWindow=index && box.z>=8 ? LiveTiles.loader(index,load,fetchTile,tiles.signal) : fetchTile;
+      const timeout=setTimeout(cancelTiles,20000);
       // On a slow connection expose the centre before waiting for the
       // outer tiles. Avoid repeated shading as each tile arrives.
       const preview=setTimeout(()=>{
@@ -269,13 +274,13 @@
       },1800);
       const queue=box.tiles.slice();
       async function worker(){
-        while(queue.length && !request.signal.aborted){
+        while(queue.length && !tiles.signal.aborted){
           const {key}=queue.shift();
           let tile=cache.get(key);
           if(!tile){
-            try{tile=await fetchWindow(key,request.signal);}
+            try{tile=await fetchWindow(key,tiles.signal);}
             catch{continue;}
-            if(request.signal.aborted)return;
+            if(tiles.signal.aborted)return;
           }
           cache.delete(key);
           cache.set(key,tile);
@@ -284,6 +289,7 @@
       }
       await Promise.all(Array.from({length:5},worker));
       clearTimeout(timeout);
+      request.signal.removeEventListener('abort',cancelTiles);
       clearTimeout(preview);
       if(pending!==request)return;
       show(box,parts);
