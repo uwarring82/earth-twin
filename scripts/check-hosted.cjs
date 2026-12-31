@@ -1,6 +1,6 @@
 'use strict';
-// Run after python3 scripts/build.py --hosted. Only the local HTTP server
-// serves test data, including deliberate integrity failures.
+// Run after python3 scripts/build.py --hosted. Test data come from the
+// local HTTP server and a synthetic intercepted NOAA response.
 const assert=require('node:assert/strict');
 const {readFileSync}=require('node:fs');
 const {createServer}=require('node:http');
@@ -31,6 +31,58 @@ const server=createServer((req,res)=>{
   res.setHeader('Content-Type','application/json');
   res.end(corrupt?'{}':readFileSync(join(dist,'records',req.url.split('/').pop())));
 });
+
+async function checkIsobaths(page,base){
+  const endpoint='https://gis.ngdc.noaa.gov/arcgis/rest/services/DEM_mosaics/DEM_global_mosaic/ImageServer/exportImage';
+  const formats=[];
+  await page.route(endpoint+'**',async route=>{
+    const params=new URL(route.request().url()).searchParams;
+    formats.push([params.get('format'),params.get('pixelType')]);
+    const [w,h]=params.get('size').split(',').map(Number);
+    // Synthetic sloping seabed, with all pixels valid in the trailing bitmap.
+    const body=Buffer.alloc(w*h*4+w*h/8,255);
+    for(let j=0;j<h;j++)for(let i=0;i<w;i++){
+      body.writeFloatLE(-3000-900*i/w-4000*j/h,4*(j*w+i));
+    }
+    await route.fulfill({contentType:'application/octet-stream',
+      headers:{'Access-Control-Allow-Origin':'*'},body});
+  });
+  // Capture the text actually drawn, including the sign and units.
+  await page.addInitScript(()=>{
+    window.contourText=[];
+    const draw=CanvasRenderingContext2D.prototype.fillText;
+    CanvasRenderingContext2D.prototype.fillText=function(...args){
+      if(this.canvas.id==='liveLines')window.contourText.push(args[0]);
+      return draw.apply(this,args);
+    };
+  });
+  const trench=base+'#live/11.35/142.25/';
+  await page.goto(trench+'63');
+  await page.waitForFunction(()=>document.querySelector('#earthNow').dataset.relief==='noaa');
+  const lines=page.locator('#liveLines');
+  assert.ok(await lines.isHidden());
+  assert.deepEqual(await page.evaluate(()=>window.contourText),[]);
+  await page.goto(trench+'64');
+  await page.waitForFunction(()=>document.querySelector('#earthNow').dataset.zoom==='64' &&
+    Number(document.querySelector('#liveLines').dataset.seaLabels)>0);
+  assert.ok(await lines.isVisible());
+  assert.ok(Number(await lines.getAttribute('data-sea-lines'))>0);
+  assert.ok(Number(await lines.getAttribute('data-sea-interval'))>0);
+  const labels=await page.evaluate(()=>window.contourText);
+  assert.ok(labels.length>0 && labels.every(text=>/^−[\d,]+ m$/.test(text)));
+  assert.ok(formats.length>0 && formats.every(([format,type])=>format==='bip' && type==='F32'));
+  await page.locator('#earthNow').press('Enter');
+  await page.locator('#liveInfo').click();
+  await page.waitForFunction(()=>document.querySelector('#liveRelief').textContent.includes('NOAA'));
+  assert.match(await page.locator('#liveHeight').textContent(),/[-−][\d,]+ m$/);
+  const toggle=page.locator('#contourToggle');
+  await toggle.uncheck();
+  await lines.waitFor({state:'hidden'});
+  await toggle.check();
+  await lines.waitFor({state:'visible'});
+  assert.ok(Number(await lines.getAttribute('data-sea-labels'))>0);
+  console.log('Synthetic NOAA depths, signed isobaths at 64× and contour visibility passed.');
+}
 
 async function run(){
   const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH,args:['--disable-webgl']});
@@ -132,6 +184,7 @@ async function run(){
     assert.equal(await el('#built').textContent(),'12 plates · 384 m');
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth===innerWidth));
     console.log('On-demand Ibiza, summit readout, coastline comparison and plate variants passed.');
+    await checkIsobaths(page,base);
     assert.deepEqual(errors,[]);
     console.log('Hosted field studies, Point Nemo, evidence export, integrity rejection and retry passed.');
   }finally{await browser.close();server.close();}

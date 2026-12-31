@@ -15,7 +15,11 @@
       </button>
     </div>
   </div>
-  <a id="tileCredit" href="https://mapterhorn.com/attribution/" target="_blank" rel="noopener" hidden>© Mapterhorn</a>
+  <aside id="tileCredit" hidden>
+    <a id="landCredit" href="https://mapterhorn.com/attribution/" target="_blank" rel="noopener" hidden>© Mapterhorn</a>
+    <a id="noaaCredit" href="https://gis.ngdc.noaa.gov/arcgis/rest/services/DEM_mosaics/DEM_global_mosaic/ImageServer" target="_blank" rel="noopener" hidden>NOAA NCEI</a>
+    <a id="emodCredit" href="https://doi.org/10.12770/cf51df64-56f9-4a99-b1aa-36b8d7b743a1" target="_blank" rel="noopener" hidden>EMODnet Bathymetry 2024</a>
+  </aside>
   <aside id="ibizaCredit" hidden>IGN · MDT05 · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a> · ODbL</aside>
   <div class="liveBottom">
     <button id="liveCloud" data-label="clouds" aria-pressed="true" aria-describedby="cloudNote">
@@ -41,9 +45,11 @@
       <dt data-copy="grid"></dt><dd id="liveRelief"></dd>
       <dt id="liveHeightLabel" data-copy="height"></dt><dd id="liveHeight"></dd>
     </dl>
+    <p id="seaDatum" hidden></p>
     <p id="fineNote" data-copy="fineNote" hidden></p>
     <label class="contourOption"><input type="checkbox" id="contourToggle" checked><span data-copy="contours"></span><small id="contourStep"></small></label>
     <p data-copy="contourNote"></p>
+    <p><a href="#live/11.35/142.25/192" data-copy="trench"></a> · <a href="#live/36.23/-33.9/256" data-copy="ridge"></a> · <a href="#live/38.866533/1.18/1536">Es Vedrà</a></p>
     <p><a href="#live/47.99/7.85/3072">Freiburg</a> · <a href="#live/47.265/11.38/1536">Innsbruck</a> · <a href="#live/35.36/138.727/3072">Fuji</a></p>
     <p><a href="#live/38.97/1.417/270">Ibiza · 270×</a> · <a href="#live/38.911/1.27366/3072">sa Talaia · 3072×</a> · <a href="#live/38.866533/1.200208/3072">Es Vedrà · 3072×</a></p>
     <p data-copy="ibiza"><a data-link="ibiza" href="ibiza/">Ibiza · Skyline ↗</a></p>
@@ -56,6 +62,7 @@
     <h3 data-copy="gold"></h3>
     <p data-copy="scheme"><a data-link="phases" href="https://uwarring82.github.io/earth-phases/live.html" target="_blank" rel="noopener">Earth Phases</a></p>
     <p data-copy="terrain"><a data-link="relief" href="https://doi.org/10.25921/fd45-gt74" target="_blank" rel="noopener">NOAA ETOPO 2022</a></p>
+    <p data-copy="ocean"><a data-link="noaa" href="https://gis.ngdc.noaa.gov/arcgis/rest/services/DEM_mosaics/DEM_global_mosaic/ImageServer" target="_blank" rel="noopener">NOAA NCEI DEM Global Mosaic</a><a data-link="emod" href="https://doi.org/10.12770/cf51df64-56f9-4a99-b1aa-36b8d7b743a1" target="_blank" rel="noopener">EMODnet Bathymetry Consortium (2024)</a><a data-link="ccby" href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></p>
     <p data-copy="global"><a data-link="global" href="https://mapterhorn.com/attribution/" target="_blank" rel="noopener">© Mapterhorn</a></p>
     <p lang="en"><small>Relief produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.</small></p>
     <p data-copy="detail"><a data-link="tiles" href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">Mapzen Terrain Tiles</a> <a data-link="land" href="https://github.com/topojson/world-atlas" target="_blank" rel="noopener">Natural Earth · World Atlas</a></p>

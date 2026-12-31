@@ -8,6 +8,10 @@ cell when its control has focus. Compare the [whole island](https://uwarring82.g
 and [Es Vedrà](https://uwarring82.github.io/earth-twin/#live/38.866533/1.200208/3072)
 under current illumination on the globe.
 
+The globe now loads [seafloor elevations and isobaths](ocean-relief.md)
+separately around the islands. The Skyline comparison below continues
+to use the original land grids and coast mask. It excludes seabed depths.
+
 ## What changes at the coast?
 
 Start with the full, projected coastline of the main island in the

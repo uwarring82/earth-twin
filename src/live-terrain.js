@@ -138,7 +138,7 @@
     const mask=ctx.getImageData(0,0,w,h).data;
     surface.width=surface.height=0;
     for(let k=0;k<mask.length;k+=4)if(!box.survey?.[k/4])box.bytes[k+1]=255-mask[k+3];
-    return {...box,coast:true};
+    return {...box,coast:true,outline:true};
   }
 
   // Join heights before calculating gradients so a ridge crossing a tile
@@ -191,41 +191,38 @@
       needLand:!complete && count>0 && low<=50 && high>=-300};
   }
 
-  function create(redraw,fetchTile=load,fetchCoast=coast,index=null){
+  function create(redraw,fetchTile=load,fetchCoast=coast,index=null,ocean=null){
     const cache=new Map();
     let pending, current, timer, target, retryAt=0, land;
     function cancel(){
       clearTimeout(timer);
+      // A settled land preview may still be awaiting its sea layer. After
+      // an interrupted gesture, the same view must be allowed to finish.
+      if(pending && current?.id===target)current.partial=true;
       pending?.abort();
       pending=null;
       target=null;
     }
-    function show(box,parts){
-      current=shade(box,cache,parts);
+    function show(box,parts,field){
+      const base=shade(box,cache,parts);
+      current=field?LiveOcean.paint(box,base,field):base;
       if(current?.needLand){
         // One independent download per visit, only near sea level. Keep
         // the bundled ocean tint until the checked outlines are available.
         land??=fetchCoast().catch(()=>null);
         const patch=current;
         land.then(path=>{
-          if(path && current===patch){current=tint(patch,path);redraw();}
+          if(path && current===patch){
+            const coast=tint(base,path);
+            current=field?LiveOcean.paint(box,coast,field):coast;
+            redraw();
+          }
         });
       }
       redraw();
     }
     async function acquire(box,view,radius,w,h){
       const request=pending=new AbortController();
-      // Ibiza works without any third-party services. Retain the local
-      // coast while the surrounding global tiles and outlines arrive.
-      let parts;
-      if(box.local){
-        try{parts=await LiveIbiza.acquire(box);}catch{/* Fall back to global relief. */}
-        if(pending!==request)return;
-        if(parts){
-          show(box,parts);
-          if(box.local.full){pending=null;return;}
-        }
-      }
       if(index && box.z>=8){
         await index.prepare();
         if(pending!==request)return;
@@ -236,10 +233,37 @@
           target=box.id;
         }
       }
+      const mode=ocean && box.z>=6 ? ocean.probe(box) : 'land';
+      const sea=()=>ocean.read(box,request.signal).catch(()=>null);
+      let bathy=mode==='land'?null:sea(),parts;
+      if(mode==='deep'){
+        const data=await bathy;
+        if(pending!==request)return;
+        if(data?.deep){
+          current=LiveOcean.paint(box,null,data);
+          pending=null;redraw();return;
+        }
+      }
+      // Ibiza's survey has its own coast. Its land stays usable while
+      // bathymetry loads and when the depth services are offline.
+      if(box.local){
+        try{parts=await LiveIbiza.acquire(box);}catch{/* Fall back to global relief. */}
+        if(pending!==request)return;
+        if(parts){
+          show(box,parts);
+          if(box.local.full){
+            const data=await bathy;
+            if(pending!==request)return;
+            pending=null;
+            if(data)current=LiveOcean.paint(box,current,data);
+            redraw();return;
+          }
+        }
+      }
       const fetchWindow=index && box.z>=8 ? LiveTiles.loader(index,load,fetchTile,request.signal) : fetchTile;
       const timeout=setTimeout(()=>request.abort(),20000);
       // On a slow connection expose the centre before waiting for the
-      // outer tiles. Limit the expensive shading pass to two per view.
+      // outer tiles. Avoid repeated shading as each tile arrives.
       const preview=setTimeout(()=>{
         if(pending===request && !current && cache.has(box.tiles[0].key))show(box,parts);
       },1800);
@@ -262,8 +286,16 @@
       clearTimeout(timeout);
       clearTimeout(preview);
       if(pending!==request)return;
-      pending=null;
       show(box,parts);
+      // A small coastal feature can be absent from the scheduling grid.
+      if(ocean && box.z>=6 && !bathy && (!current || current.needLand))bathy=sea();
+      if(bathy){
+        const data=await bathy;
+        if(pending!==request)return;
+        if(data)show(box,parts,data);
+      }
+      pending=null;
+      if(ocean)redraw();
       if(!current || current.partial)retryAt=Date.now()+60000;
     }
     function update(view,radius,w,h,moving){
@@ -278,7 +310,7 @@
       if(current?.id!==box.id || current.partial)timer=setTimeout(()=>acquire(box,{...view},radius,w,h),180);
       return current;
     }
-    return {update,cancel,loading:()=>!!target && !retryAt && (target!==current?.id || current.partial)};
+    return {update,cancel,loading:()=>!!target && !retryAt && (!!pending || target!==current?.id || current.partial)};
   }
 
   // Inverse mapping shared by the Canvas path and the centre readout.
@@ -293,6 +325,11 @@
     if(!box || !locate(box,u,s,p))return null;
     const x=Math.floor(p[0]*box.w),y=Math.floor(p[1]*box.h),k=x+y*box.w;
     if(!box.bytes[4*k])return null;
+    if(box.wet?.[k]){
+      const {source,w}=box.ocean,cos=Math.cos(view.lat*rad);
+      const step=source==='emodnet'?111320*cos/960:40075016.686*cos/(box.sx*w);
+      return {source,step,height:box.grid[k]};
+    }
     const local=box.parts && LiveIbiza.sample(box.parts,view);
     const step=spacing(box.z,view.lat);
     if(local!==undefined)return {source:local===null?'osm':'ign',height:local,step:Math.max(step,10)};

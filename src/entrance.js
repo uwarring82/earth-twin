@@ -6,7 +6,7 @@
   let canvas=$('earthNow');
   const weather=LiveWeather.create(request);
   const index=LiveTiles.coverage(terrainIndex);
-  const terrain=LiveTerrain.create(request,undefined,undefined,index);
+  const terrain=LiveTerrain.create(request,undefined,undefined,index,LiveOcean.create(env.terrain));
   const contours=LiveContours.create($('liveLines'));
   $('contourToggle').onchange=request;
   const names=LiveLabels.create($('reliefNames'),EVIDENCE.liveNames);
@@ -187,7 +187,12 @@
     const source=sample?.source;
     const local=source==='ign' || source==='osm';
     $('ibizaCredit').hidden=!patch?.parts || view.zoom<=4;
-    $('tileCredit').hidden=!patch?.levels.size || view.zoom<=4;
+    const seaSource=patch?.ocean?.source;
+    const seabed=source==='noaa' || source==='emodnet';
+    $('landCredit').hidden=!patch?.levels.size;
+    $('noaaCredit').hidden=seaSource!=='noaa';
+    $('emodCredit').hidden=seaSource!=='emodnet';
+    $('tileCredit').hidden=(!patch?.levels.size && !seaSource) || view.zoom<=4;
     const scale=$('liveScale');
     scale.hidden=view.zoom<4;
     if(!scale.hidden){
@@ -201,12 +206,16 @@
       $('liveSun').textContent=coords(sun);
       $('liveCentre').textContent=(view.zoom>=256?precise:coords)(view);
       const z=sample?sample.height:env.terrain.sample(view.lat,view.lon);
-      $('liveHeightLabel').textContent=local?text.ground:sample?text.tileHeight:text.height;
-      $('liveHeight').textContent=sample?(z===null?'—':'≈'+Math.round(z).toLocaleString(language)+' m')
+      $('seaDatum').hidden=!seaSource;
+      $('seaDatum').textContent=seaSource ? text.water+' · '+(seaSource==='emodnet'?text.datumLat:text.datumNoaa) : '';
+      $('liveHeightLabel').textContent=seabed?text.seabed:local?text.ground:sample?text.tileHeight:text.height;
+      $('liveHeight').textContent=sample?(z===null?'—':'≈'+Math.round(z).toLocaleString(language).replace('-', '−')+' m')
         : z===null?text.polar:z.toLocaleString(language)+' m';
       const provider=source==='mapterhorn'?'Mapterhorn':'Mapzen';
       const spacing=sample?' · ≈'+Math.round(sample.step)+' m':'';
       $('liveRelief').textContent=!source ? 'ETOPO 2022'+(terrain.loading()?' …':'')
+        : source==='noaa' ? 'NOAA · DEM'+spacing
+        : source==='emodnet' ? 'EMODnet · ≈'+Math.round(sample.step)+' × 116 m'
         : local ? (source==='ign'?'IGN · MDT05':'OSM · '+text.sea)+spacing
         : provider+' · z'+sample.level+spacing;
       const hint=source==='mapterhorn' && sample.category>=2;
@@ -218,9 +227,13 @@
     showHint();
     names(view,radius(),sun,language);
     const step=contours(patch,view,base,sun,moving,$('contourToggle').checked,language);
-    $('contourStep').textContent=step?text.interval+' '+step.toLocaleString(language)+' m':'';
+    const {seaInterval,landInterval}=$('liveLines').dataset;
+    const interval=m=>Number(m).toLocaleString(language)+' m';
+    $('contourStep').textContent=seaInterval && landInterval && seaInterval!==landInterval ?
+      text.land+' '+interval(landInterval)+' · '+text.water+' '+interval(seaInterval)
+      : step?text.interval+' '+interval(step):'';
     Object.assign(canvas.dataset,{lat:view.lat,lon:view.lon,zoom:view.zoom,cloudWeight:field?weight:0,
-      relief:source||'base',terrainLevel:sample?sample.level??patch.z:'',
+      relief:source||'base',ocean:seaSource||'',terrainLevel:sample&&!seabed?sample.level??patch.z:'',
       terrainSpacing:sample?Math.round(sample.step):'',coverage:sample?.category??''});
   }
 

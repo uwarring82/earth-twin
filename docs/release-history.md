@@ -1,5 +1,14 @@
 # Earth Twin release history
 
+## 0.12.0 · Seafloor relief and labelled depth contours · 31 December 2026
+
+[Earth-Twin-0.12.0.zip](https://uwarring82.github.io/earth-twin/Earth-Twin-0.12.0.zip)
+adds [seafloor shading and signed isobaths](ocean-relief.md) to the live globe.
+Depth grids load on demand from NOAA NCEI and EMODnet Bathymetry.
+The archive includes the readers and offline tests. The live grids stay
+with their providers. The research inputs and the Skyline comparison
+remain as in the [0.11.1 snapshot](https://github.com/uwarring82/earth-twin/tree/5fba6ff2a24ae0c3aa6b1dda3c7d7add783a36ae).
+
 ## 0.11.1 · Terrain transfer measurements · 30 December 2026
 
 [Earth-Twin-0.11.1.zip](https://uwarring82.github.io/earth-twin/Earth-Twin-0.11.1.zip)

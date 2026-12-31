@@ -1,4 +1,4 @@
-# Earth Twin 0.11.1 · Live globe and Explorer · 30 December 2026
+# Earth Twin 0.12.0 · Live globe and Explorer · 31 December 2026
 
 [Earth Twin](https://uwarring82.github.io/earth-twin/) opens on the globe at
 the current UTC. Tap once and select **Explorer** to open the
@@ -75,7 +75,8 @@ relief source at the centre, the XYZ level and its approximate grid
 spacing when available. The height comes from the nearest loaded terrain
 cell. Without tiles it comes from the separate 0.5° ETOPO1 grid. In the
 [Ibiza inset](ibiza.md) the readout gives the nearest IGN ground sample,
-rounded to the metre, or a dash on water. Zoom to 256× or higher for
+rounded to the metre. At sea it shows a signed depth where available
+or a dash for the local water mask. Zoom to 256× or higher for
 coordinates to four decimal places. Digits help with navigation.
 
 The [tile loader](../src/live-terrain.js) requests
@@ -87,8 +88,15 @@ location is requested. The bundled ETOPO 2022 map remains available
 during retrieval, offline, in gaps, near the poles and when the viewport
 cannot fit a local tile window. It also supplies all relief below 4×.
 
+The [seafloor layer](ocean-relief.md) requests a separate elevation
+grid from NOAA NCEI or EMODnet Bathymetry. This discloses the viewed
+extent to the provider. The information panel identifies the active
+source. Isobaths and land contours appear together at 64×. Their
+intervals are chosen independently. The marine grid can include
+interpolated depths and is unsuitable for navigation.
+
 See [terrain streaming](terrain-streaming.md) for tile selection,
-coverage, storage and contour generation. Both providers use Terrarium
+coverage, storage and contour generation. Mapterhorn and Mapzen use Terrarium
 heights in metres, 256 R + G + B / 256 − 32,768. We join heights
 before taking gradients across tile boundaries and scale the gradient
 by local grid spacing. The display blends into this relief between 4×
@@ -103,7 +111,7 @@ For latitude φ and a 256 px Mapzen tile at level *z*, nominal spacing is about
 40,075,017 cos(φ) / (256 × 2^*z*) metres. At 47.99° N a z9 tile has
 about 205 m spacing. This describes the delivered raster. It cannot
 establish the source resolution or vertical accuracy. Mapzen combines
-regional DEMs, SRTM, GMTED and other surveys. Most bathymetry comes
+regional DEMs, SRTM, GMTED and other surveys. Most of Mapzen’s bathymetry comes
 from the 1 arcminute ETOPO1 grid, even at much finer display spacing.
 See [sources and artefacts](https://github.com/tilezen/joerd/blob/master/docs/data-sources.md)
 and [provider credits](https://github.com/tilezen/joerd/blob/master/docs/attribution.md).
