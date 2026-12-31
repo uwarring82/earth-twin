@@ -1,7 +1,7 @@
 {
-  "id": "earth-twin-0.11.1",
-  "version": "0.11.1",
-  "date": "2026-12-30",
+  "id": "earth-twin-0.12.0",
+  "version": "0.12.0",
+  "date": "2026-12-31",
   "status": "public research prototype",
   "frame": "Earth-fixed, geodetic latitude and east longitude in degrees. Projected on a sphere for display. Header datum and positional error unknown.",
   "clock": "UTC minute labels without leap second labels. The radiometer means end on the label, solar projection uses their midpoints. The gauge uses hourly labels. Neither clock dates the global map layers. The regional studies preserve the UTC gauge label and actual scan window separately. The prospective predictions have their own issue and target dates. ET-CM-2 uses two separate scan windows for inputs, then two nominal lead times with exact start differences. ET-CM-3 has its own 2023 calendar, scan times and lead intervals. ET-CM-4 through ET-CM-7 use four UTC origins on separate calendars in 2022, 2021, 2024 and 2023. Only ET-CM-7 produced scores. The entrance uses device UTC each second for solar geometry. EUMETSAT infrared imagery retains an independent nominal UTC and expires after six hours. The Point Nemo horizon uses a selected solar minute. Its archived float and spacecraft observations retain their own times.",
@@ -956,6 +956,52 @@
       "parents": []
     },
     {
+      "id": "noaa-bathymetry",
+      "kind": "optional remote display input",
+      "files": [
+        "src/live-noaa.js",
+        "tests/live-noaa.test.cjs"
+      ],
+      "units": "metres, source-dependent vertical datum",
+      "provider": "NOAA National Centers for Environmental Information",
+      "url": "https://gis.ngdc.noaa.gov/arcgis/rest/services/DEM_mosaics/DEM_global_mosaic/ImageServer",
+      "rights": "Credit NOAA NCEI and the contributing survey providers. See docs/ocean-relief.md.",
+      "limits": "The mosaic can mix ETOPO 2022 and finer regional surveys. Export spacing can be finer than original sampling. No tidal correction.",
+      "parents": []
+    },
+    {
+      "id": "emodnet-bathymetry",
+      "kind": "optional remote display input",
+      "files": [
+        "src/live-emodnet.js",
+        "tests/live-emodnet.test.cjs"
+      ],
+      "units": "metres relative to Lowest Astronomical Tide",
+      "provider": "EMODnet Bathymetry Consortium (2024)",
+      "url": "https://doi.org/10.12770/cf51df64-56f9-4a99-b1aa-36b8d7b743a1",
+      "rights": "CC BY 4.0, https://creativecommons.org/licenses/by/4.0/. Mean elevations reprojected, shaded and contoured for display.",
+      "limits": "European marine coverage, 1/16 arc minute. Includes interpolated depths. The live grid can change.",
+      "parents": []
+    },
+    {
+      "id": "entrance-bathymetry",
+      "kind": "interactive display",
+      "files": [
+        "src/live-ocean.js",
+        "tests/live-ocean.test.cjs",
+        "docs/ocean-relief.md",
+        "scripts/check-hosted.cjs"
+      ],
+      "units": "signed metres",
+      "url": "https://github.com/uwarring82/earth-twin/blob/main/docs/ocean-relief.md",
+      "rights": "See individual inputs and on-screen credits.",
+      "limits": "Sea contours stop at gaps and coast masks. Datum differences can cause steps. Unsuitable for navigation. Live grids are excluded from research records.",
+      "parents": [
+        "noaa-bathymetry",
+        "emodnet-bathymetry"
+      ]
+    },
+    {
       "id": "entrance-gold-iii",
       "kind": "interactive display",
       "files": [
@@ -987,7 +1033,8 @@
         "mapterhorn-entrance",
         "eumetview-ir108-entrance",
         "entrance-geological-names",
-        "ibiza-mdt05"
+        "ibiza-mdt05",
+        "entrance-bathymetry"
       ]
     },
     {

@@ -151,3 +151,7 @@ body.live{overflow:hidden;overscroll-behavior:none;background:#222223}
 #entrance:has(#ibizaCredit:not([hidden])) #tileCredit{bottom:calc(max(4px,env(safe-area-inset-bottom)) + 19px)}
 #entrance.controls-visible:has(#tileCredit:not([hidden])) .liveBottom{bottom:calc(env(safe-area-inset-bottom) + max(29px,var(--air)))}
 #entrance.controls-visible:has(#ibizaCredit:not([hidden])):has(#tileCredit:not([hidden])) .liveBottom{bottom:calc(env(safe-area-inset-bottom) + max(48px,var(--air)))}
+#tileCredit a{color:inherit;text-decoration:underline}
+#tileCredit a+a:not([hidden]){margin-left:3px}
+#liveDetails #seaDatum{color:#ade4f5;font-size:.84rem}
+#contourStep{max-width:48%;font-size:.77rem;line-height:1.45}

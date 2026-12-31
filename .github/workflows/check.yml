@@ -142,6 +142,16 @@ jobs:
         run: |
           python3 contours-release/scripts/release.py
           cp contours-release/dist/Earth-Twin-0.11.0.zip dist/
+      - name: Restore the terrain transfer release
+        uses: actions/checkout@v6
+        with:
+          ref: 5fba6ff2a24ae0c3aa6b1dda3c7d7add783a36ae
+          path: transfer-release
+          persist-credentials: false
+      - name: Rebuild the 0.11.1 archive
+        run: |
+          python3 transfer-release/scripts/release.py
+          cp transfer-release/dist/Earth-Twin-0.11.1.zip dist/
       - name: Verify the inner manifests, every member and the ZIP digests
         run: python3 scripts/check_release.py
       - name: Record build revision and file hashes

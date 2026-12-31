@@ -2,29 +2,33 @@
 // through the inverse camera keeps WebGL and Canvas in the same frame.
 (function(){
   'use strict';
-  function height(box,u,s,p){
+  function height(box,u,s,p,marine=false){
     if(!LiveTerrain.locate(box,u,s,p))return NaN;
     const x=p[0]*box.w-.5,y=p[1]*box.h-.5,i=Math.floor(x),j=Math.floor(y);
     if(i<1||j<1||i>=box.w-2||j>=box.h-2)return NaN;
     const k=j*box.w+i, {grid:g,bytes:b,coast}=box, t=x-i, v=y-j;
-    // Do not join across water, missing cells or the edge of a mosaic.
-    const land=k=>b[4*k]===255 && (coast ? b[4*k+1]<128 : g[k]>0);
-    if(!land(k)||!land(k+1)||!land(k+box.w)||!land(k+box.w+1))return NaN;
+    // Separate fields prevent a contour joining land and seabed at the
+    // coast. Only valid depth coverage permits a submarine contour.
+    const valid=k=>b[4*k]===255 && (marine ? box.wet?.[k]===1 :
+      !box.wet?.[k] && (coast ? b[4*k+1]<128 : g[k]>0));
+    if(!valid(k)||!valid(k+1)||!valid(k+box.w)||!valid(k+box.w+1))return NaN;
     return (g[k]*(1-t)+g[k+1]*t)*(1-v)+(g[k+box.w]*(1-t)+g[k+box.w+1]*t)*v;
   }
 
-  function sample(box,view,R,w,h){
+  function sample(box,view,R,w,h,marine=false){
     const dx=Math.max(2.5,Math.sqrt(w*h/135000));
     const cols=Math.ceil(w/dx)+1,rows=Math.ceil(h/dx)+1;
     const values=new Float32Array(cols*rows),p=[],tau=2*Math.PI;
+    const alpha=marine && box.fade?new Uint8Array(cols*rows):null;
     const phi=view.lat*Math.PI/180,c=Math.cos(phi),s=Math.sin(phi),u=.5+view.lon/360;
     let low=Infinity,high=-Infinity,total=0,n=0;
     for(let j=0;j<rows;j++){
       const y=(h/2-j*dx)/R;
       for(let i=0;i<cols;i++){
         const x=(i*dx-w/2)/R, z=Math.sqrt(1-x*x-y*y),k=j*cols+i;
-        const m=values[k]=height(box,u+Math.atan2(x,c*z-s*y)/tau,c*y+s*z,p);
+        const m=values[k]=height(box,u+Math.atan2(x,c*z-s*y)/tau,c*y+s*z,p,marine);
         if(!Number.isFinite(m))continue;
+        if(alpha)alpha[k]=box.fade[Math.floor(p[1]*box.h)*box.w+Math.floor(p[0]*box.w)];
         low=Math.min(low,m);high=Math.max(high,m);
         const a=m-values[k-1],b=m-values[k-cols];
         if(i && Number.isFinite(a+b)){
@@ -37,7 +41,7 @@
     // average slope. A high isolated peak cannot dominate a flat view.
     const wanted=Math.max(floor,Math.min((high-low)/5,13*total/(Math.max(1,n)*dx)));
     const step=[5,10,20,25,50,100,200,250,500,1000,2000,5000].find(x=>x>=wanted*.85)||5000;
-    return {values,cols,rows,dx,step,low,high};
+    return {values,cols,rows,dx,step,low,high,marine,alpha};
   }
 
   // Marching squares. Shared integer edge IDs keep the polylines
@@ -95,18 +99,24 @@
     return lines;
   }
 
-  function layout(lines,step,w,h,avoid){
-    const labels=[],limit=Math.max(2,Math.min(15,Math.round(w*h/76500)));
+  function layout(lines,step,w,h,avoid,mask=null,mixed=false){
+    const labels=[],limit=Math.max(2,Math.min(15,Math.round(w*h/(mixed?115000:76500))));
     // Label the longest index curves first. Prefer a gently bending run
     // with room for an upright number along the local tangent.
     const ordered=lines.filter(l=>l.length>=66).sort((a,b)=>
       Number(b.z%(5*step)===0)-Number(a.z%(5*step)===0)||b.length-a.length);
-    for(const {points:p,z} of ordered){
+    const seen=new Set(),again=[];
+    const distinct=ordered.filter(line=>{
+      if(seen.has(line.z)){again.push(line);return false;}
+      seen.add(line.z);return true;
+    });
+    for(const {points:p,z} of distinct.concat(again)){
       if(labels.length>=limit)break;
       const arm=Math.max(3,Math.floor(22/Math.max(2.5,Math.sqrt(w*h/135000))));
       let best;
       for(let i=arm;i<p.length-arm;i+=3){
         const {x,y}=p[i],a=p[i-arm],b=p[i+arm];
+        if(mask && mask.alpha[Math.round(y/mask.dx)*mask.cols+Math.round(x/mask.dx)]<160)continue;
         if(x<40||x>w-40||y<85||y>h-(w<700?136:88))continue;
         const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy);
         if(d<26)continue;
@@ -128,11 +138,25 @@
     return labels;
   }
 
+  function fadeEdges(ctx,{cols,rows,dx,alpha}){
+    const surface=document.createElement('canvas');
+    surface.width=cols;surface.height=rows;
+    const scratch=surface.getContext('2d'),image=scratch.createImageData(cols,rows);
+    for(let k=0;k<alpha.length;k++)image.data[4*k+3]=alpha[k];
+    scratch.putImageData(image,0,0);
+    ctx.save();ctx.globalCompositeOperation='destination-in';
+    ctx.drawImage(surface,-dx/2,-dx/2,cols*dx,rows*dx);
+    ctx.restore();
+  }
+
   function create(canvas){
     let previous,signature;
+    function empty(){
+      canvas.hidden=true;
+      Object.assign(canvas.dataset,{interval:'',lines:0,labels:0,seaInterval:'',landInterval:'',seaLines:0,seaLabels:0});
+    }
     function clear(){
-      canvas.hidden=true;previous=signature=null;
-      Object.assign(canvas.dataset,{interval:'',lines:0,labels:0});
+      empty();previous=signature=null;
     }
     return function draw(box,view,base,sun,moving,enabled,lang){
       if(!enabled || !sun || !box || view.zoom<64 || moving){
@@ -144,42 +168,63 @@
       const key=[w,h,view.lat,view.lon,view.zoom,night,lang,devicePixelRatio].join('/');
       if(previous===box && key===signature)return Number(canvas.dataset.interval)||null;
       previous=box;signature=key;
-      const field=sample(box,view,base*view.zoom,w,h);
-      const lines=trace(field).filter(l=>l.length>=10);
-      if(!lines.length){
-        canvas.hidden=true;
-        Object.assign(canvas.dataset,{interval:'',lines:0,labels:0});
-        return null;
+      const layers=[];
+      for(const marine of [false,true]){
+        if(marine ? !box.wet : box.wet && !box.wet.includes(0))continue;
+        const field=sample(box,view,base*view.zoom,w,h,marine);
+        if(!(field.high>field.low))continue;
+        const lines=trace(field).filter(l=>l.length>=10);
+        if(lines.length)layers.push({lines,step:field.step,marine,mask:field.alpha?field:null});
       }
+      if(!layers.length){empty();return null;}
       const avoid=[...document.querySelectorAll('#reliefNames span')].filter(el=>el.style.visibility==='visible')
         .map(el=>el.getBoundingClientRect());
-      const labels=layout(lines,field.step,w,h,avoid);
+      const labels=[];
+      for(const {lines,step,marine,mask} of layers){
+        const placed=layout(lines,step,w,h,avoid,mask,layers.length>1);
+        for(const label of placed){
+          labels.push({...label,marine});
+          const {x,y}=label;
+          avoid.push({left:x-35,right:x+35,top:y-34,bottom:y+34});
+        }
+      }
       const scale=Math.min(2,devicePixelRatio,Math.sqrt(4200000/(w*h)));
       canvas.width=Math.round(w*scale);canvas.height=Math.round(h*scale);
       const ctx=canvas.getContext('2d');
       ctx.setTransform(scale,0,0,scale,0,0);
       ctx.lineCap=ctx.lineJoin='round';
-      const index=new Path2D(),minor=new Path2D();
-      for(const line of lines){
-        const path=line.z%(5*field.step)===0?index:minor;
-        path.moveTo(line.points[0].x,line.points[0].y);
-        for(const p of line.points)path.lineTo(p.x,p.y);
+      // Mask the marine ink first so land contours retain their contrast.
+      for(const {lines,step,marine,mask} of layers.slice().reverse()){
+        const index=new Path2D(),minor=new Path2D();
+        for(const line of lines){
+          const path=line.z%(5*step)===0?index:minor;
+          path.moveTo(line.points[0].x,line.points[0].y);
+          for(const p of line.points)path.lineTo(p.x,p.y);
+        }
+        ctx.lineWidth=.75;
+        ctx.strokeStyle=marine?'#9ee3f277':night?'#b9d6ec70':'#39281680';
+        ctx.stroke(minor);
+        ctx.lineWidth=1.35;
+        ctx.strokeStyle=marine?'#94effad9':night?'#f7d795bb':'#442808c9';
+        ctx.stroke(index);
+        if(mask)fadeEdges(ctx,mask);
       }
-      ctx.lineWidth=.75;ctx.strokeStyle=night?'#b9d6ec70':'#39281680';ctx.stroke(minor);
-      ctx.lineWidth=1.35;ctx.strokeStyle=night?'#f7d795bb':'#442808c9';ctx.stroke(index);
       ctx.textAlign='center';ctx.textBaseline='middle';
       ctx.font='600 12px system-ui, sans-serif';
-      for(const {x,y,angle,z} of labels){
+      for(const {x,y,angle,z,marine} of labels){
         ctx.save();ctx.translate(x,y);ctx.rotate(angle);
-        const text=z.toLocaleString(lang)+' m';
-        ctx.strokeStyle=night?'#0c1c2bfa':'#f6e5c4ed';ctx.lineWidth=3.5;
+        const text=(z<0?'−':'')+Math.abs(z).toLocaleString(lang)+' m';
+        ctx.strokeStyle=marine||night?'#0c1c2bfa':'#f6e5c4ed';ctx.lineWidth=3.5;
         ctx.strokeText(text,0,0);
-        ctx.fillStyle=night?'#ffe5ac':'#36230e';ctx.fillText(text,0,0);
+        ctx.fillStyle=marine?'#bcf7ff':night?'#ffe5ac':'#36230e';ctx.fillText(text,0,0);
         ctx.restore();
       }
-      Object.assign(canvas.dataset,{interval:field.step,lines:lines.length,labels:labels.length});
+      const sea=layers.find(l=>l.marine),land=layers.find(l=>!l.marine);
+      Object.assign(canvas.dataset,{interval:layers[0].step,landInterval:land?.step||'',
+        seaInterval:sea?.step||'',seaLines:sea?.lines.length||0,seaLabels:labels.filter(l=>l.marine).length,
+        lines:layers.reduce((n,l)=>n+l.lines.length,0),labels:labels.length});
       canvas.hidden=false;
-      return field.step;
+      return layers[0].step;
     };
   }
   globalThis.LiveContours={create};

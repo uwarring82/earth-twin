@@ -25,7 +25,9 @@ visual comparison. The archived scientific analyses use their own inputs.
 
 The tile grid ends at ±85.05113°. The polar caps retain the bundled NOAA
 ETOPO 2022 rendering. The 30 m land specification does not apply to
-bathymetry. [Mapzen](https://github.com/tilezen/joerd/blob/master/docs/data-sources.md)
+bathymetry. The [seafloor layer](ocean-relief.md) reads regional and
+global depth grids from EMODnet and NOAA on demand. An open ocean view
+can skip the land tiles. In the absence of a depth grid, [Mapzen](https://github.com/tilezen/joerd/blob/master/docs/data-sources.md)
 uses much coarser ocean data. Flat water in the land product has no
 measured depth. The renderer falls back to Mapzen for missing or wholly
 zero tiles and suppresses a land tile's height readout on mapped water.
@@ -124,9 +126,9 @@ curl -fsSL -o /dev/null -w '%{size_download}\n' \
 
 At 64× the [city-light blend](entrance.md) reaches zero. The
 [contour renderer](../src/live-contours.js) then samples loaded land
-heights through the inverse camera projection. It uses bilinear
+heights and seafloor elevations separately through the inverse camera projection. It uses bilinear
 interpolation and marching squares with a bilinear saddle test. The lines
-stop at missing cells, water or patch edges. Their interval follows the
+stop at missing cells, the coast or patch edges. Each interval follows the
 visible relief and typical screen slope, with a minimum of 5, 10 or 25 m
 depending on zoom level. Every fifth contour is emphasized. Long,
 well-separated sections receive labels in metres. Flat views may have

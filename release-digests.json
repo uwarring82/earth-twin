@@ -42,5 +42,9 @@
   "0.11.1": {
     "manifest_sha256": "21dd55eb19404170783ffd43bfba1c383f7ba6b9b22da3ae52b4b96854b0ffff",
     "zip_sha256": "bf5d9cd0402fb9e8862c228164da1837127c6179f6b7cf2a433c6d4a76f6e70a"
+  },
+  "0.12.0": {
+    "manifest_sha256": "eb557b5e2581703ee71912ae8e5ecacb02b4d27886ea4bce66d205a796e6d024",
+    "zip_sha256": "69ffb31ace29630aac4efa1d9a7b7fdcd50c6a5a56df1798a7900d0537340956"
   }
 }
