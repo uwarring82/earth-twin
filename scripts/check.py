@@ -5,7 +5,8 @@ import json
 import re
 import subprocess
 import sys
-from build import data, render, root
+import tempfile
+from build import SCOPE_FILES, data, render, root, scope_module
 from check_release import check_source
 
 def run(*cmd, **opts):
@@ -64,6 +65,13 @@ def check():
     names = re.findall(r'\bid="([^"]+)"',html.split('<script>')[0])
     assert len(set(names)) == len(names)
     assert not set(re.findall(r"\$\('([^']+)'\)", script)) - set(names)
+    module = scope_module({name: 'sha256-' for name in SCOPE_FILES})
+    assert module.count('\nexport ') == 3 and 'globalThis.Live' not in module
+    assert '__FILES__' not in module and '__VERSION__' not in module
+    with tempfile.TemporaryDirectory() as folder:
+        path = Path(folder)/'earth-twin-scope.mjs'
+        path.write_text(module, encoding='utf-8')
+        run('node', '--check', str(path))
     print('Offline input, extraction, catalogue, local links and bundle checks passed.')
 
 if __name__ == '__main__':
